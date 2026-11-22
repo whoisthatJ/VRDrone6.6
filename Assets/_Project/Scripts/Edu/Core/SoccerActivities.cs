@@ -64,7 +64,7 @@ namespace Ushqyr.Edu
                 },
                 ["setup"] = new Dictionary<string, object>
                 {
-                    ["place"] = place, ["drone"] = big ? "edu-ball40" : "edu-ball20", ["assist"] = "off", ["view"] = "chase",
+                    ["place"] = place, ["drone"] = big ? "edu-ball40" : "edu-ball20", ["assist"] = "off", ["view"] = "los",
                     ["end"] = new Dictionary<string, object> { ["landing"] = false, ["crash"] = false, ["steps"] = false },
                     ["objects"] = new List<object>(),
                 },

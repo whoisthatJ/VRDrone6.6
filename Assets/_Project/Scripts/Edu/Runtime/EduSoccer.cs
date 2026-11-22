@@ -216,6 +216,13 @@ namespace Ushqyr.Edu
             PaintLights();
             EduFlight flight = vehicle.GetComponent<EduFlight>();
             if (flight != null) flight.PilotPresent = true;
+            // Drone soccer is flown by sight from the players' area: outside the cage, behind the team's own baseline.
+            var views = FindAnyObjectByType<Ushqyr.Cameras.ViewModeManager>();
+            if (views != null && views.LosStand != null && me >= 0)
+            {
+                float behind = (_myTeam == 0 ? -1f : 1f) * ((float)_k.Length / 2f + 1.6f);
+                views.LosStand.SetPositionAndRotation(World(new Vector3(0f, 0f, behind)), _field.rotation * Quaternion.Euler(0f, _myTeam == 0 ? 0f : 180f, 0f));
+            }
             BuildHud();
             BuildReferee();
             if (me < 0) vehicle.HoldAtSpawn = true;
@@ -721,6 +728,7 @@ namespace Ushqyr.Edu
                 {
                     b.Position = CollisionHook.ToUnity(vehicle.State.Position);
                     b.Velocity = CollisionHook.ToUnity(vehicle.State.Velocity);
+                    TurnOver(b, vehicle);
                     if (Autoplay)
                     {
                         // With the assists off (as the rules ask) the flight layer is asleep; the computer needs it.
@@ -898,6 +906,32 @@ namespace Ushqyr.Edu
                 ContactLog(string.Format(CultureInfo.InvariantCulture, "contact me={0} other={1} at={2:0.000} mine={3:0.000},{4:0.000},{5:0.000} theirs={6:0.000},{7:0.000},{8:0.000}",
                     parts[0], parts[1], at, mine.x, mine.y, mine.z, other.x, other.y, other.z));
             }
+        }
+
+        private Vector3 _mineBefore;
+
+        /// <summary>
+        /// The pilot's "reset" in a match turns the ball over where it lies (the rules allow that after a crash) and
+        /// does not take it back to its start: the place the ball is put back to follows the ball. On the floor it is
+        /// stood upright there. In the air nothing is gained by it: the ball keeps the speed it had.
+        /// </summary>
+        private void TurnOver(Ball b, QuadVehicle vehicle)
+        {
+            if (b.Held || _frozen || vehicle.SpawnPoint == null) return;
+            Vector3 at = _field.InverseTransformPoint(b.Position);
+            bool onFloor = at.y - (float)_k.BallRadius < 0.06f;
+            if (onFloor)
+            {
+                Vector3 ahead = Vector3.ProjectOnPlane(vehicle.transform.forward, Vector3.up);
+                if (ahead.sqrMagnitude < 0.01f) ahead = _field.forward * (b.Player.Team == 0 ? 1f : -1f);
+                vehicle.SpawnPoint.SetPositionAndRotation(World(new Vector3(at.x, (float)_k.BallRadius + 0.03f, at.z)), Quaternion.LookRotation(ahead.normalized, Vector3.up));
+            }
+            else
+            {
+                vehicle.SpawnPoint.SetPositionAndRotation(vehicle.transform.position, vehicle.transform.rotation);
+                if (vehicle.LastInput.Reset && b.Velocity.magnitude < 0.05f && _mineBefore.magnitude > 0.3f) vehicle.ApplyImpulse(_mineBefore, false);
+            }
+            if (!vehicle.LastInput.Reset) _mineBefore = b.Velocity;
         }
 
         private void Push(Ball b, Vector3 change)

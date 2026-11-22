@@ -134,7 +134,12 @@ namespace Ushqyr.Game
                 {
                     string[] kind = _soccer.Split(':');
                     int players = kind.Length > 1 && int.TryParse(kind[1], out int n) ? n : 3;
-                    Log($"{net.Pilots.Count} pilots in, starting soccer {kind[0]} with {players} a side: {SoccerLink.HostStart(kind[0], players)}");
+                    // -soccer-referee-only: this copy flies no ball. -soccer-referee auto|assisted|manual: who decides.
+                    string[] all = Environment.GetCommandLineArgs();
+                    bool only = Array.Exists(all, x => string.Equals(x, "-soccer-referee-only", StringComparison.OrdinalIgnoreCase));
+                    string level = BenchmarkRunner.Arg(all, "-soccer-referee", "auto");
+                    var referee = level == "assisted" ? Ushqyr.Edu.SoccerReferee.Assisted : level == "manual" ? Ushqyr.Edu.SoccerReferee.Manual : Ushqyr.Edu.SoccerReferee.Auto;
+                    Log($"{net.Pilots.Count} pilots in, starting soccer {kind[0]} with {players} a side: {SoccerLink.HostStart(kind[0], players, referee, only)}");
                 }
                 else
                 {
