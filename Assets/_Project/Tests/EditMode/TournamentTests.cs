@@ -196,6 +196,53 @@ namespace Ushqyr.Tests
         }
 
         [Test]
+        public void ThirtyTwoAndSixtyFourPilots_FollowAnnexesBAndA()
+        {
+            // 32 without double elimination (B.1, B.2): with the faster qualifier always ahead the classification of B.4 is the qualification order.
+            Tournament t = Tournament.Create("x", Names(32), new TournamentSettings { QualificationRounds = 1, Seed = 2 });
+            FlyAll(t, h => h.Stage != "qualification");
+            Assert.AreEqual("P32,P01,P16,P24", Line(t.Heat("R1")));
+            Assert.AreEqual("P31,P02,P15,P23", Line(t.Heat("R8")));
+            FlyAll(t);
+            Assert.AreEqual("P16,P01,P08,P09", Line(t.Heat("R9")));
+            Assert.AreEqual("P08,P01,P04,P06", Line(t.Heat("S1")));
+            Assert.AreEqual(8 + 8 + 4 + 2 + 2, t.Heats.Count, "eight qualifying races, then 8, 4, the semi-finals, the small final and the final");
+            Assert.AreEqual(string.Join(",", Names(32)), string.Join(",", t.Classification()));
+
+            // 32 with double elimination (B.3): race by race, and B.4 again gives the qualification order.
+            t = Tournament.Create("x", Names(32), new TournamentSettings { QualificationRounds = 1, DoubleElimination = true, Seed = 2 });
+            FlyAll(t);
+            Assert.IsTrue(t.Finished);
+            var expected = new Dictionary<string, string>
+            {
+                ["R13"] = "P32,P17,P19,P29", ["R15"] = "P25,P24,P21,P27", ["R23"] = "P08,P01,P04,P06", ["R28"] = "P04,P01,P02,P03",
+            };
+            foreach (KeyValuePair<string, string> race in expected) Assert.AreEqual(race.Value, Line(t.Heat(race.Key)), race.Key);
+            Assert.AreEqual(8 + 29 + 1, t.Heats.Count);
+            Assert.AreEqual(string.Join(",", Names(32)), string.Join(",", t.Classification()));
+
+            // 64 without double elimination (A.1, A.2).
+            t = Tournament.Create("x", Names(64), new TournamentSettings { QualificationRounds = 1, Seed = 2 });
+            FlyAll(t, h => h.Stage != "qualification");
+            Assert.AreEqual("P64,P01,P32,P48", Line(t.Heat("R1")));
+            Assert.AreEqual("P51,P14,P19,P35", Line(t.Heat("R4")));
+            Assert.AreEqual("P63,P02,P31,P47", Line(t.Heat("R16")));
+            FlyAll(t);
+            Assert.IsTrue(t.Finished);
+            Assert.AreEqual(string.Join(",", Names(64)), string.Join(",", t.Classification()));
+            Assert.Throws<ArgumentException>(() => Tournament.Create("x", Names(40), new TournamentSettings { DoubleElimination = true }), "the 64-pilot double elimination is not built");
+
+            // Twenty pilots use the 32 bracket with the missing places empty.
+            t = Tournament.Create("x", Names(20), new TournamentSettings { QualificationRounds = 1 });
+            FlyAll(t, h => h.Stage != "qualification");
+            Assert.AreEqual("P01,P16", Line(t.Heat("R1")), "nobody was placed 24th or 32nd");
+            FlyAll(t);
+            Assert.IsTrue(t.Finished);
+            Assert.AreEqual("P01", t.Classification()[0]);
+            Assert.AreEqual(20, t.Classification().Count);
+        }
+
+        [Test]
         public void TwelvePilots_FlyRacesOfThree_WhereAPlaceIsEmpty()
         {
             Tournament t = Tournament.Create("x", Names(12), new TournamentSettings { DoubleElimination = true });

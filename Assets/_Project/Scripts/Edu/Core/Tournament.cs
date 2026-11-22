@@ -99,6 +99,8 @@ namespace Ushqyr.Edu
             if (settings.Laps < 1 || settings.Laps > 20) throw new ArgumentException("1 to 20 laps");
             if (settings.GroupSize < 2 || settings.GroupSize > 8) throw new ArgumentException("2 to 8 pilots in a race");
             if (settings.QualificationOption != 1 && settings.QualificationOption != 2) throw new ArgumentException("the qualification option is 1 or 2");
+            // FAI Annex A's double elimination bracket (64 pilots, sixty races) is not built.
+            if (settings.Format == "fai" && settings.DoubleElimination && pilots.Count > 32) throw new ArgumentException("double elimination is for up to 32 pilots");
             var t = new Tournament { Name = name ?? "", Settings = settings };
             t.Pilots.AddRange(pilots);
             bool points = settings.Format == "points";
@@ -280,30 +282,89 @@ namespace Ushqyr.Edu
                 Add(final, "final", 2, "S1:2", "S1:1", "S2:1", "S2:2");
                 return;
             }
-            // FAI F9U Annex C: the first elimination round by the places after qualification.
-            Add("R1", "elimination", 1, "#16", "#1", "#8", "#9");
-            Add("R2", "elimination", 1, "#13", "#4", "#5", "#12");
-            Add("R3", "elimination", 1, "#14", "#3", "#6", "#10");
-            Add("R4", "elimination", 1, "#15", "#2", "#7", "#11");
-            if (!Settings.DoubleElimination)
+            // FAI F9U Annexes C, B and A: the first elimination round by the places after qualification.
+            int[][] first = qualified <= 16 ? FirstRound16 : qualified <= 32 ? FirstRound32 : FirstRound64;
+            for (int i = 0; i < first.Length; i++)
+                Add("R" + (i + 1), "elimination", 1, "#" + first[i][3], "#" + first[i][0], "#" + first[i][1], "#" + first[i][2]);
+
+            if (Settings.DoubleElimination && qualified <= 16)
             {
-                Add("S1", "elimination", 2, "R1:2", "R1:1", "R2:1", "R2:2");
-                Add("S2", "elimination", 2, "R3:2", "R3:1", "R4:1", "R4:2");
-                if (Settings.SmallFinal) Add("SF", "small_final", 3, "S1:4", "S1:3", "S2:3", "S2:4");
-                Add(final, "final", 3, "S1:2", "S1:1", "S2:1", "S2:2");
+                Add("R5", "elimination", 2, "R1:4", "R2:3", "R3:3", "R4:4");
+                Add("R6", "elimination", 2, "R2:4", "R1:3", "R4:3", "R3:4");
+                Add("R7", "elimination", 2, "R1:2", "R1:1", "R2:1", "R2:2");
+                Add("R8", "elimination", 2, "R3:2", "R3:1", "R4:1", "R4:2");
+                Add("R9", "elimination", 3, "R8:4", "R6:2", "R5:1", "R7:3");
+                Add("R10", "elimination", 3, "R7:4", "R5:2", "R6:1", "R8:3");
+                Add("R11", "elimination", 4, "R9:2", "R9:1", "R10:1", "R10:2");
+                Add("R12", "elimination", 4, "R7:2", "R7:1", "R8:1", "R8:2");
+                Add("R13", "elimination", 5, "R12:4", "R11:2", "R11:1", "R12:3");
+                Add(final, "final", 6, "R13:2", "R12:2", "R12:1", "R13:1");
                 return;
             }
-            Add("R5", "elimination", 2, "R1:4", "R2:3", "R3:3", "R4:4");
-            Add("R6", "elimination", 2, "R2:4", "R1:3", "R4:3", "R3:4");
-            Add("R7", "elimination", 2, "R1:2", "R1:1", "R2:1", "R2:2");
-            Add("R8", "elimination", 2, "R3:2", "R3:1", "R4:1", "R4:2");
-            Add("R9", "elimination", 3, "R8:4", "R6:2", "R5:1", "R7:3");
-            Add("R10", "elimination", 3, "R7:4", "R5:2", "R6:1", "R8:3");
-            Add("R11", "elimination", 4, "R9:2", "R9:1", "R10:1", "R10:2");
-            Add("R12", "elimination", 4, "R7:2", "R7:1", "R8:1", "R8:2");
-            Add("R13", "elimination", 5, "R12:4", "R11:2", "R11:1", "R12:3");
-            Add(final, "final", 6, "R13:2", "R12:2", "R12:1", "R13:1");
+            if (Settings.DoubleElimination)
+            {
+                // Annex B, B.3 (32 pilots).
+                for (int k = 0; k < 4; k++) Add("R" + (9 + k), "elimination", 2, "R" + (2 * k + 1) + ":2", "R" + (2 * k + 1) + ":1", "R" + (2 * k + 2) + ":1", "R" + (2 * k + 2) + ":2");
+                Add("R13", "elimination", 2, "R1:4", "R2:3", "R3:3", "R4:4");
+                Add("R14", "elimination", 2, "R5:4", "R6:3", "R7:3", "R8:4");
+                Add("R15", "elimination", 2, "R2:4", "R1:3", "R4:3", "R3:4");
+                Add("R16", "elimination", 2, "R6:4", "R5:3", "R8:3", "R7:4");
+                Add("R17", "elimination", 3, "R9:3", "R15:2", "R16:1", "R10:4");
+                Add("R18", "elimination", 3, "R11:3", "R13:2", "R14:1", "R12:4");
+                Add("R19", "elimination", 3, "R10:3", "R16:2", "R15:1", "R9:4");
+                Add("R20", "elimination", 3, "R12:3", "R14:2", "R13:1", "R11:4");
+                Add("R21", "elimination", 4, "R19:2", "R17:1", "R18:1", "R20:2");
+                Add("R22", "elimination", 4, "R17:2", "R19:1", "R20:1", "R18:2");
+                Add("R23", "elimination", 4, "R9:2", "R9:1", "R10:1", "R10:2");
+                Add("R24", "elimination", 4, "R11:2", "R11:1", "R12:1", "R12:2");
+                Add("R25", "elimination", 5, "R23:3", "R21:1", "R22:2", "R24:4");
+                Add("R26", "elimination", 5, "R24:3", "R22:1", "R21:2", "R23:4");
+                Add("R27", "elimination", 6, "R25:2", "R25:1", "R26:1", "R26:2");
+                Add("R28", "elimination", 6, "R23:2", "R23:1", "R24:1", "R24:2");
+                Add("R29", "elimination", 7, "R28:3", "R27:1", "R27:2", "R28:4");
+                Add(final, "final", 8, "R29:2", "R28:2", "R28:1", "R29:1");
+                return;
+            }
+
+            // Without double elimination: the two best of each pair of neighbouring races meet in the next round, until
+            // two races are left; those are the semi-finals.
+            var round = new List<string>();
+            for (int i = 0; i < first.Length; i++) round.Add("R" + (i + 1));
+            int number = first.Length, stage = 2;
+            while (round.Count > 2)
+            {
+                var next = new List<string>();
+                for (int k = 0; k < round.Count; k += 2)
+                {
+                    string id = round.Count == 4 ? "S" + (k / 2 + 1) : "R" + (++number);
+                    Add(id, "elimination", stage, round[k] + ":2", round[k] + ":1", round[k + 1] + ":1", round[k + 1] + ":2");
+                    next.Add(id);
+                }
+                round = next;
+                stage++;
+            }
+            if (Settings.SmallFinal) Add("SF", "small_final", stage, "S1:4", "S1:3", "S2:3", "S2:4");
+            Add(final, "final", stage, "S1:2", "S1:1", "S2:1", "S2:2");
         }
+
+        /// <summary>The first elimination round of FAI F9U Annex C, C.1: the places after qualification that fly each race.</summary>
+        public static readonly int[][] FirstRound16 = { new[] { 1, 8, 9, 16 }, new[] { 4, 5, 12, 13 }, new[] { 3, 6, 10, 14 }, new[] { 2, 7, 11, 15 } };
+
+        /// <summary>Annex B, B.1 (32 pilots).</summary>
+        public static readonly int[][] FirstRound32 =
+        {
+            new[] { 1, 16, 24, 32 }, new[] { 8, 9, 17, 25 }, new[] { 6, 11, 19, 27 }, new[] { 4, 13, 21, 29 },
+            new[] { 3, 14, 22, 30 }, new[] { 5, 12, 20, 28 }, new[] { 7, 10, 18, 26 }, new[] { 2, 15, 23, 31 },
+        };
+
+        /// <summary>Annex A, A.1 (64 pilots).</summary>
+        public static readonly int[][] FirstRound64 =
+        {
+            new[] { 1, 32, 48, 64 }, new[] { 16, 17, 33, 49 }, new[] { 8, 25, 41, 57 }, new[] { 14, 19, 35, 51 },
+            new[] { 4, 29, 45, 61 }, new[] { 12, 21, 37, 53 }, new[] { 6, 27, 43, 59 }, new[] { 10, 23, 39, 55 },
+            new[] { 9, 24, 40, 56 }, new[] { 5, 28, 44, 60 }, new[] { 11, 22, 38, 54 }, new[] { 3, 30, 46, 62 },
+            new[] { 13, 20, 36, 52 }, new[] { 7, 26, 42, 58 }, new[] { 15, 18, 34, 50 }, new[] { 2, 31, 47, 63 },
+        };
 
         /// <summary>Fills in the pilots of every race whose earlier races are all flown, and lays out what comes next.</summary>
         private void Advance()
@@ -312,7 +373,7 @@ namespace Ushqyr.Edu
             List<RaceHeat> quali = Heats.FindAll(h => h.Stage == "qualification");
             if (!quali.TrueForAll(h => h.Done)) return;
             List<string> ranking = QualificationRanking();
-            if (!Heats.Exists(h => h.Stage != "qualification")) BuildElimination(Math.Min(16, ranking.Count));
+            if (!Heats.Exists(h => h.Stage != "qualification")) BuildElimination(Math.Min(64, ranking.Count));
 
             bool changed = true;
             while (changed)
@@ -590,7 +651,17 @@ namespace Ushqyr.Edu
                     });
                     foreach (string p in order) Take(p);
                 }
-                if (Settings.DoubleElimination && Heat("R13") != null)
+                if (Settings.DoubleElimination && Heat("R29") != null)
+                {
+                    // Annex B, B.4.
+                    foreach (string p in PlacedIn(3, 4, "R29")) Take(p);
+                    foreach (string p in PlacedIn(3, 4, "R27")) Take(p);
+                    TakeByRanking(PlacedIn(3, 4, "R25", "R26"));
+                    TakeByRanking(PlacedIn(3, 4, "R21", "R22"));
+                    TakeByRanking(PlacedIn(3, 4, "R17", "R18", "R19", "R20"));
+                    TakeByRanking(PlacedIn(3, 4, "R13", "R14", "R15", "R16"));
+                }
+                else if (Settings.DoubleElimination && Heat("R13") != null)
                 {
                     foreach (string p in PlacedIn(3, 4, "R13")) Take(p);
                     foreach (string p in PlacedIn(3, 4, "R11")) Take(p);
@@ -603,7 +674,15 @@ namespace Ushqyr.Edu
                     if (small != null && small.Done)
                         for (int n = 1; n <= small.Results.Count; n++) Take(small.Placed(n));
                     TakeByRanking(PlacedIn(3, 4, "S1", "S2"));
-                    TakeByRanking(PlacedIn(3, 4, "R1", "R2", "R3", "R4"));
+                    // Then the thirds and fourths of each earlier round, the later round first.
+                    var rounds = new SortedDictionary<int, List<string>>();
+                    foreach (RaceHeat h in Heats)
+                    {
+                        if (h.Stage != "elimination" || h.Id[0] != 'R') continue;
+                        if (!rounds.TryGetValue(-h.Round, out List<string> ids)) rounds[-h.Round] = ids = new List<string>();
+                        ids.Add(h.Id);
+                    }
+                    foreach (List<string> ids in rounds.Values) TakeByRanking(PlacedIn(3, 4, ids.ToArray()));
                 }
                 foreach (string p in ranking) Take(p);
             }

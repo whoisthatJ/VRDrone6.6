@@ -2,8 +2,9 @@
 
 **Source.** FAI Sporting Code, Section 4 Aeromodelling, Volume F9 Drone Sports, **2026 Edition, Version 2, effective
 1 June 2026** (`CIAM-F9-Drones-2026-06-01.pdf` in this folder; drone racing is pages 14 to 27, the brackets are
-Annexes A to C on pages 42 to 51). Read on 22 November 2026. F9U is an **official class**. The bracket of Annex C
-(16 pilots) was read from the page itself; Annexes A (64) and B (32) were **not** read.
+Annexes A to C on pages 42 to 51). Read on 22 November 2026. F9U is an **official class**. The brackets of Annex C
+(16 pilots) and Annex B (32 pilots) were read from the pages themselves, and so were the first round and the bracket
+without double elimination of Annex A (64 pilots). Annex A's double elimination bracket (A.3) was **not** read.
 
 The racing rules file of the simulator takes its values from this page.
 
@@ -86,6 +87,61 @@ Places: 1 to 4 from the final; 5 and 6 the 3rd and 4th of race 13; 7 and 8 the 3
 3rd and 4th of races 9 and 10, in the order of the qualification ranking; 13 to 16 the 3rd and 4th of races 5 and 6,
 in that order too.
 
+## Scenario B: 32 pilots (Annex B)
+**First elimination round:**
+
+| Race | Places after qualification |
+|---|---|
+| 1 | 1, 16, 24, 32 |
+| 2 | 8, 9, 17, 25 |
+| 3 | 6, 11, 19, 27 |
+| 4 | 4, 13, 21, 29 |
+| 5 | 3, 14, 22, 30 |
+| 6 | 5, 12, 20, 28 |
+| 7 | 7, 10, 18, 26 |
+| 8 | 2, 15, 23, 31 |
+
+**Without double elimination:** races 9 to 12 take the 1st and 2nd of races 1 and 2, 3 and 4, 5 and 6, 7 and 8; semi 1
+the 1st and 2nd of races 9 and 10, semi 2 of races 11 and 12; then the final and the small final as for 16. Places
+9 to 16: the 3rd and 4th of races 9 to 12; places 17 to 32: the 3rd and 4th of races 1 to 8; both in the order of the
+qualification ranking.
+
+**With double elimination** (races 9 to 12 as above):
+
+| Race | Who flies |
+|---|---|
+| 13 | 4th of 1, 3rd of 2, 3rd of 3, 4th of 4 |
+| 14 | 4th of 5, 3rd of 6, 3rd of 7, 4th of 8 |
+| 15 | 4th of 2, 3rd of 1, 3rd of 4, 4th of 3 |
+| 16 | 4th of 6, 3rd of 5, 3rd of 8, 4th of 7 |
+| 17 | 3rd of 9, 2nd of 15, 1st of 16, 4th of 10 |
+| 18 | 3rd of 11, 2nd of 13, 1st of 14, 4th of 12 |
+| 19 | 3rd of 10, 2nd of 16, 1st of 15, 4th of 9 |
+| 20 | 3rd of 12, 2nd of 14, 1st of 13, 4th of 11 |
+| 21 | 2nd of 19, 1st of 17, 1st of 18, 2nd of 20 |
+| 22 | 2nd of 17, 1st of 19, 1st of 20, 2nd of 18 |
+| 23 | 1st and 2nd of races 9 and 10 |
+| 24 | 1st and 2nd of races 11 and 12 |
+| 25 | 3rd of 23, 1st of 21, 2nd of 22, 4th of 24 |
+| 26 | 3rd of 24, 1st of 22, 2nd of 21, 4th of 23 |
+| 27 | 1st and 2nd of races 25 and 26 |
+| 28 | 1st and 2nd of races 23 and 24 |
+| 29 | 3rd of 28, 1st of 27, 2nd of 27, 4th of 28 |
+| Final | 1st and 2nd of race 28, 1st and 2nd of race 29 |
+
+Places: 1 to 4 from the final; 5 and 6 the 3rd and 4th of race 29; 7 and 8 of race 27; 9 to 12 of races 25 and 26;
+13 to 16 of races 21 and 22; 17 to 24 of races 17 to 20; 25 to 32 of races 13 to 16; within each group in the order of
+the qualification ranking.
+
+## Scenario A: 64 pilots (Annex A)
+**First elimination round** (race: places): 1: 1, 32, 48, 64 · 2: 16, 17, 33, 49 · 3: 8, 25, 41, 57 · 4: 14, 19, 35, 51 ·
+5: 4, 29, 45, 61 · 6: 12, 21, 37, 53 · 7: 6, 27, 43, 59 · 8: 10, 23, 39, 55 · 9: 9, 24, 40, 56 · 10: 5, 28, 44, 60 ·
+11: 11, 22, 38, 54 · 12: 3, 30, 46, 62 · 13: 13, 20, 36, 52 · 14: 7, 26, 42, 58 · 15: 15, 18, 34, 50 · 16: 2, 31, 47, 63.
+
+**Without double elimination:** as for 32, one round longer: races 17 to 24 take the two best of each pair of
+neighbouring races, races 25 to 28 the two best of each pair of those, then the semi-finals, the final and the small
+final. (The upper half of A.2 was read; the lower half was taken to mirror it.)
+
 ## The final (F9U.6.5)
 - One race unless the organiser announced otherwise.
 - **Successive finals:** the final is over as soon as one finalist has won **two** final races; that pilot wins the
@@ -101,4 +157,4 @@ equal to their place, and the final placing is by the sum of the points over all
 - **Eight pilots or fewer in an elimination:** the FAI scenarios start at 16. With 5 to 8 pilots the simulator starts
   at the semi-finals (semi 1: places 1, 4, 5, 8; semi 2: places 2, 3, 6, 7), with 4 or fewer at the final.
 - "Races of up to 8 with the top half advancing" (`EDU_PLAN.md` §5) is a preset of ours, not an FAI format.
-- 32 and 64 pilots: not built, because Annexes A and B were not read.
+- 64 pilots with double elimination: not built (Annex A, A.3 was not read); the simulator refuses that choice.
