@@ -1234,3 +1234,72 @@ The customer asked for the gaps in ED3 to ED5 to be closed before ED6. What was 
   Kazakh review, where the licence key will live.
 
 503 tests pass.
+
+### 22 November 2026, evening and night: ED6, scenarios
+
+Built in one run, each piece with its own commit. What section 7 asks for, and where it stands:
+
+| Asked for | Now |
+|---|---|
+| Location analyzer and a profile for every location | Ushqyr > Edu > Scan This Place (play mode) scans a 300 m square round the start on a 3 m grid: ground, what stands on it, free air above, the top of whatever is over it, walls and fences between cells with their heights. From that: what can be reached from the start, tall structures, the roof of a hall, whether a straight flight at a height is clear. All seven places of the catalogue are scanned, each with a map from above (`StreamingAssets/Edu/Locations`) |
+| Templates hold rules, not positions; template + profile + seed = a scenario; a validator | `ScenarioBuilder`: the most open area near the start, a height that clears it (under the roof indoors), things placed by the template's rules with the seed, the rubric, and the reference flight with every leg checked against the profile. The result is an ordinary activity; its id says template, place and seed, so it can be laid out again anywhere (`EduSession.Find`) |
+| 10 ready scenarios of 7 kinds | The ten of the table in section 7, in `StreamingAssets/Edu/Scenarios`, texts in three languages from `Tools/Edu/make_scenarios.py` |
+| People, vehicles, fires, water, zones, pads, inspection points, checkpoints | New exercise objects: person (stands, waves, lies, walks), vehicle, fire with smoke, light and heat, rising water, zones (search, survey, danger, no-fly as a red volume), checkpoint, defect. People, engines and fires glow in the thermal view |
+| Pilot tools: map with zones, mark a find, photo, thermal, payload release, checklist | F (A on a gamepad) marks a find and the screen says how many are found; Tab shows the map with the zones, checkpoints, pads and the drone, and the checklist. Photo, thermal view and release were there |
+| Scoring from the metric library | Nine new measurements, all from the recording alone: finds, false reports, loads set down near points, a mover kept in the picture, area covered, time inside zones, a line followed at a standoff and how much of it, checkpoints on schedule. One rule (`CameraSight`) decides "in the picture" for the game and the grade |
+| Teacher's editor: place, template or blank, put and edit things, weather, time, drone, objectives, limit, instructions; test fly, save, export, import, assign | The Scenarios tab of the console: a map of the place to click things onto, their settings, day or night, wind, time, instructions, a ready scenario laid out as a start; test flight, save, to a file, take in files, start on the seats. Guide: `Docs/edu/scenarios.md` |
+| Automated matrix: 10 scenarios x every location x 3 seeds builds, validates, and is flown by the autopilot to a pass | `-edu-matrix FILE` flies it in a built copy. **210 of 210 passed** on 22 November (`Docs/edu/scenario_matrix.tsv`). The build-and-validate half is also an edit-mode test |
+
+The matrix by scenario (lowest and mean score of 21 flights each):
+
+| Scenario | Lowest | Mean |
+|---|---|---|
+| Missing hikers, night search, structure check, fire recon, flood rescue, area survey, parcel run | 100 | 100 |
+| Line patrol | 87.4 | 98.2 |
+| Perimeter patrol | 72.5 | 98.7 |
+| Follow shot | 87.6 | 94.3 |
+
+- **D67. A scenario is an activity.** No second runner, journal or file format: the builder and the editor both
+  write activities, and everything that works for an exercise works for a scenario.
+- **D68. What the camera "sees" is a cone, not a picture.** A find or a photo counts when the target is within 20
+  degrees of the camera's axis (less when zoomed in) and in range. Nothing checks whether a tree or a wall is in the
+  way: on the open areas the builder chooses that rarely matters, and it keeps the grade a pure function of the
+  recording.
+- **D69. Things the pilot must find stand only on ground the start can walk to.** The profile's reach stops at
+  walls and fences, so nobody is placed behind the field's fence or outside the hangar.
+- **D70. Indoors a scenario shrinks.** In the hangar the work area is 13.5 m in radius and the flight is at 11 m
+  under a 14.7 m roof: two hikers instead of five, a shorter line of poles. It is the same template.
+- **D71. A teacher's scenario is scored on what is on its map.** The editor has no rubric page: people are found,
+  defects photographed, pads delivered to, and so on (the table in `Docs/edu/scenarios.md`). Simpler to teach than
+  the metric library, and a teacher cannot make a scenario that scores nothing. The weights are fixed.
+- **D72. Night is a darker picture, not darker lights.** The whole picture is turned down and tinted; the thermal
+  view sits above it. Good enough to make the thermal view necessary; it is not a lighting model.
+- **D73. The follow shot is flown at the simulator's own speed in the matrix.** At three times the speed the
+  autopilot lags the walker and the shot fails; that is the test's speed, not the scenario.
+
+**Found on the way, outside ED6: the Strike Range could not be opened in any built copy since 12 November.**
+The matrix crashed on the steppe with "the file level10 is corrupted". `VehicleRunningGear` (the turning wheels of
+the camp's vehicles, added on 12 November) is saved in the scene but its class sat in another class's file, so Unity
+wrote a script object into the scene itself; the editor reads that, a player does not. Checked: the builds of 12 and
+19 November crash on loading the range; with the class in a file of its own and the scene's nine components pointed
+at it, a new build loads it and flies the thirty steppe scenarios. A content test now fails if a scene or prefab
+holds a script object. **The build the customer has (19 November) still has the fault: it needs to be built again.**
+
+**Checked between programs:** a scenario made in the editor (a night search in the hangar, named in Kazakh) was
+started over the class link on a built seat and opened there.
+
+**Not done, and why:**
+
+- A scenario cannot be given as a task of a lesson plan: the student's "My tasks" page lists course exercises only.
+  It can be started on the seats, and students open the ready ones themselves.
+- "Works on a second PC" for a teacher's scenario was checked as a second program on this PC (class link) and as
+  the export and import code path in tests of the file format, not by carrying a file to another machine.
+- A teacher's own scenario has no reference flight ("Show me") and its checkpoints are scored on order, not on times.
+- A failure timeline cannot be set in the editor (the wind, the night and the time can).
+- The perimeter patrol's schedule is tight where the route has to climb over something (72.5 on the Expo, seed 3):
+  it passes, and wants a human flight before the tolerance is changed.
+- Line of sight (D68), smoke that hides, a fire that spreads, water that floats a drone away: not modelled.
+- People are simple figures and all texts in Kazakh still need the native review.
+- "A teacher makes a scenario in 15 minutes": nobody but the author has tried the editor yet.
+
+518 tests pass.
