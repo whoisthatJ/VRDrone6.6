@@ -226,6 +226,8 @@ namespace Ushqyr.Edu
             info.EnvironmentVariables["GATERUSH_PORT"] = link.Port.ToString(CultureInfo.InvariantCulture);
             info.EnvironmentVariables["GATERUSH_TOKEN"] = link.Token;
             info.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+            // No compiled copies written beside the package: the simulator's own folder stays as it was installed.
+            info.EnvironmentVariables["PYTHONDONTWRITEBYTECODE"] = "1";
             var p = new Process { StartInfo = info };
             DataReceivedEventHandler collect = (s, e) =>
             {
