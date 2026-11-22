@@ -55,6 +55,9 @@ function defineBlocks() {
     { type: 'drone_goto', message0: t('Go to x') + ' %1 y %2 z %3',
       args0: [{ type: 'input_value', name: 'X', check: 'Number' }, { type: 'input_value', name: 'Y', check: 'Number' }, { type: 'input_value', name: 'Z', check: 'Number' }],
       inputsInline: true, previousStatement: null, nextStatement: null, colour: 20 },
+    { type: 'drone_led', message0: t('Signal light') + ' %1',
+      args0: [{ type: 'field_dropdown', name: 'C', options: ['red', 'green', 'blue', 'yellow', 'white', 'off'].map(c => [t(c), c]) }],
+      previousStatement: null, nextStatement: null, colour: 20 },
     { type: 'drone_print', message0: t('Print') + ' %1', args0: [{ type: 'input_value', name: 'V' }], previousStatement: null, nextStatement: null, colour: 160 },
     { type: 'drone_height', message0: t('Height'), output: 'Number', colour: 290 },
     { type: 'drone_battery', message0: t('Battery'), output: 'Number', colour: 290 },
@@ -71,6 +74,7 @@ function defineBlocks() {
   G.forBlock['drone_hover'] = b => 'drone.hover(' + num(b, 'S', '1') + ')\n';
   G.forBlock['drone_speed'] = b => 'drone.set_speed(' + num(b, 'V', '2') + ')\n';
   G.forBlock['drone_goto'] = b => 'drone.go_to(' + num(b, 'X', '0') + ', ' + num(b, 'Y', '0') + ', ' + num(b, 'Z', '2') + ')\n';
+  G.forBlock['drone_led'] = b => "drone.led('" + b.getFieldValue('C') + "')\n";
   G.forBlock['drone_print'] = b => 'print(' + (G.valueToCode(b, 'V', O.NONE) || "''") + ')\n';
   G.forBlock['drone_height'] = () => ['drone.height', O.MEMBER];
   G.forBlock['drone_battery'] = () => ['drone.battery', O.MEMBER];
@@ -88,7 +92,7 @@ function toolbox() {
       { kind: 'category', name: t('Flight'), colour: 20, contents: [
         block('drone_takeoff', { H: shadow(2) }), block('drone_fly', { M: shadow(1) }), block('drone_turn', { D: shadow(90) }),
         block('drone_hover', { S: shadow(2) }), block('drone_goto', { X: shadow(0), Y: shadow(0), Z: shadow(2) }),
-        block('drone_speed', { V: shadow(2) }), block('drone_land')] },
+        block('drone_speed', { V: shadow(2) }), block('drone_led'), block('drone_land')] },
       { kind: 'category', name: t('Sensors'), colour: 290, contents: [
         block('drone_height'), block('drone_battery'), block('drone_heading'), block('drone_range'), block('drone_print', { V: { shadow: { type: 'text', fields: { TEXT: '' } } } })] },
       { kind: 'category', name: t('Loops'), colour: 120, contents: [

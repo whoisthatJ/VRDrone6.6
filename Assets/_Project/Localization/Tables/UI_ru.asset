@@ -5978,6 +5978,34 @@ MonoBehaviour:
     m_Localized: "\u0422\u043E\u0447\u043A\u0430 {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 7103167832260608
+    m_Localized: "\u0421\u0438\u0433\u043D\u0430\u043B\u044C\u043D\u044B\u0439 \u043E\u0433\u043E\u043D\u044C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952384
+    m_Localized: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952385
+    m_Localized: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952386
+    m_Localized: "\u0441\u0438\u043D\u0438\u0439"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952387
+    m_Localized: "\u0436\u0451\u043B\u0442\u044B\u0439"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952388
+    m_Localized: "\u0431\u0435\u043B\u044B\u0439"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952389
+    m_Localized: "\u0432\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

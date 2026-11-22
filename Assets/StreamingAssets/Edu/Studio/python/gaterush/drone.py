@@ -209,6 +209,16 @@ class Drone:
         """Lets the load go (the delivery drone). True when something was let go."""
         return bool(self._call("drop").get("dropped"))
 
+    LED_COLOURS = {"red": (255, 0, 0), "green": (0, 255, 0), "blue": (0, 0, 255), "yellow": (255, 220, 0), "white": (255, 255, 255), "off": (0, 0, 0)}
+
+    def led(self, red, green=None, blue=None):
+        """Sets the signal light: led(255, 0, 0), or a name: led("green"). Each colour is 0 to 255; led("off") puts it out."""
+        if isinstance(red, str):
+            if red not in self.LED_COLOURS:
+                raise DroneError("led: the colours with a name are " + ", ".join(self.LED_COLOURS))
+            red, green, blue = self.LED_COLOURS[red]
+        self._call("led", r=float(red), g=float(green or 0), b=float(blue or 0))
+
     # ---------- what the drone knows ----------
 
     def telemetry(self):

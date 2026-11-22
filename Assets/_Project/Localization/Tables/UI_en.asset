@@ -5996,6 +5996,34 @@ MonoBehaviour:
     m_Localized: Point {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 7103167832260608
+    m_Localized: Signal light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952384
+    m_Localized: red
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952385
+    m_Localized: green
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952386
+    m_Localized: blue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952387
+    m_Localized: yellow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952388
+    m_Localized: white
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952389
+    m_Localized: off
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -358,6 +358,9 @@ namespace Ushqyr.Edu
             {
                 // A new attempt: the program's drone starts where the drone is.
                 _for = runner;
+                // A new attempt: the signal light is out.
+                EduLed old = vehicle.GetComponent<EduLed>();
+                if (old != null) old.Set(Color.black);
                 _airborne = false;
                 _hasTarget = false;
                 _speed = 2f;
@@ -503,6 +506,17 @@ namespace Ushqyr.Edu
                         Done(id, w => w.Key("found").Bool(true).Key("name").Str(parts[0]).Key("heading").Double(next).Key("distance").Double(far)
                             .Key("ahead").Double(Math.Round(seen.Z - ahead, 2)).Key("right").Double(Math.Round(seen.X - right, 2)), 6);
                     }
+                    return;
+                }
+                case "led":
+                {
+                    // The signal light: red, green and blue from 0 to 255; all zero is off.
+                    var colour = new Color(Mathf.Clamp01((float)Num(h, "r", 0) / 255f), Mathf.Clamp01((float)Num(h, "g", 0) / 255f), Mathf.Clamp01((float)Num(h, "b", 0) / 255f));
+                    EduLed.On(vehicle.gameObject).Set(colour);
+                    EduRecorder notes = vehicle.GetComponent<EduRecorder>();
+                    if (notes != null)
+                        notes.Event(EduLed.Note, Mathf.RoundToInt(colour.r * 255f) + ";" + Mathf.RoundToInt(colour.g * 255f) + ";" + Mathf.RoundToInt(colour.b * 255f));
+                    Done(id);
                     return;
                 }
                 case "drop":

@@ -5993,6 +5993,34 @@ MonoBehaviour:
     m_Key: Point {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 7103167832260608
+    m_Key: Signal light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952384
+    m_Key: red
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952385
+    m_Key: green
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952386
+    m_Key: blue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952387
+    m_Key: yellow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952388
+    m_Key: white
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7103167911952389
+    m_Key: off
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

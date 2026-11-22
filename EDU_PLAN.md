@@ -1340,3 +1340,48 @@ the 237 MB Python) goes into the installer or the image helpers are written on n
 terms; QGroundControl installed for the checklist.
 
 518 tests pass.
+
+### 22 November 2026, late night: ED7, the ten tasks, cameras, MAVLink, the route planner
+
+Built on top of the program link and Studio:
+
+- **Ten tasks laid out from a seed** (`ProgramTasks`, id `pNN.seed`): hover, square, polygon with a loop, climb to a
+  reading, route round a closed zone (5), stop before a wall, land on the red pad, follow a chain of markers, MAVLink
+  triangle (9), search and drop. The hub has a Programming page; a task says which of the drone's abilities its
+  programs may use, and the link refuses the rest. Reference solutions are in `Tools/Edu/program_solutions`; each
+  scores 100 (task 10: 99) on the seeds tried; a solution written for one seed fails on the others.
+- **Cameras and image helpers**: `drone.camera` and `drone.down_camera` (160 by 120), `read_marker()`,
+  `drone.drop()`, `gaterush.vision` (`find_color`, `color_mask`, `ground_offset`).
+- **MAVLink as part of the product** (`EduMavlink`): while a task that allows it is flown, the drone is an ArduPilot
+  quadrotor on UDP for a ground station (14550) and a program (14551). Checked with pymavlink: task 9's solution
+  (GUIDED, arm, take-off, three positions, LAND) scores 100 on five seeds; `mission_check.py` uploads a mission of a
+  take-off, five waypoints and a return, reads it back unchanged, flies it in AUTO and lands 0.1 m from home.
+- **The route planner** (Studio's Route tab, `RoutePlan`, `EduRouteFlight`): the place from above with the task's
+  zones, checkpoints and start; points by click and drag with height, speed, wait and action; a survey grid; a leg
+  through a closed zone drawn red; the live track; the route read back from the drone. Task 5 by the way round
+  scores 100; flown in the order of the numbers it fails on the time inside the zone.
+- **The signal light**: `drone.led("green")` or `led(255, 0, 0)`, and a block for it.
+
+- **D77. Image helpers on numpy alone** (the customer's choice, 22 November): OpenCV does not go into the installer;
+  `gaterush.vision` needs only numpy.
+- **D78. The marker reader is simulated**: it says what is written on the marker under the drone and where it lies;
+  the picture is not decoded.
+- **D79. A task's seed is chosen when the task is opened**, so two students at neighbouring seats get different
+  numbers; the attempt keeps the seed in its id.
+- **D80. MAVLink listens to this PC only** (it has no password), and only while a task that allows it is flown.
+  Every place stands at the EXPO site in Astana (51.0893 N, 71.4161 E, 350 m) until places get origins of their own.
+  The system id comes from the seat's name.
+- **D81. The route planner is a tab of Studio, not a screen of the simulator**, and the planned route is given to
+  the simulator's autopilot directly (MAVLink carries missions too, for a ground station or pymavlink). A route keeps
+  its numbers to a tenth of a metre. Closed zones are circles.
+- **D82. A drone is put down clear of the ground.** The camera and delivery drones are bigger than the height the
+  start was put at; they began inside the ground, which then did not stop them: a program that waited before
+  take-off sank through the floor. The start is raised by the drone's own size.
+
+**Not done in ED7:** the geofence is not drawn on the route map; the endpoint does not send MISSION_ITEM_REACHED (a
+ground station follows MISSION_CURRENT, which it sends); blocks and Python fly the same path by construction (the
+Blocks tab runs the Python shown beside it), not by a separate test; Studio and the bundled Python have not been
+tried in a built copy (ED9); Blockly's own blocks have no Kazakh texts (D76). **Waiting for the customer:**
+pymavlink's LGPL-3.0 terms; QGroundControl installed on this PC for the ground-station checklist.
+
+523 tests pass.

@@ -159,6 +159,7 @@ namespace Ushqyr.Edu
             "Delete", "Clear", "Survey grid", "ahead", "across", "spacing", "Make", "Read from the drone", "The drone holds {0} points.", "The drone holds no route yet.",
             "A red leg passes through a closed zone.", "After the last point the drone comes back to the start and lands.", "This task is not flown by a route.",
             "Add at least one point.", "The route is being flown", "Length", "Fit", "Point {0}",
+            "Signal light", "red", "green", "blue", "yellow", "white", "off",
         };
 
         // ---------- a route planned on the map ----------
