@@ -7,6 +7,7 @@ using System.Threading;
 using TMPro;
 using UnityEngine;
 using Ushqyr.Core;
+using Ushqyr.Flight;
 using Ushqyr.Vehicle;
 
 namespace Ushqyr.Edu
@@ -114,7 +115,20 @@ namespace Ushqyr.Edu
 
         /// <summary>The names of the teacher's commands.</summary>
         public const string DoPause = "pause", DoResume = "resume", DoRestart = "restart", DoLeave = "leave", DoAttention = "attention", DoMessage = "message",
-            DoWeather = "weather", DoFailure = "failure";
+            DoWeather = "weather", DoFailure = "failure", DoWatch = "watch";
+
+        /// <summary>
+        /// The teacher is looking at this one seat: for the next few seconds it sends a larger picture more often,
+        /// and the pilot's sticks with it. Asked again every two seconds while the teacher looks; a seat nobody asks
+        /// any more goes back to the small picture by itself.
+        /// </summary>
+        public bool Watch(string seat) => !string.IsNullOrEmpty(seat) && Command(seat, DoWatch, null, 1) > 0;
+
+        /// <summary>How long one "watch" lasts on the seat, seconds, and how often the teacher's PC asks again.</summary>
+        public const float WatchSeconds = 5f, WatchAskEvery = 2f;
+        /// <summary>This seat is being watched by the teacher.</summary>
+        public bool Watched => Time.unscaledTime < _watchedUntil;
+        private float _watchedUntil;
 
         /// <summary>"pause", "resume", "restart", "attention" (with on), "message" (with text), "weather" or "failure" (with name and value), "leave".</summary>
         public int Command(string seat, string what, string name = null, double value = 0, string text = null)
@@ -455,8 +469,18 @@ namespace Ushqyr.Edu
             }
             if (Time.unscaledTime >= _statusAt)
             {
-                _statusAt = Time.unscaledTime + 0.5f;
-                Link.SendStatus(Status());
+                // Watched, the sticks go with it, ten times a second.
+                _statusAt = Time.unscaledTime + (Watched ? 0.1f : 0.5f);
+                Dictionary<string, object> status = Status();
+                EduActivityRunner flown = EduActivityRunner.Current;
+                if (Watched && flown != null && flown.Vehicle != null)
+                {
+                    // As the recording keeps them: the pilot's own sticks, or, with nobody at the sticks, the commands flown.
+                    EduFlight flight = flown.Vehicle.GetComponent<EduFlight>();
+                    PilotInput sticks = flight == null || flight.PilotPresent ? flown.Vehicle.LastInput : flown.Vehicle.FlownInput;
+                    status["sticks"] = new List<object> { Math.Round(sticks.Roll, 2), Math.Round(sticks.Pitch, 2), Math.Round(sticks.Yaw, 2), Math.Round(sticks.Throttle, 2) };
+                }
+                Link.SendStatus(status);
             }
             if (_message.Length > 0 && Time.unscaledTime > _messageUntil) _message = "";
             ShowOverlay();
@@ -523,6 +547,7 @@ namespace Ushqyr.Edu
                         LeaveRequested?.Invoke();
                         break;
                     case "attention": SetAttention(Json.Num(c, "value", 0) > 0); break;
+                    case "watch": _watchedUntil = Json.Num(c, "value", 0) > 0 ? Time.unscaledTime + WatchSeconds : 0f; break;
                     case "message":
                         _message = Json.Str(c, "text", "");
                         _messageUntil = Time.unscaledTime + 15f;
@@ -670,6 +695,9 @@ namespace Ushqyr.Edu
         /// <summary>Width of the picture sent to the teacher's grid; the height follows the screen's shape.</summary>
         public const int PictureWidth = 192;
         public const float PicturesPerSecond = 3f;
+        /// <summary>The picture of a seat the teacher is watching: wider, and more often.</summary>
+        public const int WatchWidth = 480;
+        public const float WatchPerSecond = 10f;
         /// <summary>What making and sending the pictures costs this seat: milliseconds for the last one, and the average.</summary>
         public float PictureMs { get; private set; }
         public float PictureMsAverage { get; private set; }
@@ -687,17 +715,19 @@ namespace Ushqyr.Edu
             {
                 yield return endOfFrame;
                 if (!Joined || Time.unscaledTime < next || Screen.width < 16 || Screen.height < 16) continue;
-                next = Time.unscaledTime + 1f / PicturesPerSecond;
-                int h = Mathf.Max(16, PictureWidth * Screen.height / Screen.width);
+                bool watched = Watched;
+                next = Time.unscaledTime + 1f / (watched ? WatchPerSecond : PicturesPerSecond);
+                int w = watched ? WatchWidth : PictureWidth;
+                int h = Mathf.Max(16, w * Screen.height / Screen.width);
                 if (_full == null || _full.width != Screen.width || _full.height != Screen.height)
                 {
                     if (_full != null) _full.Release();
                     _full = new RenderTexture(Screen.width, Screen.height, 0, RenderTextureFormat.ARGB32);
                 }
-                if (_small == null || _small.height != h)
+                if (_small == null || _small.height != h || _small.width != w)
                 {
                     if (_small != null) _small.Release();
-                    _small = new RenderTexture(PictureWidth, h, 0, RenderTextureFormat.ARGB32);
+                    _small = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32);
                 }
                 var cost = System.Diagnostics.Stopwatch.StartNew();
                 ScreenCapture.CaptureScreenshotIntoRenderTexture(_full);
@@ -705,7 +735,7 @@ namespace Ushqyr.Edu
                 if (SystemInfo.graphicsUVStartsAtTop) Graphics.Blit(_full, _small, new Vector2(1f, -1f), new Vector2(0f, 1f));
                 else Graphics.Blit(_full, _small);
                 // The small picture is fetched from the graphics card without making the frame wait for it.
-                int width = PictureWidth, height = h;
+                int width = w, height = h;
                 float asked = (float)cost.Elapsed.TotalMilliseconds;
                 UnityEngine.Rendering.AsyncGPUReadback.Request(_small, 0, TextureFormat.RGBA32, request =>
                 {

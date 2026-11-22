@@ -339,6 +339,11 @@ namespace Ushqyr.UI
             _tiles.Add(tile);
             RefreshTiles();
             tile.Frame.color = Color.black;
+            // The pilot's sticks over the picture, as a mode 2 radio holds them: shown while the seat sends them.
+            _seatSticks = UiKit.Rect(box, "Sticks", new Vector2(0f, 0f), new Vector2(pw, ph));
+            _seatLeft = SeatStick(_seatSticks, 12f, ph - 122f);
+            _seatRight = SeatStick(_seatSticks, pw - 122f, ph - 122f);
+            _seatSticks.gameObject.SetActive(false);
             UiKit.Label(p, seat.Name + "      " + seat.Address, new Vector2(Margin, -125f - ph - 94f), new Vector2(pw, 36f), 20f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
             // Where this seat stands in the room (for the room view): the row from the front, and the place in the row.
             EduStore classData = Students(out _);
@@ -405,15 +410,49 @@ namespace Ushqyr.UI
             ShowClassSeat();
         }
 
+        private RectTransform _seatSticks, _seatLeft, _seatRight;
+
+        private static RectTransform SeatStick(RectTransform parent, float x, float y)
+        {
+            RectTransform stick = UiKit.Rect(parent, "Stick", new Vector2(x, -y), new Vector2(110f, 110f));
+            UiKit.Image(stick, new Color(0f, 0f, 0f, 0.45f));
+            UiKit.Image(UiKit.Rect(stick, "Across", new Vector2(0f, -54f), new Vector2(110f, 2f)), new Color(1f, 1f, 1f, 0.25f));
+            UiKit.Image(UiKit.Rect(stick, "Up", new Vector2(54f, 0f), new Vector2(2f, 110f)), new Color(1f, 1f, 1f, 0.25f));
+            RectTransform dot = UiKit.Rect(stick, "Dot", Vector2.zero, new Vector2(14f, 14f));
+            UiKit.Image(dot, UiKit.AccentColor);
+            dot.anchorMin = dot.anchorMax = dot.pivot = new Vector2(0.5f, 0.5f);
+            dot.anchoredPosition = Vector2.zero;
+            return dot;
+        }
+
+        /// <summary>
+        /// While one seat's page is open, that seat is watched: it is asked every two seconds to send the larger
+        /// picture and the sticks, and the page follows them ten times a second.
+        /// </summary>
         private IEnumerator SeatWatch(RectTransform page)
         {
-            var wait = new WaitForSecondsRealtime(0.5f);
+            var wait = new WaitForSecondsRealtime(0.1f);
+            float askAt = 0f;
             while (page != null && _page == page)
             {
+                EduClassroom room = EduClassroom.Instance;
+                if (Time.unscaledTime >= askAt)
+                {
+                    askAt = Time.unscaledTime + EduClassroom.WatchAskEvery;
+                    room.Watch(_classSeat);
+                }
                 yield return wait;
                 if (page == null || _page != page) yield break;
                 RefreshTiles();
                 if (_tiles.Count > 0 && _tiles[0].Frame != null) _tiles[0].Frame.color = Color.black;
+                ClassSeatInfo seat = room.Host != null ? room.Host.Seats().Find(s => s.Name == _classSeat) : null;
+                List<object> sticks = seat != null && seat.Connected && seat.Status != null ? Json.Arr(seat.Status, "sticks") : null;
+                if (_seatSticks == null) continue;
+                _seatSticks.gameObject.SetActive(sticks != null && sticks.Count == 4);
+                if (sticks == null || sticks.Count != 4) continue;
+                float roll = (float)(double)sticks[0], pitch = (float)(double)sticks[1], yaw = (float)(double)sticks[2], throttle = (float)(double)sticks[3];
+                _seatLeft.anchoredPosition = new Vector2(Mathf.Clamp(yaw, -1f, 1f) * 48f, (Mathf.Clamp01(throttle) * 2f - 1f) * 48f);
+                _seatRight.anchoredPosition = new Vector2(Mathf.Clamp(roll, -1f, 1f) * 48f, Mathf.Clamp(pitch, -1f, 1f) * 48f);
             }
         }
 
