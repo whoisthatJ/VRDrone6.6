@@ -24,6 +24,10 @@ namespace Ushqyr.Game
         private bool _started;
         private float _finishedAt = -1f;
         private float _nextStatus;
+        // -soccer CLASS:PLAYERS (with -lan-host): the session plays a match of drone soccer instead of a race.
+        // -soccer-autoplay: this copy's ball is flown by the computer. -soccer-log: its contacts are written to the log.
+        private string _soccer;
+        private float _soccerOverAt = -1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
@@ -44,11 +48,35 @@ namespace Ushqyr.Game
             auto._autostart = int.Parse(BenchmarkRunner.Arg(args, "-online-autostart", "2"), CultureInfo.InvariantCulture);
             OnlineFlow.Laps = int.Parse(BenchmarkRunner.Arg(args, "-online-laps", "0"), CultureInfo.InvariantCulture);
             auto._quit = Array.Exists(args, a => string.Equals(a, "-online-quit", StringComparison.OrdinalIgnoreCase));
+            auto._soccer = BenchmarkRunner.Arg(args, "-soccer", null);
+            if (Array.Exists(args, a => string.Equals(a, "-soccer-autoplay", StringComparison.OrdinalIgnoreCase))) Ushqyr.Edu.EduSoccer.Autoplay = true;
+            if (Array.Exists(args, a => string.Equals(a, "-soccer-log", StringComparison.OrdinalIgnoreCase))) Ushqyr.Edu.EduSoccer.ContactLog = line => Log(line);
             // -online-fai: the race is started and timed by the FAI rules (the host's choice).
             OnlineFlow.Fai = Array.Exists(args, a => string.Equals(a, "-online-fai", StringComparison.OrdinalIgnoreCase));
             // The autopilot is tuned for the stock racer: fly that (in memory only, the saved choice is untouched).
             string quad = BenchmarkRunner.Arg(args, "-online-quad", "race5");
             if (!string.IsNullOrEmpty(quad)) Ushqyr.Core.SaveSystem.Settings.QuadId = quad;
+        }
+
+        /// <summary>A soccer match's state in the log every few seconds, and the result at its end. True while one is on.</summary>
+        private bool SoccerStatus()
+        {
+            Ushqyr.Edu.EduActivityRunner runner = Ushqyr.Edu.EduActivityRunner.Current;
+            if (runner == null || runner.Activity.Type != Ushqyr.Edu.SoccerActivities.Type) return false;
+            Ushqyr.Edu.SoccerMatch m = Ushqyr.Edu.EduSoccer.Instance != null ? Ushqyr.Edu.EduSoccer.Instance.Match : null;
+            if (m != null && Time.unscaledTime >= _nextStatus)
+            {
+                _nextStatus = Time.unscaledTime + 5f;
+                Log(string.Format(CultureInfo.InvariantCulture, "soccer {0} set {1} clock {2:0} goals {3}:{4} sets {5}:{6} events {7}", m.Phase, m.Set, m.Clock, m.Goals(m.Set, 0), m.Goals(m.Set, 1),
+                    m.SetsWon(0), m.SetsWon(1), m.Events.Count));
+            }
+            if (runner.State == Ushqyr.Edu.EduActivityRunner.Phase.Result && _soccerOverAt < 0f)
+            {
+                _soccerOverAt = Time.unscaledTime;
+                Log(string.Format(CultureInfo.InvariantCulture, "soccer over: ended [{0}] score {1}", runner.EndedBy, runner.Result != null ? runner.Result.Score : -1));
+            }
+            if (_quit && _soccerOverAt >= 0f && Time.unscaledTime - _soccerOverAt > 4f) Application.Quit(0);
+            return true;
         }
 
         private async void Start()
@@ -102,9 +130,19 @@ namespace Ushqyr.Game
             if (_hostTrack != null && !_started && net.IsHost && net.Pilots.Count >= _autostart)
             {
                 _started = true;
-                Log($"{net.Pilots.Count} pilots in, starting the race");
-                OnlineFlow.HostStart(_hostTrack);
+                if (_soccer != null)
+                {
+                    string[] kind = _soccer.Split(':');
+                    int players = kind.Length > 1 && int.TryParse(kind[1], out int n) ? n : 3;
+                    Log($"{net.Pilots.Count} pilots in, starting soccer {kind[0]} with {players} a side: {SoccerLink.HostStart(kind[0], players)}");
+                }
+                else
+                {
+                    Log($"{net.Pilots.Count} pilots in, starting the race");
+                    OnlineFlow.HostStart(_hostTrack);
+                }
             }
+            if (SoccerStatus()) return;
 
             if (OnlineStrikeDriver.Current != null)
             {

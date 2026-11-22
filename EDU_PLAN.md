@@ -1424,3 +1424,29 @@ from the players' area (the pilot now sees the ball from behind it); a ball that
 turned over.
 
 533 tests pass.
+
+### 23 November 2026, night: ED8, a match between PCs
+
+- **The match over the session network** (`SoccerLink`, `EduSoccer`): the host of a LAN session says which match is
+  played and who flies which ball (red, blue, red, blue… in the order of the session's places; balls nobody flies
+  are the host's computer's). Every PC simulates its own ball; the others are shown where they would be by now from
+  the last place and speed heard; a ball that meets one flown elsewhere takes its own half of the bounce. The host
+  alone runs the clock and decides, and sends the match's state (`SoccerMatch.Snapshot`) at once on any news and
+  four times a second for the clocks; a seat only follows it.
+- **Tried with three copies of a trial build on this PC** (`-lan-host soccer -soccer f9a-b:2 -soccer-autoplay
+  -soccer-log`, two joining, every ball flown by the computer, one ball the host's computer's): all three showed the
+  same score, sets and clock throughout and ended the match with the same result. Of 105 contacts between balls
+  flown on two different copies, 100 were felt by both and 5 by one only; 0.2 s after the 100, the two copies
+  disagreed about where the balls were by 1.8 cm in the middle and 5.6 cm at worst (the plan asks for 10 cm).
+  `Tools/Edu/trials/soccer_contacts.py` reads the logs.
+
+- **D88. The host decides from what it sees**: goals, early starts, "home again" and balls that are down are judged
+  on the host from every ball's place as it has it, also for balls flown on other PCs. D20 stands: each PC flies
+  its own ball, one bounce for a pair until they part.
+
+**Not done:** this was one PC, not a LAN: with real latency the 5 in 105 one-sided contacts and the centimetres will
+grow, and that needs the room (question for the customer, as before). There is no screen yet to start a match from
+a session (only the command line), no ten players tried (three were), and a seat that loses the host stays in the
+match until its pilot leaves.
+
+534 tests pass.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace Ushqyr.Edu
 {
@@ -601,6 +602,111 @@ namespace Ushqyr.Edu
             Owed.Clear();
             Pending.Clear();
             Log(MatchEnd, winner);
+        }
+
+        // ------------------------------------------------------------ the match on another PC
+
+        /// <summary>
+        /// The state of the match for the other PCs of a game: everything a screen shows and a ball needs to know,
+        /// with the protocol's lines from <paramref name="fromEvent"/> on. The host is the only one who decides; the
+        /// others take what it sends (<see cref="Apply"/>).
+        /// </summary>
+        public byte[] Snapshot(int fromEvent)
+        {
+            using (var m = new MemoryStream())
+            using (var w = new BinaryWriter(m))
+            {
+                w.Write((byte)Phase);
+                w.Write((byte)((Paused ? 1 : 0) | (Overtime ? 2 : 0) | (Shootout ? 4 : 0) | (SetClosing ? 8 : 0) | (NeedsCoin ? 16 : 0) | (Tied ? 32 : 0)));
+                w.Write((byte)Set);
+                w.Write((float)Clock);
+                w.Write((float)PenaltyClock);
+                w.Write((float)BreakLeft);
+                w.Write((float)SignalIn);
+                w.Write((sbyte)PenaltyTeam);
+                w.Write((sbyte)Winner);
+                w.Write((byte)_goals.Count);
+                foreach (int[] g in _goals) { w.Write((byte)g[0]); w.Write((byte)g[1]); }
+                w.Write((byte)_setWinner.Count);
+                foreach (int s in _setWinner) w.Write((sbyte)s);
+                for (int t = 0; t < 2; t++) { w.Write((byte)_shots[t]); w.Write((byte)_shotGoals[t]); }
+                w.Write((byte)Owed.Count);
+                w.Write((byte)Players.Count);
+                foreach (SoccerPlayer p in Players)
+                    w.Write((byte)((p.Striker ? 1 : 0) | (p.Down ? 2 : 0) | (p.OutForSet ? 4 : 0) | (p.OutForMatch ? 8 : 0) | (_mustReturn[p.Team].Contains(p.Id) ? 16 : 0) | (Math.Min(p.Yellows, 3) << 5)));
+                fromEvent = Math.Max(0, Math.Min(fromEvent, Events.Count));
+                w.Write((ushort)fromEvent);
+                w.Write((ushort)(Events.Count - fromEvent));
+                for (int i = fromEvent; i < Events.Count; i++)
+                {
+                    SoccerEvent e = Events[i];
+                    w.Write((byte)e.Set);
+                    w.Write((float)e.At);
+                    w.Write(e.Type);
+                    w.Write(e.Note);
+                    w.Write((sbyte)e.Team);
+                    w.Write((sbyte)e.Player);
+                }
+                return m.ToArray();
+            }
+        }
+
+        /// <summary>How many penalty shots are given and not taken, as the host last said (on a PC that only follows).</summary>
+        public int OwedSeen { get; private set; }
+
+        /// <summary>Takes the host's state. The players must have been added in the same order as on the host.</summary>
+        public void Apply(byte[] snapshot)
+        {
+            using (var r = new BinaryReader(new MemoryStream(snapshot)))
+            {
+                Phase = (SoccerPhase)r.ReadByte();
+                int flags = r.ReadByte();
+                Paused = (flags & 1) != 0; Overtime = (flags & 2) != 0; Shootout = (flags & 4) != 0; SetClosing = (flags & 8) != 0; NeedsCoin = (flags & 16) != 0; Tied = (flags & 32) != 0;
+                Set = r.ReadByte();
+                Clock = r.ReadSingle();
+                PenaltyClock = r.ReadSingle();
+                BreakLeft = r.ReadSingle();
+                SignalIn = r.ReadSingle();
+                PenaltyTeam = r.ReadSByte();
+                Winner = r.ReadSByte();
+                int sets = r.ReadByte();
+                _goals.Clear();
+                for (int i = 0; i < sets; i++) _goals.Add(new int[] { r.ReadByte(), r.ReadByte() });
+                int won = r.ReadByte();
+                _setWinner.Clear();
+                for (int i = 0; i < won; i++) _setWinner.Add(r.ReadSByte());
+                for (int t = 0; t < 2; t++) { _shots[t] = r.ReadByte(); _shotGoals[t] = r.ReadByte(); }
+                OwedSeen = r.ReadByte();
+                int players = r.ReadByte();
+                _mustReturn[0].Clear();
+                _mustReturn[1].Clear();
+                for (int i = 0; i < players; i++)
+                {
+                    int f = r.ReadByte();
+                    if (i >= Players.Count) continue;
+                    SoccerPlayer p = Players[i];
+                    p.Striker = (f & 1) != 0; p.Down = (f & 2) != 0; p.OutForSet = (f & 4) != 0; p.OutForMatch = (f & 8) != 0;
+                    p.Yellows = f >> 5;
+                    if ((f & 16) != 0) _mustReturn[p.Team].Add(p.Id);
+                }
+                int from = r.ReadUInt16(), count = r.ReadUInt16();
+                for (int i = 0; i < count; i++)
+                {
+                    var e = new SoccerEvent { Set = r.ReadByte(), At = r.ReadSingle(), Type = r.ReadString(), Note = r.ReadString(), Team = r.ReadSByte(), Player = r.ReadSByte() };
+                    // Lines already here (a snapshot that came twice) are not written again.
+                    if (from + i == Events.Count) Events.Add(e);
+                }
+            }
+        }
+
+        /// <summary>The clocks run on between two messages of the host; nothing is decided here.</summary>
+        public void TickFollowing(double dt)
+        {
+            if (Paused || dt <= 0) return;
+            if (Phase == SoccerPhase.Playing) Clock = Math.Max(0, Clock - dt);
+            else if (Phase == SoccerPhase.Penalty) PenaltyClock = Math.Max(0, PenaltyClock - dt);
+            else if (Phase == SoccerPhase.Arming) SignalIn = Math.Max(0, SignalIn - dt);
+            else if (Phase == SoccerPhase.Break) BreakLeft = Math.Max(0, BreakLeft - dt);
         }
 
         /// <summary>The points of a match in a group (F9A.7): for the team, by the rules' table.</summary>

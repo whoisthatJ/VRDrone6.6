@@ -45,6 +45,30 @@ namespace Ushqyr.Edu
         /// <summary>The pilot's own ball is flown by the computer too (for trials, and for a seat nobody sits at).</summary>
         public static bool Autoplay;
 
+        /// <summary>What carries a match between PCs. The game's network code gives one; alone there is none.</summary>
+        public interface IWire
+        {
+            /// <summary>This PC runs the clock and decides goals and fouls.</summary>
+            bool Host { get; }
+            /// <summary>The network's own clock, the same on every PC (seconds).</summary>
+            double Now { get; }
+            void ToHost(byte kind, byte[] data, bool reliable);
+            void ToAll(byte kind, byte[] data, bool reliable);
+        }
+
+        public const byte MsgBall = 1, MsgBalls = 2, MsgMatch = 3;
+
+        /// <summary>
+        /// A match between PCs: set before the activity is opened, cleared when it ends. <see cref="MyPlayer"/> is this
+        /// PC's player (0, 2, 4… are red, 1, 3, 5… blue) and <see cref="Humans"/> the players flown by people; the rest
+        /// are flown by the host's computer.
+        /// </summary>
+        public static IWire Wire;
+        public static int MyPlayer;
+        public static HashSet<int> Humans = new HashSet<int>();
+        /// <summary>Every contact of this PC's own ball with another, for the test that two PCs agree: written when set.</summary>
+        public static Action<string> ContactLog;
+
         /// <summary>The rules file that comes with the simulator.</summary>
         public static SoccerRules Rules => _rules ??= SoccerRules.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, RulesPath)));
 
@@ -66,7 +90,19 @@ namespace Ushqyr.Edu
             public int Step;                 // the computer Striker's place in its round
             public readonly SoccerGoalWatch[] Watch = new SoccerGoalWatch[2];
             public Vector3 Position, Velocity; // in the world, as of this frame
+            // A ball flown on another PC: the last that was heard of it. It is shown where it would be by now.
+            public bool Remote, NetArmed;
+            public Vector3 NetPosition, NetVelocity;
+            public Quaternion NetRotation = Quaternion.identity;
+            public float NetAt = -1f;
         }
+
+        private IWire _wire;
+        private bool _decides = true, _wasPaused;
+        private float _nextBalls, _nextMatch, _nextMine;
+        private int _eventsSent, _shooterSeen = -1, _keeperSeen = -1;
+        private SoccerPhase _phaseSent = (SoccerPhase)255;
+        private readonly List<string> _contacts = new List<string>();
 
         private EduActivityRunner _for;
         private SoccerMatch _match;
@@ -133,7 +169,14 @@ namespace Ushqyr.Edu
             _botSpeed = (float)Json.Num(config, "bot_speed", 3);
             _match = new SoccerMatch(Rules, classId, perTeam, Json.Str(config, "tie_break", "none"));
             _k = _match.Class;
-            _myTeam = 0;
+            _wire = Wire;
+            _decides = _wire == null || _wire.Host;
+            int me = _wire != null ? Mathf.Clamp(MyPlayer, 0, perTeam * 2 - 1) : 0;
+            _myTeam = me % 2;
+            _eventsSent = 0;
+            _phaseSent = (SoccerPhase)255;
+            _wasPaused = false;
+            _shooterSeen = _keeperSeen = -1;
             _random = new System.Random(runner.Activity.Id.GetHashCode() ^ Environment.TickCount);
 
             QuadVehicle vehicle = runner.Vehicle;
@@ -159,12 +202,15 @@ namespace Ushqyr.Edu
             for (int i = 0; i < perTeam; i++)
                 for (int team = 0; team < 2; team++)
                 {
-                    SoccerPlayer p = _match.AddPlayer(team, team == _myTeam && i == 0 ? "" : (team == 0 ? "R" : "B") + (i + 1).ToString(CultureInfo.InvariantCulture));
-                    var ball = new Ball { Player = p, Mine = team == _myTeam && i == 0, Place = StartPlace(team, i, perTeam) };
+                    SoccerPlayer p = _match.AddPlayer(team, (team == 0 ? "R" : "B") + (i + 1).ToString(CultureInfo.InvariantCulture));
+                    var ball = new Ball { Player = p, Mine = p.Id == me, Place = StartPlace(team, i, perTeam) };
+                    // Flown on another PC: a person's ball that is not this PC's, and on a PC that only follows, the computer's too.
+                    ball.Remote = !ball.Mine && _wire != null && (Humans.Contains(p.Id) || !_decides);
                     ball.Watch[0] = new SoccerGoalWatch(_k, _k.BallRadius, false); // the ring red defends, at −z
                     ball.Watch[1] = new SoccerGoalWatch(_k, _k.BallRadius, true);
                     _balls.Add(ball);
                     if (!ball.Mine) MakeBot(ball, big);
+                    if (ball.Remote) { ball.NetPosition = ball.Position; ball.NetRotation = _field.rotation * Quaternion.Euler(0f, team == 0 ? 0f : 180f, 0f); }
                 }
             PaintLights();
             EduFlight flight = vehicle.GetComponent<EduFlight>();
@@ -188,6 +234,116 @@ namespace Ushqyr.Edu
             _field = null;
             _match = null;
             _for = null;
+            _wire = null;
+        }
+
+        // ------------------------------------------------------------ between PCs
+
+        private static void Put(BinaryWriter w, Vector3 v) { w.Write(v.x); w.Write(v.y); w.Write(v.z); }
+        private static Vector3 Take(BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+
+        private void PutBall(BinaryWriter w, Ball b)
+        {
+            w.Write((byte)b.Player.Id);
+            bool armed;
+            Quaternion q;
+            Vector3 position = b.Position, velocity = b.Velocity;
+            if (b.Mine) { armed = _for.Vehicle.State.Armed; q = CollisionHook.ToUnity(_for.Vehicle.State.Orientation); }
+            else if (b.Remote) { armed = b.NetArmed; q = b.NetRotation; position = b.NetPosition; velocity = b.NetVelocity; }
+            else { armed = b.State.Armed; q = CollisionHook.ToUnity(b.State.Orientation); }
+            Put(w, position);
+            Put(w, velocity);
+            w.Write(q.x); w.Write(q.y); w.Write(q.z); w.Write(q.w);
+            w.Write(armed);
+        }
+
+        private void TakeBall(BinaryReader r, bool fromOwner, int onlyFrom = -1)
+        {
+            int id = r.ReadByte();
+            Vector3 position = Take(r), velocity = Take(r);
+            var q = new Quaternion(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            bool armed = r.ReadBoolean();
+            if (id >= _balls.Count) return;
+            Ball b = _balls[id];
+            if (!b.Remote) return; // this PC flies it itself
+            b.NetPosition = position;
+            b.NetVelocity = velocity;
+            b.NetRotation = q;
+            b.NetArmed = armed;
+            b.NetAt = Time.unscaledTime;
+        }
+
+        /// <summary>A message of the match from another PC (the game's network code calls this).</summary>
+        public void Receive(byte kind, byte[] data)
+        {
+            if (_match == null || _wire == null || data == null) return;
+            try
+            {
+                using (var r = new BinaryReader(new MemoryStream(data)))
+                {
+                    switch (kind)
+                    {
+                        case MsgBall:
+                            if (_decides) TakeBall(r, true);
+                            break;
+                        case MsgBalls:
+                            if (_decides) break;
+                            for (int n = r.ReadByte(); n > 0; n--) TakeBall(r, false);
+                            break;
+                        case MsgMatch:
+                            if (_decides) break;
+                            _shooterSeen = r.ReadSByte();
+                            _keeperSeen = r.ReadSByte();
+                            _match.Apply(r.ReadBytes(data.Length - 2));
+                            break;
+                    }
+                }
+            }
+            catch (EndOfStreamException) { /* a message cut short: the next one is whole */ }
+        }
+
+        private void Send()
+        {
+            if (_wire == null) return;
+            float now = Time.unscaledTime;
+            if (!_decides)
+            {
+                // This PC's own ball, to the host, ninety times a second at most.
+                if (now < _nextMine) return;
+                _nextMine = now + 1f / 90f;
+                using (var m = new MemoryStream())
+                using (var w = new BinaryWriter(m))
+                {
+                    foreach (Ball b in _balls) if (b.Mine) PutBall(w, b);
+                    _wire.ToHost(MsgBall, m.ToArray(), false);
+                }
+                return;
+            }
+            if (now >= _nextBalls)
+            {
+                _nextBalls = now + 1f / 60f;
+                using (var m = new MemoryStream())
+                using (var w = new BinaryWriter(m))
+                {
+                    w.Write((byte)_balls.Count);
+                    foreach (Ball b in _balls) PutBall(w, b);
+                    _wire.ToAll(MsgBalls, m.ToArray(), false);
+                }
+            }
+            // The match: at once when something happened, and a few times a second for the clocks.
+            bool news = _match.Events.Count != _eventsSent || _match.Phase != _phaseSent;
+            if (!news && now < _nextMatch) return;
+            _nextMatch = now + 0.25f;
+            using (var m = new MemoryStream())
+            using (var w = new BinaryWriter(m))
+            {
+                w.Write((sbyte)(_shooter != null ? _shooter.Player.Id : -1));
+                w.Write((sbyte)(_keeper != null ? _keeper.Player.Id : -1));
+                w.Write(_match.Snapshot(_eventsSent));
+                _wire.ToAll(MsgMatch, m.ToArray(), true);
+            }
+            _eventsSent = _match.Events.Count;
+            _phaseSent = _match.Phase;
         }
 
         /// <summary>
@@ -585,6 +741,20 @@ namespace Ushqyr.Edu
                     }
                     continue;
                 }
+                if (b.Remote)
+                {
+                    // Shown where it would be by now (D20): the last place heard, moved on by the last speed.
+                    float age = b.NetAt < 0f ? 0f : Mathf.Min(Time.unscaledTime - b.NetAt, 0.25f);
+                    b.Position = b.NetPosition + b.NetVelocity * age;
+                    b.Velocity = b.NetVelocity;
+                    if (b.Visual != null)
+                    {
+                        b.Visual.SetPositionAndRotation(b.Position, b.NetRotation);
+                        if (b.NetArmed)
+                            foreach (Transform prop in b.Props) if (prop != null) prop.Rotate(0f, 2400f * dt, 0f, Space.Self);
+                    }
+                    continue;
+                }
                 if (b.Held || dt <= 0f)
                 {
                     b.Velocity = Vector3.zero;
@@ -632,12 +802,19 @@ namespace Ushqyr.Edu
                     float closing = Vector3.Dot(a.Velocity - c.Velocity, n);
                     if (closing <= 0f || _touching.Contains(pair)) continue;
                     _touching.Add(pair);
-                    // Equal balls: each takes half of the change. A ball that is held is a wall to the other.
-                    bool aFree = !a.Held, cFree = !c.Held;
-                    float share = aFree && cFree ? 0.5f : 1f;
-                    Vector3 change = n * ((1f + Bounce) * closing * share);
+                    // Equal balls: each takes half of the change. A ball that is held is a wall to the other. A ball
+                    // flown on another PC takes its own half there; here it is only met.
+                    bool aFree = !a.Held && !a.Remote, cFree = !c.Held && !c.Remote;
+                    if (!aFree && !cFree) continue;
+                    bool both = (aFree || a.Remote) && (cFree || c.Remote);
+                    Vector3 change = n * ((1f + Bounce) * closing * (both ? 0.5f : 1f));
                     if (aFree) Push(a, -change);
                     if (cFree) Push(c, change);
+                    if (ContactLog != null && _wire != null && (a.Mine || c.Mine))
+                    {
+                        Ball mine = a.Mine ? a : c, other = a.Mine ? c : a;
+                        _contacts.Add(mine.Player.Id + ";" + other.Player.Id + ";" + _wire.Now.ToString("0.0000", CultureInfo.InvariantCulture));
+                    }
                 }
 
             // 4. What the match is told: rings, halves, early starts, balls that are down.
@@ -647,7 +824,8 @@ namespace Ushqyr.Edu
                 SoccerPlayer p = b.Player;
                 Vector3 at = _field.InverseTransformPoint(b.Position);
                 float above = at.y - floor;
-                if (_match.Phase == SoccerPhase.Arming && !b.Held)
+                if (!_decides) continue; // the host alone tells the match what happened
+                if (_match.Phase == SoccerPhase.Arming && (!b.Held || b.Remote))
                 {
                     if (!b.LeftGround && above > 0.12f)
                     {
@@ -690,9 +868,31 @@ namespace Ushqyr.Edu
             }
             if (flight != null && !Autoplay) flight.PilotPresent = true;
 
-            _match.Tick(dt);
+            if (_decides) _match.Tick(dt);
+            else _match.TickFollowing(dt);
+            Send();
+            LogContacts();
             Notes();
             Hud();
+        }
+
+        /// <summary>
+        /// For the test that two PCs agree about a contact (EDU_PLAN §6): 0.2 s after this PC's ball met another, where
+        /// both are as this PC has them, by the network's clock and in the field's frame.
+        /// </summary>
+        private void LogContacts()
+        {
+            if (ContactLog == null || _wire == null) return;
+            for (int i = _contacts.Count - 1; i >= 0; i--)
+            {
+                string[] parts = _contacts[i].Split(';');
+                double at = double.Parse(parts[2], CultureInfo.InvariantCulture);
+                if (_wire.Now - at < 0.2) continue;
+                _contacts.RemoveAt(i);
+                Vector3 mine = _field.InverseTransformPoint(_balls[int.Parse(parts[0])].Position), other = _field.InverseTransformPoint(_balls[int.Parse(parts[1])].Position);
+                ContactLog(string.Format(CultureInfo.InvariantCulture, "contact me={0} other={1} at={2:0.000} mine={3:0.000},{4:0.000},{5:0.000} theirs={6:0.000},{7:0.000},{8:0.000}",
+                    parts[0], parts[1], at, mine.x, mine.y, mine.z, other.x, other.y, other.z));
+            }
         }
 
         private void Push(Ball b, Vector3 change)
@@ -726,6 +926,24 @@ namespace Ushqyr.Edu
                 _wait = phase == SoccerPhase.Break ? _breakSeconds : 2.5f;
                 if (phase == SoccerPhase.Playing)
                     foreach (Ball b in _balls) if (b.Player.Active) Release(b);
+                if (!_decides && phase == SoccerPhase.Arming)
+                    foreach (Ball b in _balls) if (b.Mine && b.Player.Active) Release(b);
+                if (!_decides && phase == SoccerPhase.Penalty) FollowPenalty();
+            }
+            if (!_decides)
+            {
+                // A PC that follows: its ball goes where the match on the host says, and nothing is decided here.
+                if (_match.Paused && !_wasPaused) PutAllDown();
+                _wasPaused = _match.Paused;
+                if ((phase == SoccerPhase.Idle || phase == SoccerPhase.Break) && !_placed)
+                {
+                    PutAllDown();
+                    PaintLights();
+                    _placed = true;
+                    _shooter = _keeper = null;
+                }
+                if (phase == SoccerPhase.Over) Finish();
+                return;
             }
             if (phase == SoccerPhase.Playing && _match.Owed.Count > 0 && !_match.Paused)
             {
@@ -765,7 +983,7 @@ namespace Ushqyr.Edu
                     {
                         Say(Texts[0], 2.5f);
                         // Armed and free to move: a pilot who lifts off now starts early.
-                        foreach (Ball b in _balls) if (b.Mine && b.Player.Active) Release(b);
+                        foreach (Ball b in _balls) if ((b.Mine || b.Remote) && b.Player.Active) Release(b);
                     }
                     else _wait = 1f;
                     break;
@@ -792,9 +1010,23 @@ namespace Ushqyr.Edu
             Say(Texts[3], 2.5f);
         }
 
+        /// <summary>On a PC that follows: the penalty shot's two balls go to their places, as the host has them.</summary>
+        private void FollowPenalty()
+        {
+            _shooter = _shooterSeen >= 0 && _shooterSeen < _balls.Count ? _balls[_shooterSeen] : null;
+            _keeper = _keeperSeen >= 0 && _keeperSeen < _balls.Count ? _balls[_keeperSeen] : null;
+            float side = _match.PenaltyTeam == 0 ? 1f : -1f;
+            if (_keeper != null) PutDown(_keeper, new Vector3(0f, (float)_k.BallRadius + 0.03f, side * ((float)_k.RingZ - 1.2f)));
+            if (_shooter != null) PutDown(_shooter, new Vector3(0f, (float)_k.BallRadius + 0.03f, 0f));
+            if (_shooter != null) Release(_shooter);
+            if (_keeper != null) Release(_keeper);
+        }
+
         private void Finish()
         {
             EduActivityRunner runner = _for;
+            // The last word of the match goes out before this PC leaves it.
+            if (_wire != null && _decides) { _nextMatch = 0f; Send(); }
             Notes();
             EduRecorder recorder = runner.Vehicle.GetComponent<EduRecorder>();
             if (recorder != null)

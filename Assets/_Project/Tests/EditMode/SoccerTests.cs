@@ -457,6 +457,83 @@ namespace Ushqyr.Tests
             Assert.IsFalse(m.ReplayAllowed);
         }
 
+        [Test]
+        public void TheMatch_IsTheSameOnAPcThatFollowsTheHost()
+        {
+            SoccerMatch host = Match(3, "shootout"), seat = Match(3, "shootout");
+            int sent = 0;
+            void Tell()
+            {
+                seat.Apply(host.Snapshot(sent));
+                sent = host.Events.Count;
+            }
+            void Same(string when)
+            {
+                Assert.AreEqual(host.Phase, seat.Phase, when);
+                Assert.AreEqual(host.Set, seat.Set, when);
+                Assert.AreEqual(host.Clock, seat.Clock, 1e-3, when);
+                Assert.AreEqual(host.PenaltyTeam, seat.PenaltyTeam, when);
+                Assert.AreEqual(host.Paused, seat.Paused, when);
+                Assert.AreEqual(host.Winner, seat.Winner, when);
+                Assert.AreEqual(host.Shootout, seat.Shootout, when);
+                Assert.AreEqual(host.Owed.Count, seat.OwedSeen, when);
+                Assert.AreEqual(host.Events.Count, seat.Events.Count, when);
+                for (int set = 1; set <= host.Set; set++)
+                    for (int team = 0; team < 2; team++) Assert.AreEqual(host.Goals(set, team), seat.Goals(set, team), when);
+                for (int team = 0; team < 2; team++)
+                {
+                    Assert.AreEqual(host.SetsWon(team), seat.SetsWon(team), when);
+                    Assert.AreEqual(host.MustReturn(team), seat.MustReturn(team), when);
+                    Assert.AreEqual(host.StrikerOf(team).Id, seat.StrikerOf(team).Id, when);
+                    Assert.AreEqual(host.ShootoutGoals(team), seat.ShootoutGoals(team), when);
+                }
+                for (int i = 0; i < host.Players.Count; i++)
+                {
+                    Assert.AreEqual(host.Players[i].Active, seat.Players[i].Active, when);
+                    Assert.AreEqual(host.MustReturn(host.Players[i]), seat.MustReturn(seat.Players[i]), when);
+                }
+                for (int i = 0; i < host.Events.Count; i++)
+                {
+                    Assert.AreEqual(host.Events[i].Type, seat.Events[i].Type, when);
+                    Assert.AreEqual(host.Events[i].Note, seat.Events[i].Note, when);
+                    Assert.AreEqual(host.Events[i].Player, seat.Events[i].Player, when);
+                }
+            }
+            Tell(); Same("before the start");
+            host.ArmQuads(4); Tell(); Same("armed");
+            host.LiftedOff(1); Tell(); Same("an early start");
+            host.StartPenalty(); Run(host, 3); Tell(); Same("a penalty shot");
+            host.WentThrough(Striker(host, 0), 1); Tell(); Same("a goal from it");
+            Start(host); Tell();
+            host.WentThrough(Striker(host, 1), 0); host.IsDown(2); host.GiveYellow(4, "misconduct"); Run(host, 20); Tell(); Same("play");
+            // A message that comes twice changes nothing, and the clocks run on between two messages.
+            seat.Apply(host.Snapshot(sent - 2));
+            Same("the same news again");
+            seat.TickFollowing(1.5);
+            Assert.AreEqual(host.Clock - 1.5, seat.Clock, 1e-3);
+            Assert.AreEqual(SoccerPhase.Playing, seat.Phase);
+            host.Pause(); Tell(); Same("paused");
+            host.Resume(); Run(host, 200); Tell(); Same("the set is over");
+            host.SetStriker(host.Players.Find(p => p.Team == 1 && !p.Striker).Id); Tell(); Same("a new Striker in the break");
+            PlaySet(host, 2, 2); Tell(); Same("a tied second");
+            PlaySet(host, 1, 1); Tell(); Same("a tied third: a shoot-out");
+            Assert.IsTrue(seat.Shootout);
+            host.StartPenalty(); host.WentThrough(Striker(host, 0), 1); Tell(); Same("the first shot");
+            // A seat that runs its clocks down never ends a set by itself.
+            SoccerMatch late = Match();
+            late.Apply(Playing().Snapshot(0));
+            late.TickFollowing(500);
+            Assert.AreEqual(SoccerPhase.Playing, late.Phase);
+            Assert.AreEqual(0, late.Clock);
+        }
+
+        private static SoccerMatch Playing()
+        {
+            SoccerMatch m = Match();
+            Start(m);
+            return m;
+        }
+
         private static void ThreeTiedSets(SoccerMatch m)
         {
             for (int i = 0; i < 3; i++) PlaySet(m, 1, 1);
