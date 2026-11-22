@@ -112,6 +112,47 @@ namespace Ushqyr.Tests
         }
 
         [Test]
+        public void TheRightStick_WorksAScreen_OnlyWhenPushedOneWayAndHeld_AfterBeingLetGo()
+        {
+            var g = new StickGesture();
+            // Still held over from the flight when the screen comes up: nothing, however long.
+            for (int i = 0; i < 100; i++) Assert.AreEqual(StickGesture.None, g.Tick(1f, 0f, 0.02));
+            // Let go, then pushed right: the choice comes once, after half a second.
+            Assert.AreEqual(StickGesture.None, g.Tick(0f, 0f, 0.02));
+            int got = StickGesture.None, at = -1;
+            for (int i = 0; i < 100; i++)
+            {
+                int now = g.Tick(0.95f, 0.1f, 0.02);
+                if (now == StickGesture.None) continue;
+                Assert.AreEqual(StickGesture.None, got, "one choice, not one every frame");
+                got = now;
+                at = i;
+            }
+            Assert.AreEqual(StickGesture.Right, got);
+            Assert.That(at, Is.InRange(24, 27));
+            // A short push, a corner, and a half push choose nothing.
+            g.Tick(0f, 0f, 0.02);
+            for (int i = 0; i < 10; i++) Assert.AreEqual(StickGesture.None, g.Tick(-1f, 0f, 0.02));
+            g.Tick(0f, 0f, 0.02);
+            for (int i = 0; i < 100; i++) Assert.AreEqual(StickGesture.None, g.Tick(1f, 1f, 0.02));
+            g.Tick(0f, 0f, 0.02);
+            for (int i = 0; i < 100; i++) Assert.AreEqual(StickGesture.None, g.Tick(0.6f, 0f, 0.02));
+            // The other ways.
+            g.Tick(0f, 0f, 0.02);
+            got = StickGesture.None;
+            for (int i = 0; i < 40 && got == StickGesture.None; i++) got = g.Tick(-1f, 0f, 0.02);
+            Assert.AreEqual(StickGesture.Left, got);
+            g.Tick(0f, 0f, 0.02);
+            got = StickGesture.None;
+            for (int i = 0; i < 40 && got == StickGesture.None; i++) got = g.Tick(0f, 1f, 0.02);
+            Assert.AreEqual(StickGesture.Forward, got);
+            // A new screen forgets a stick that was in the middle before it.
+            g.Tick(0f, 0f, 0.02);
+            g.Reset();
+            for (int i = 0; i < 40; i++) Assert.AreEqual(StickGesture.None, g.Tick(0f, -1f, 0.02));
+        }
+
+        [Test]
         public void Database_Upgrade_AppliesNewSteps_AndAFailedStepLeavesTheFileAlone()
         {
             string file = Path.Combine(_dir, "class.db");

@@ -4901,6 +4901,14 @@ MonoBehaviour:
     m_Key: 'A: automatic cameras    Tab: next pilot    Backspace: the leader    O: the start'
     m_Metadata:
       m_Items: []
+  - m_Id: 7004065396162560
+    m_Key: 'Right stick, held: right - start, forward - show me, left - leave'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7004065467465728
+    m_Key: 'Right stick, held: right - fly again, forward - replay, left - leave'
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

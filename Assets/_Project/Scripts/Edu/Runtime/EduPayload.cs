@@ -234,10 +234,18 @@ namespace Ushqyr.Edu
         private void Update()
         {
             Keyboard kb = Keyboard.current;
-            if (kb != null && EduReplayViewer.Current == null && kb.bKey.wasPressedThisFrame) Drop();
+            // On a gamepad, in flight: B lets the load go, the cross right lowers it on the winch and left raises it.
+            Gamepad pad = Gamepad.current;
+            EduActivityRunner runner = EduActivityRunner.Current;
+            if (runner != null && runner.State != EduActivityRunner.Phase.Flying) pad = null;
+            if (EduReplayViewer.Current == null && ((kb != null && kb.bKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame))) Drop();
             // The winch: N lowers the box on its line, M raises it.
-            if (kb != null && EduReplayViewer.Current == null)
-                Winch(((kb.nKey.isPressed ? 1f : 0f) - (kb.mKey.isPressed ? 1f : 0f)) * WinchSpeed, Time.deltaTime);
+            if (EduReplayViewer.Current == null && (kb != null || pad != null))
+            {
+                float run = (kb != null ? (kb.nKey.isPressed ? 1f : 0f) - (kb.mKey.isPressed ? 1f : 0f) : 0f)
+                            + (pad != null ? (pad.dpad.right.isPressed ? 1f : 0f) - (pad.dpad.left.isPressed ? 1f : 0f) : 0f);
+                Winch(Mathf.Clamp(run, -1f, 1f) * WinchSpeed, Time.deltaTime);
+            }
 
             if (_body == null || _reported) return;
             // At rest: slow for half a second (a box can sit on a slope without ever "sleeping").

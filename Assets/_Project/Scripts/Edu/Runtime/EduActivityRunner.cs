@@ -239,7 +239,9 @@ namespace Ushqyr.Edu
             State = Phase.Briefing;
             _vehicle.HoldAtSpawn = true;
             _vehicle.Respawn();
-            RectTransform p = Panel(900f, 560f);
+            RectTransform p = Panel(900f, 590f);
+            _gesture.Reset();
+            EduUi.Text(p, L.T("Right stick, held: right - start, forward - show me, left - leave"), 30f, 550f, 840f, 26f, 17f, EduUi.Dim);
             EduUi.Text(p, L.T(Activity.Title), 30f, 20f, 840f, 50f, 36f, EduUi.Accent);
             TextMeshProUGUI brief = EduUi.Text(p, L.T(Activity.Briefing), 30f, 80f, 840f, 150f, 24f, Color.white, TextAlignmentOptions.TopLeft);
             brief.textWrappingMode = TextWrappingModes.Normal;
@@ -383,6 +385,8 @@ namespace Ushqyr.Edu
             }
         }
 
+        private readonly StickGesture _gesture = new StickGesture();
+
         private void Update()
         {
             Keyboard kb = Keyboard.current;
@@ -390,18 +394,23 @@ namespace Ushqyr.Edu
             // (In flight its buttons belong to the drone.)
             Gamepad pad = Gamepad.current;
             if (Watching || EduReplayViewer.Current != null) return;
+            // A radio has no such buttons: its right stick, pushed one way and held, works the two screens
+            // (and so does the right stick of anything else the pilot flies with).
+            int stick = StickGesture.None;
+            if ((State == Phase.Briefing || State == Phase.Result) && _vehicle != null && !EduClassroom.Instance.Paused)
+                stick = _gesture.Tick(_vehicle.LastInput.Roll, _vehicle.LastInput.Pitch, Time.unscaledDeltaTime);
             if (State == Phase.Briefing)
             {
-                if ((kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) || (pad != null && pad.buttonSouth.wasPressedThisFrame)) StartFlying();
-                else if ((kb != null && kb.dKey.wasPressedThisFrame) || (pad != null && pad.buttonWest.wasPressedThisFrame)) WatchDemonstration();
-                else if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame)) Leave();
+                if ((kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) || (pad != null && pad.buttonSouth.wasPressedThisFrame) || stick == StickGesture.Right) StartFlying();
+                else if ((kb != null && kb.dKey.wasPressedThisFrame) || (pad != null && pad.buttonWest.wasPressedThisFrame) || stick == StickGesture.Forward) WatchDemonstration();
+                else if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame) || stick == StickGesture.Left) Leave();
                 return;
             }
             if (State == Phase.Result)
             {
-                if ((kb != null && kb.rKey.wasPressedThisFrame) || (pad != null && pad.buttonSouth.wasPressedThisFrame)) ShowBriefing();
-                else if ((kb != null && kb.lKey.wasPressedThisFrame) || (pad != null && pad.buttonNorth.wasPressedThisFrame)) WatchReplay();
-                else if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame)) Leave();
+                if ((kb != null && kb.rKey.wasPressedThisFrame) || (pad != null && pad.buttonSouth.wasPressedThisFrame) || stick == StickGesture.Right) ShowBriefing();
+                else if ((kb != null && kb.lKey.wasPressedThisFrame) || (pad != null && pad.buttonNorth.wasPressedThisFrame) || stick == StickGesture.Forward) WatchReplay();
+                else if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame) || stick == StickGesture.Left) Leave();
                 return;
             }
 
@@ -477,7 +486,9 @@ namespace Ushqyr.Edu
         {
             State = Phase.Result;
             CultureInfo inv = CultureInfo.InvariantCulture;
-            RectTransform p = Panel(940f, 640f);
+            RectTransform p = Panel(940f, 670f);
+            _gesture.Reset();
+            EduUi.Text(p, L.T("Right stick, held: right - fly again, forward - replay, left - leave"), 30f, 630f, 880f, 26f, 17f, EduUi.Dim);
             EduUi.Text(p, L.T(Activity.Title), 30f, 16f, 880f, 44f, 30f, EduUi.Accent);
             EduUi.Text(p, Result.Score.ToString("0", inv), 30f, 62f, 200f, 96f, 84f);
             EduUi.Text(p, "/ 100", 210f, 108f, 120f, 40f, 26f, EduUi.Dim);

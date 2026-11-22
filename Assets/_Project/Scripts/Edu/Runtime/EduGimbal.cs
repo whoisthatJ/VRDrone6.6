@@ -118,18 +118,27 @@ namespace Ushqyr.Edu
         private void Update()
         {
             Keyboard kb = Keyboard.current;
-            if (kb == null || EduReplayViewer.Current != null) return;
+            // On a gamepad the sticks and Start, Select and Y fly the drone; the camera has the cross (up and down
+            // tilt), the two shoulder buttons (zoom out and in), X (a photo) and the two stick buttons (the light,
+            // the thermal view).
+            Gamepad pad = Gamepad.current;
+            if ((kb == null && pad == null) || EduReplayViewer.Current != null) return;
+            EduActivityRunner runner = EduActivityRunner.Current;
+            bool flying = runner == null || runner.State == EduActivityRunner.Phase.Flying;
+            if (!flying) pad = null; // on the briefing and the result the buttons belong to the screen
             if (!Stuck)
             {
-                float turn = (kb.pageUpKey.isPressed ? 1f : 0f) - (kb.pageDownKey.isPressed ? 1f : 0f);
-                TiltDeg = Mathf.Clamp(TiltDeg + turn * 45f * Time.unscaledDeltaTime, LowestTilt, HighestTilt);
-                if (kb.homeKey.wasPressedThisFrame) TiltDeg = 0f;
+                float turn = (kb != null ? (kb.pageUpKey.isPressed ? 1f : 0f) - (kb.pageDownKey.isPressed ? 1f : 0f) : 0f)
+                             + (pad != null ? (pad.dpad.up.isPressed ? 1f : 0f) - (pad.dpad.down.isPressed ? 1f : 0f) : 0f);
+                TiltDeg = Mathf.Clamp(TiltDeg + Mathf.Clamp(turn, -1f, 1f) * 45f * Time.unscaledDeltaTime, LowestTilt, HighestTilt);
+                if (kb != null && kb.homeKey.wasPressedThisFrame) TiltDeg = 0f;
             }
-            float zoom = (kb.zKey.isPressed ? 1f : 0f) - (kb.xKey.isPressed ? 1f : 0f);
-            Zoom = Mathf.Clamp(Zoom * Mathf.Exp(zoom * 1.2f * Time.unscaledDeltaTime), 1f, MaxZoom);
-            if (kb.pKey.wasPressedThisFrame) TakePhoto();
-            if (kb.oKey.wasPressedThisFrame) SetLight(!LightOn);
-            if (kb.hKey.wasPressedThisFrame) SetThermal(!EduThermal.On);
+            float zoom = (kb != null ? (kb.zKey.isPressed ? 1f : 0f) - (kb.xKey.isPressed ? 1f : 0f) : 0f)
+                         + (pad != null ? (pad.rightShoulder.isPressed ? 1f : 0f) - (pad.leftShoulder.isPressed ? 1f : 0f) : 0f);
+            Zoom = Mathf.Clamp(Zoom * Mathf.Exp(Mathf.Clamp(zoom, -1f, 1f) * 1.2f * Time.unscaledDeltaTime), 1f, MaxZoom);
+            if ((kb != null && kb.pKey.wasPressedThisFrame) || (pad != null && pad.buttonWest.wasPressedThisFrame)) TakePhoto();
+            if ((kb != null && kb.oKey.wasPressedThisFrame) || (pad != null && pad.leftStickButton.wasPressedThisFrame)) SetLight(!LightOn);
+            if ((kb != null && kb.hKey.wasPressedThisFrame) || (pad != null && pad.rightStickButton.wasPressedThisFrame)) SetThermal(!EduThermal.On);
         }
 
         private float _notedTilt = float.NaN, _notedZoom = 1f, _notedAt;
