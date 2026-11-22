@@ -52,6 +52,7 @@ namespace Ushqyr.Edu
                          Environment.GetEnvironmentVariable("USHQYR_FFMPEG"),
                          Path.Combine(Application.streamingAssetsPath, "Edu", exe),
                          Path.Combine(Application.streamingAssetsPath, "Bench", exe),
+                         Path.Combine(project, "ffmpeg", exe),   // where the installer puts it, beside the program
                          Path.Combine(project, "ThirdParty", "edu", "ffmpeg", exe),
                      })
                 if (!string.IsNullOrEmpty(candidate) && File.Exists(candidate)) return _found = candidate;
