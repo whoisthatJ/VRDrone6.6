@@ -187,6 +187,10 @@ namespace Ushqyr.Edu
                         }
                         break;
                     }
+                    case "wall":
+                        // A solid wall "size" wide and "height" tall, across the heading, 30 cm thick.
+                        Shape(PrimitiveType.Cube, holder, new Vector3(0f, height * 0.5f, 0f), new Vector3(size, height, 0.3f), paint, new Color(0.78f, 0.74f, 0.66f), true, solidLayer);
+                        break;
                     case "checkpoint":
                         // A point of a route: a ring on the ground and a faint beam "height" tall that is seen from afar.
                         Shape(PrimitiveType.Cylinder, holder, new Vector3(0f, 0.03f, 0f), new Vector3(size, 0.04f, size), clear, new Color(0.25f, 0.85f, 1f, 0.5f), false, 0);

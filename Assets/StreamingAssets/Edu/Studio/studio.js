@@ -155,7 +155,8 @@ function renderState(s) {
   $('note').textContent = s.note || (running ? t('The program is running') : !s.task ? t('Open a programming task in the simulator first.') : '');
   if (s.task) {
     $('title').textContent = s.task.title;
-    $('briefing').textContent = s.task.briefing;
+    const values = Object.entries(s.task.values || {}).map(([k, v]) => "drone.task['" + k + "'] = " + v).join('\n');
+    $('briefing').textContent = s.task.briefing + (values ? '\n\n' + values : '');
     if (s.task.id !== task) {
       task = s.task.id;
       loadProgram();

@@ -318,11 +318,35 @@ namespace Ushqyr.Edu
             FlightFrame frame = runner.Frame;
             QuadState s = vehicle.State;
             flight.PilotPresent = false;
+            // A task says which of the drone's abilities its programs may use; the rest is refused here, not in the package.
+            Dictionary<string, object> program = Json.Obj(runner.Activity.Raw, "program");
+            List<object> allowed = program != null ? Json.Arr(program, "allowed") : null;
+            string needs = op == "range" ? "range" : op == "velocity" || op == "stop" ? "velocity" : op == "camera" ? "camera" : op == "drop" ? "drop" : "";
+            if (allowed != null && needs.Length > 0 && !allowed.Contains(needs))
+            {
+                Refuse(id, "not_allowed", "this task is flown without \"" + needs + "\"");
+                return;
+            }
             switch (op)
             {
                 case "wait_start":
                     Done(id);
                     return;
+                case "task":
+                {
+                    // The numbers that come with the task (how many sides, which reading to climb to).
+                    Dictionary<string, object> values = program != null ? Json.Obj(program, "values") : null;
+                    var numbers = new List<KeyValuePair<string, double>>();
+                    if (values != null)
+                        foreach (KeyValuePair<string, object> kv in values)
+                            if (kv.Value is double d) numbers.Add(new KeyValuePair<string, double>(kv.Key, d));
+                    Done(id, w =>
+                    {
+                        w.Key("values").Map(numbers.Count);
+                        foreach (KeyValuePair<string, double> kv in numbers) w.Key(kv.Key).Double(kv.Value);
+                    }, 1);
+                    return;
+                }
                 case "takeoff":
                 {
                     float height = Mathf.Clamp((float)Num(h, "height", 2), 0.5f, 60f);

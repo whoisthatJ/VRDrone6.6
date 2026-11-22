@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace Ushqyr.Edu
+{
+    /// <summary>
+    /// The programming tasks (EDU_PLAN §8): each is laid out from a seed, so the distances and places differ from one
+    /// opening to the next and an answer typed in from last time fails. What a program needs to know and cannot
+    /// measure (how many sides, which reading to climb to) it reads from <c>drone.task</c>. A task is an ordinary
+    /// activity of the type "program"; its checks are measurements of the recorded flight, plus a few notes Studio
+    /// leaves in the recording about the program itself (it has a loop, it printed the battery).
+    /// </summary>
+    public static class ProgramTasks
+    {
+        /// <summary>The numbers of the tasks that exist (the plan has ten).</summary>
+        public static readonly int[] Numbers = { 1, 2, 3, 4, 6 };
+
+        public const string UsesLoop = "uses_loop", ReportedBattery = "reported_battery";
+
+        public static string IdOf(int number, int seed) => "p" + number.ToString("00", CultureInfo.InvariantCulture) + "." + seed.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>The task's number and seed from an id like "p03.17"; false for anything else.</summary>
+        public static bool TryParseId(string id, out int number, out int seed)
+        {
+            number = seed = 0;
+            string[] parts = (id ?? "").Split('.');
+            return parts.Length == 2 && parts[0].Length == 3 && parts[0][0] == 'p' && int.TryParse(parts[0].Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out number)
+                   && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out seed) && Array.IndexOf(Numbers, number) >= 0;
+        }
+
+        private static double R1(double v) => Math.Round(v, 1);
+
+        private static Dictionary<string, object> Check(string id, string metric, string label, double weight, double best, double worst, Dictionary<string, object> parameters, string tip, bool required = false)
+        {
+            var line = new Dictionary<string, object> { ["id"] = id, ["metric"] = metric, ["label"] = label, ["weight"] = weight, ["best"] = best, ["worst"] = worst, ["tip"] = tip };
+            if (parameters != null) line["params"] = parameters;
+            if (required) line["required"] = true;
+            return line;
+        }
+
+        private static Dictionary<string, object> Zone(double x, double z, double radius) => new Dictionary<string, object> { ["x"] = R1(x), ["z"] = R1(z), ["radius"] = radius };
+
+        private static Dictionary<string, object> Landing(double x, double z) =>
+            Check("landing", "landing_distance", "Landing within half a metre", 25, 0.25, 0.6, new Dictionary<string, object> { ["x"] = R1(x), ["z"] = R1(z) },
+                "Come back over the point before landing: land() comes straight down from where the drone is.", true);
+
+        /// <summary>The task as an activity's JSON object. The same number and seed always give the same task.</summary>
+        public static Dictionary<string, object> Build(int number, int seed)
+        {
+            if (Array.IndexOf(Numbers, number) < 0) throw new ArgumentException("there is no programming task " + number);
+            var random = new ScenarioRandom(seed, "program" + number);
+            var rubric = new List<object>();
+            var objects = new List<object> { new Dictionary<string, object> { ["type"] = "pad", ["id"] = "start", ["x"] = 0.0, ["y"] = 0.0, ["z"] = 0.0, ["size"] = 1.5 } };
+            var values = new Dictionary<string, object>();
+            var allowed = new List<object> { "move", "telemetry" };
+            string title, briefing;
+            double limit = 180;
+            switch (number)
+            {
+                case 1:
+                    title = "First flight";
+                    briefing = "Take off to 2 m, hover for 5 seconds, and land where you started.";
+                    rubric.Add(Check("hover", "hold_time", "Hovering at 2 m for 5 seconds", 75, 5, 0,
+                        new Dictionary<string, object> { ["x"] = 0.0, ["z"] = 0.0, ["radius"] = 1.0, ["y"] = 2.0, ["height_tolerance"] = 0.4 },
+                        "Take off to 2 m, then hover for at least 5 seconds before landing.", true));
+                    rubric.Add(Landing(0, 0));
+                    limit = 90;
+                    break;
+                case 2:
+                {
+                    title = "Square";
+                    briefing = "Fly a square with a 5 m side, turning right at each corner, come back to the start and land.";
+                    double[][] corners = { new[] { 0.0, 5.0 }, new[] { 5.0, 5.0 }, new[] { 5.0, 0.0 } };
+                    for (int i = 0; i < corners.Length; i++)
+                        rubric.Add(Check("corner" + (i + 1), "zone_reached", "Corner " + (i + 1), 25, 1, 0, Zone(corners[i][0], corners[i][1], 0.5),
+                            "A side is 5 m and a corner is a quarter turn to the right: forward, turn, four times."));
+                    rubric.Add(Landing(0, 0));
+                    break;
+                }
+                case 3:
+                {
+                    // A polygon of N sides of L metres, turning right; N and L come with the task.
+                    int sides = 5 + random.Below(4);
+                    double side = 3 + random.Below(3);
+                    title = "Polygon";
+                    briefing = "Fly a polygon with drone.task['sides'] equal sides of drone.task['side'] metres, turning right at each corner, and land at the start. Use a loop: the numbers change every time.";
+                    values["sides"] = (double)sides;
+                    values["side"] = side;
+                    double x = 0, z = 0;
+                    for (int k = 1; k < sides; k++)
+                    {
+                        double heading = (k - 1) * 2 * Math.PI / sides;
+                        x += Math.Sin(heading) * side;
+                        z += Math.Cos(heading) * side;
+                        rubric.Add(Check("corner" + k, "zone_reached", "Corner " + k, 60.0 / (sides - 1), 1, 0, Zone(x, z, 0.6),
+                            "The turn at each corner is 360 divided by the number of sides."));
+                    }
+                    rubric.Add(Check("loop", "event_count", "The program uses a loop", 15, 1, 0, new Dictionary<string, object> { ["type"] = UsesLoop },
+                        "Write the side and the turn once, inside a loop that repeats as many times as there are sides.", true));
+                    rubric.Add(Landing(0, 0));
+                    limit = 240;
+                    break;
+                }
+                case 4:
+                {
+                    // Climb until the down range finder reads the target, then say how much battery is left.
+                    double target = 3 + random.Below(11) * 0.5;
+                    title = "Climb to a reading";
+                    briefing = "Climb until the down range finder reads drone.task['target'] metres, stay there for 2 seconds, print the battery, and land. The target changes every time: measure, do not guess.";
+                    values["target"] = target;
+                    allowed.Add("range");
+                    rubric.Add(Check("height", "hold_time", "Two seconds at the target height", 60, 2, 0,
+                        new Dictionary<string, object> { ["x"] = 0.0, ["z"] = 0.0, ["radius"] = 1.5, ["y"] = target, ["height_tolerance"] = 0.35 },
+                        "Climb a little at a time and read drone.down_range.read() after each step, until it reaches the target.", true));
+                    rubric.Add(Check("battery", "event_count", "The battery was printed", 15, 1, 0, new Dictionary<string, object> { ["type"] = ReportedBattery },
+                        "print(drone.battery) shows how many percent are left."));
+                    rubric.Add(Landing(0, 0));
+                    limit = 150;
+                    break;
+                }
+                default:
+                {
+                    // A wall somewhere ahead: stop 1.5 m short of it by the front range finder.
+                    double distance = 9 + random.Below(19) * 0.5, stop = distance - 0.15 - 1.5;
+                    title = "Stop before the wall";
+                    briefing = "There is a wall somewhere ahead. Fly forward at 2 m and stop when the front range finder reads 1.5 m, wait 2 seconds, and land there. The wall is at another distance every time.";
+                    allowed.Add("range");
+                    allowed.Add("velocity");
+                    objects.Add(new Dictionary<string, object> { ["type"] = "wall", ["id"] = "wall", ["x"] = 0.0, ["y"] = 0.0, ["z"] = R1(distance), ["size"] = 8.0, ["height"] = 4.0 });
+                    rubric.Add(Check("stop", "hold_time", "Stopped 1.5 m from the wall for 2 seconds", 60, 2, 0, Zone(0, stop, 0.3),
+                        "Go forward in small steps (or at a slow velocity) and read drone.front_range.read() each time; stop when it is 1.5.", true));
+                    rubric.Add(Check("wall", "event_count", "Hitting the wall", 15, 0, 1, new Dictionary<string, object> { ["type"] = "crash" },
+                        "Slow down near the wall: the closer, the smaller the step."));
+                    rubric.Add(Check("landing", "landing_distance", "Landing where it stopped", 25, 0.4, 1.0, new Dictionary<string, object> { ["x"] = 0.0, ["z"] = R1(stop) },
+                        "Land without moving after the stop."));
+                    limit = 150;
+                    break;
+                }
+            }
+            return new Dictionary<string, object>
+            {
+                ["format"] = (double)ActivityDefinition.Format,
+                ["id"] = IdOf(number, seed),
+                ["type"] = "program",
+                ["number"] = (double)number,
+                ["title"] = title,
+                ["briefing"] = briefing,
+                ["pass"] = 70.0,
+                ["time_limit"] = limit,
+                ["program"] = new Dictionary<string, object> { ["task"] = (double)number, ["seed"] = (double)seed, ["values"] = values, ["allowed"] = allowed },
+                ["rubric"] = rubric,
+                ["setup"] = new Dictionary<string, object>
+                {
+                    ["place"] = "field", ["drone"] = "edu-camera900", ["assist"] = "position", ["view"] = "chase",
+                    ["end"] = new Dictionary<string, object> { ["landing"] = true, ["crash"] = true, ["steps"] = false },
+                    ["objects"] = objects,
+                },
+            };
+        }
+
+        /// <summary>What a program's text shows of how it is written: the notes Studio leaves in the recording.</summary>
+        public static List<string> Notes(string python)
+        {
+            var notes = new List<string>();
+            foreach (string raw in (python ?? "").Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.StartsWith("#", StringComparison.Ordinal)) continue;
+                if ((line.StartsWith("for ", StringComparison.Ordinal) || line.StartsWith("while ", StringComparison.Ordinal)) && line.EndsWith(":", StringComparison.Ordinal) && !notes.Contains(UsesLoop))
+                    notes.Add(UsesLoop);
+            }
+            return notes;
+        }
+
+        /// <summary>True when a line the program printed holds a number within 3 of the battery's percent.</summary>
+        public static bool SaysBattery(string printed, double batteryPercent)
+        {
+            int i = 0;
+            string s = printed ?? "";
+            while (i < s.Length)
+            {
+                if (!char.IsDigit(s[i])) { i++; continue; }
+                int from = i;
+                while (i < s.Length && (char.IsDigit(s[i]) || s[i] == '.')) i++;
+                if (double.TryParse(s.Substring(from, i - from), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) && Math.Abs(v - batteryPercent) <= 3) return true;
+            }
+            return false;
+        }
+    }
+}

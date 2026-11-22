@@ -24,7 +24,7 @@ main { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
 aside { border-left: 1px solid #2a313a; padding: 10px 12px; overflow: auto; min-height: 0; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #9aa4b2; margin: 14px 0 6px; }
 h2:first-child { margin-top: 0; }
-#briefing { line-height: 1.4; }
+#briefing { line-height: 1.4; white-space: pre-wrap; }
 ul { margin: 0; padding-left: 0; list-style: none; }
 li { padding: 2px 0 2px 22px; position: relative; }
 li::before { content: "·"; position: absolute; left: 6px; color: #9aa4b2; }

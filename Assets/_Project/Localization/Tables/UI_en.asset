@@ -5600,6 +5600,162 @@ MonoBehaviour:
     m_Localized: Python was not found on this PC.
     m_Metadata:
       m_Items: []
+  - m_Id: 7074411625316352
+    m_Localized: First flight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411780505600
+    m_Localized: Take off to 2 m, hover for 5 seconds, and land where you started.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411780505601
+    m_Localized: Hovering at 2 m for 5 seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699904
+    m_Localized: Take off to 2 m, then hover for at least 5 seconds before landing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699905
+    m_Localized: Landing within half a metre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699906
+    m_Localized: 'Come back over the point before landing: land() comes straight down from where the drone is.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699907
+    m_Localized: Square
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699908
+    m_Localized: Fly a square with a 5 m side, turning right at each corner, come back to the start and land.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699909
+    m_Localized: 'A side is 5 m and a corner is a quarter turn to the right: forward, turn, four times.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699910
+    m_Localized: Polygon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699911
+    m_Localized: 'Fly a polygon with drone.task[''sides''] equal sides of drone.task[''side''] metres, turning right at each corner, and land at the start. Use a loop: the numbers change every time.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699912
+    m_Localized: The turn at each corner is 360 divided by the number of sides.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699913
+    m_Localized: The program uses a loop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699914
+    m_Localized: Write the side and the turn once, inside a loop that repeats as many times as there are sides.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699915
+    m_Localized: Climb to a reading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699916
+    m_Localized: 'Climb until the down range finder reads drone.task[''target''] metres, stay there for 2 seconds, print the battery, and land. The target changes every time: measure, do not guess.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699917
+    m_Localized: Two seconds at the target height
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699918
+    m_Localized: Climb a little at a time and read drone.down_range.read() after each step, until it reaches the target.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699919
+    m_Localized: The battery was printed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699920
+    m_Localized: print(drone.battery) shows how many percent are left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699921
+    m_Localized: Stop before the wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699922
+    m_Localized: There is a wall somewhere ahead. Fly forward at 2 m and stop when the front range finder reads 1.5 m, wait 2 seconds, and land there. The wall is at another distance every time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699923
+    m_Localized: Stopped 1.5 m from the wall for 2 seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699924
+    m_Localized: Go forward in small steps (or at a slow velocity) and read drone.front_range.read() each time; stop when it is 1.5.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699925
+    m_Localized: Hitting the wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699926
+    m_Localized: 'Slow down near the wall: the closer, the smaller the step.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699927
+    m_Localized: Landing where it stopped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699928
+    m_Localized: Land without moving after the stop.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699929
+    m_Localized: Programming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699930
+    m_Localized: Open Studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699931
+    m_Localized: Write the program in Studio (a window beside the simulator) and press Run there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699932
+    m_Localized: Corner 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699933
+    m_Localized: Corner 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699934
+    m_Localized: Corner 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699935
+    m_Localized: Corner 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699936
+    m_Localized: Corner 5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699937
+    m_Localized: Corner 6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699938
+    m_Localized: Corner 7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7074411784699939
+    m_Localized: Corner 8
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

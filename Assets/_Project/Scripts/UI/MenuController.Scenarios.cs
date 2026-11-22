@@ -86,5 +86,44 @@ namespace Ushqyr.UI
         }
 
         private const string DeliveryDrone = "edu-delivery";
+
+        /// <summary>
+        /// The programming tasks (EDU_PLAN §8). Opening one lays it out anew (another seed, other numbers) and shows
+        /// Studio beside the simulator: the program is written and run there.
+        /// </summary>
+        private void ShowProgramming()
+        {
+            RectTransform p = NewPage(L.T("Programming"));
+            BackButton(p, ShowTraining);
+            UiKit.Label(p, StudentLabel(), new Vector2(Width - Margin - 700f, -40f), new Vector2(700f, 60f), 28f, TextAlignmentOptions.MidlineRight, UiKit.DimTextColor);
+            UiKit.Label(p, L.T("Write the program in Studio (a window beside the simulator) and press Run there."), new Vector2(Margin, -118f), new Vector2(ContentWidth, 50f), 24f,
+                TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
+            EduStore store = Students(out _);
+            long user = 0;
+            try { if (store != null && EduSession.CurrentUser != null) user = EduSession.CurrentUserId; } catch (Exception) { /* shown without results */ }
+            // The best result at a task, whichever layout it was flown on.
+            var best = new Dictionary<int, double>();
+            if (user != 0)
+                foreach (AttemptRecord attempt in store.Attempts(user))
+                    if (ProgramTasks.TryParseId(attempt.ActivityId, out int n, out _) && (!best.TryGetValue(n, out double known) || attempt.Score > known)) best[n] = attempt.Score;
+            float y = -180f;
+            foreach (int number in ProgramTasks.Numbers)
+            {
+                int task = number;
+                EduSession.Find(ProgramTasks.IdOf(task, 1), out ActivityDefinition sample);
+                Button row = UiKit.Button(p, "", new Vector2(Margin, y), new Vector2(ContentWidth, 62f), () =>
+                {
+                    if (!EduSession.Find(ProgramTasks.IdOf(task, UnityEngine.Random.Range(1, 100000)), out ActivityDefinition a)) return;
+                    EduStudio.Instance.ShowWindow();
+                    StartExercise(a, true);
+                }, 26f);
+                UiKit.Label(row.transform, task.ToString(CultureInfo.InvariantCulture) + "   " + (sample != null ? L.T(sample.Title) : ""), new Vector2(20f, 0f), new Vector2(900f, 62f), 27f,
+                    TextAlignmentOptions.MidlineLeft);
+                bool flown = best.TryGetValue(task, out double score);
+                UiKit.Label(row.transform, flown ? L.F("Best: {0}", Math.Round(score).ToString(CultureInfo.InvariantCulture)) : L.T("not flown"), new Vector2(ContentWidth - 330f, 0f),
+                    new Vector2(310f, 62f), 25f, TextAlignmentOptions.MidlineRight, flown && score >= 70 ? UiKit.TextColor : UiKit.DimTextColor);
+                y -= 67f;
+            }
+        }
     }
 }

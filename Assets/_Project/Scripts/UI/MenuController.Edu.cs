@@ -94,9 +94,12 @@ namespace Ushqyr.UI
                     ShowTraining();
                 }, 26f);
 
-            if (store != null) UiKit.Button(p, L.T("My flights"), new Vector2(Width - Margin - 300f, -(Height - 110f)), new Vector2(300f, 70f), ShowFlights, 28f);
-            UiKit.Button(p, L.T("Racing course"), new Vector2(Width - Margin - 300f - 20f - 340f, -(Height - 110f)), new Vector2(340f, 70f), ShowRacingCourse, 28f);
-            UiKit.Button(p, L.T("Scenarios"), new Vector2(Width - Margin - 300f - 20f - 340f - 20f - 250f, -(Height - 110f)), new Vector2(250f, 70f), ShowScenarios, 28f);
+            // The bottom row, from the right: the replay library, the racing course, programming, the scenarios; the tasks the teacher gave come before them.
+            float by = -(Height - 110f), bx = Width - Margin;
+            if (store != null) UiKit.Button(p, L.T("My flights"), new Vector2(bx -= 215f, by), new Vector2(215f, 70f), ShowFlights, 23f);
+            UiKit.Button(p, L.T("Racing course"), new Vector2(bx -= 250f, by), new Vector2(240f, 70f), ShowRacingCourse, 23f);
+            UiKit.Button(p, L.T("Programming"), new Vector2(bx -= 270f, by), new Vector2(260f, 70f), ShowProgramming, 23f);
+            UiKit.Button(p, L.T("Scenarios"), new Vector2(bx -= 200f, by), new Vector2(190f, 70f), ShowScenarios, 23f);
             // What the teacher has given this student (or everyone): a way straight to those exercises.
             if (store != null && user != 0)
             {
@@ -109,7 +112,7 @@ namespace Ushqyr.UI
                 }
                 if (given.Count > 0)
                 {
-                    Button tasks = UiKit.Button(p, L.F("My tasks: {0} to do", left), new Vector2(Margin + 270f, -(Height - 110f)), new Vector2(430f, 70f), ShowMyTasks, 26f);
+                    Button tasks = UiKit.Button(p, L.F("My tasks: {0} to do", left), new Vector2(Margin + 265f, -(Height - 110f)), new Vector2(bx - 10f - Margin - 265f, 70f), ShowMyTasks, 21f);
                     if (left > 0) UiKit.SetButtonColor(tasks, UiKit.SelectedColor);
                 }
             }

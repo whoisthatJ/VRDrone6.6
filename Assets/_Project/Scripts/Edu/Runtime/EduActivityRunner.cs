@@ -259,7 +259,8 @@ namespace Ushqyr.Edu
                 EduUi.Text(p, L.F("Time limit: {0}", EduUi.Clock((float)Activity.TimeLimit)), 30f, 452f, 400f, 28f, 21f, EduUi.Dim);
             int left = AttemptsLeft;
             if (left >= 0) EduUi.Text(p, L.F("Attempts left: {0}", left), 440f, 452f, 430f, 28f, 21f, left > 0 ? EduUi.Dim : EduUi.Accent, TextAlignmentOptions.MidlineRight);
-            EduUi.Button(p, L.T("Start") + "  (Space)", 30f, 492f, 270f, 50f, StartFlying, 23f);
+            if (Activity.Type == ProgramType) EduUi.Button(p, L.T("Open Studio"), 30f, 492f, 270f, 50f, () => EduStudio.Instance.ShowWindow(), 23f);
+            else EduUi.Button(p, L.T("Start") + "  (Space)", 30f, 492f, 270f, 50f, StartFlying, 23f);
             // The exercise flown as it should be, to watch before trying.
             if (EduSession.Reference(Activity) != null) EduUi.Button(p, L.T("Show me") + "  (D)", 315f, 492f, 270f, 50f, WatchDemonstration, 23f);
             EduUi.Button(p, L.T("Leave") + "  (Esc)", 600f, 492f, 270f, 50f, Leave, 23f);
@@ -460,6 +461,12 @@ namespace Ushqyr.Edu
             int stick = StickGesture.None;
             if ((State == Phase.Briefing || State == Phase.Result) && _vehicle != null && !EduClassroom.Instance.Paused)
                 stick = _gesture.Tick(_vehicle.LastInput.Roll, _vehicle.LastInput.Pitch, Time.unscaledDeltaTime);
+            // A programming task is flown by the program: the keys and the stick that start a flight by hand do nothing there.
+            if (State == Phase.Briefing && Activity.Type == ProgramType)
+            {
+                if ((kb != null && kb.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame) || stick == StickGesture.Left) Leave();
+                return;
+            }
             if (State == Phase.Briefing)
             {
                 if ((kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) || (pad != null && pad.buttonSouth.wasPressedThisFrame) || stick == StickGesture.Right) StartFlying();
@@ -656,7 +663,7 @@ namespace Ushqyr.Edu
         }
 
         private EduPilotMap _map;
-        private const string ScenarioType = "scenario";
+        private const string ScenarioType = "scenario", ProgramType = "program";
 
         private void ClearPanel()
         {

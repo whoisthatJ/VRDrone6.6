@@ -453,3 +453,42 @@ Sensors	Датчиктер	Датчики
 Wait for the flight to end before running again.	Қайта іске қоспас бұрын ұшудың аяқталуын күтіңіз.	Дождитесь конца полёта, прежде чем запускать снова.
 The program has ended.	Бағдарлама аяқталды.	Программа завершилась.
 Python was not found on this PC.	Бұл компьютерде Python табылмады.	Python на этом компьютере не найден.
+First flight	Алғашқы ұшу	Первый полёт
+Take off to 2 m, hover for 5 seconds, and land where you started.	2 м биіктікке көтеріліп, 5 секунд қалқып тұрыңыз да, бастаған жеріңізге қоныңыз.	Взлетите на 2 м, повисите 5 секунд и сядьте там, где начали.
+Hovering at 2 m for 5 seconds	2 м биіктікте 5 секунд қалқу	Висение на 2 м в течение 5 секунд
+Take off to 2 m, then hover for at least 5 seconds before landing.	2 м-ге көтеріліп, қонар алдында кемінде 5 секунд қалқып тұрыңыз.	Взлетите на 2 м и повисите не меньше 5 секунд перед посадкой.
+Landing within half a metre	Жарты метр шегінде қону	Посадка в пределах полуметра
+Come back over the point before landing: land() comes straight down from where the drone is.	Қонар алдында нүктенің үстіне оралыңыз: land() дрон тұрған жерден тік төмен түседі.	Вернитесь к точке перед посадкой: land() опускает дрон строго вниз оттуда, где он находится.
+Square	Шаршы	Квадрат
+Fly a square with a 5 m side, turning right at each corner, come back to the start and land.	Әр бұрышта оңға бұрылып, қабырғасы 5 м шаршы бойымен ұшып, бастапқы нүктеге оралып, қоныңыз.	Пролетите квадрат со стороной 5 м, поворачивая направо в каждом углу, вернитесь в начало и сядьте.
+A side is 5 m and a corner is a quarter turn to the right: forward, turn, four times.	Қабырға 5 м, ал бұрыш - оңға ширек бұрылыс: алға, бұрылу, төрт рет.	Сторона 5 м, а угол - четверть оборота вправо: вперёд, поворот, четыре раза.
+Polygon	Көпбұрыш	Многоугольник
+Fly a polygon with drone.task['sides'] equal sides of drone.task['side'] metres, turning right at each corner, and land at the start. Use a loop: the numbers change every time.	Қабырғалар саны drone.task['sides'], әр қабырғасы drone.task['side'] метр көпбұрыш бойымен, әр бұрышта оңға бұрылып ұшып, бастапқы нүктеге қоныңыз. Циклді қолданыңыз: сандар әр жолы өзгереді.	Пролетите многоугольник с drone.task['sides'] равными сторонами по drone.task['side'] метров, поворачивая направо в каждом углу, и сядьте в начале. Используйте цикл: числа каждый раз другие.
+The turn at each corner is 360 divided by the number of sides.	Әр бұрыштағы бұрылыс - 360-ты қабырғалар санына бөлгенде шығатын сан.	Поворот в каждом углу равен 360, делённым на число сторон.
+The program uses a loop	Бағдарламада цикл қолданылған	В программе используется цикл
+Write the side and the turn once, inside a loop that repeats as many times as there are sides.	Қабырға мен бұрылысты бір рет, қабырғалар саны қанша болса, сонша рет қайталанатын циклдің ішіне жазыңыз.	Запишите сторону и поворот один раз, внутри цикла, который повторяется столько раз, сколько сторон.
+Climb to a reading	Көрсеткішке дейін көтерілу	Набор высоты до показания
+Climb until the down range finder reads drone.task['target'] metres, stay there for 2 seconds, print the battery, and land. The target changes every time: measure, do not guess.	Төменгі қашықтық өлшегіш drone.task['target'] метрді көрсеткенше көтеріліп, сол жерде 2 секунд тұрып, батареяны шығарып, қоныңыз. Мақсат әр жолы өзгереді: болжамаңыз, өлшеңіз.	Набирайте высоту, пока нижний дальномер не покажет drone.task['target'] метров, побудьте там 2 секунды, выведите заряд батареи и сядьте. Цель каждый раз другая: измеряйте, а не угадывайте.
+Two seconds at the target height	Мақсатты биіктікте екі секунд	Две секунды на заданной высоте
+Climb a little at a time and read drone.down_range.read() after each step, until it reaches the target.	Аз-аздан көтеріліп, әр қадамнан кейін drone.down_range.read() мәнін оқыңыз, ол мақсатқа жеткенше.	Поднимайтесь понемногу и читайте drone.down_range.read() после каждого шага, пока не достигнете цели.
+The battery was printed	Батарея заряды шығарылды	Заряд батареи выведен
+print(drone.battery) shows how many percent are left.	print(drone.battery) қанша пайыз қалғанын көрсетеді.	print(drone.battery) показывает, сколько процентов осталось.
+Stop before the wall	Қабырғаның алдында тоқтау	Остановка перед стеной
+There is a wall somewhere ahead. Fly forward at 2 m and stop when the front range finder reads 1.5 m, wait 2 seconds, and land there. The wall is at another distance every time.	Алда бір жерде қабырға бар. 2 м биіктікте алға ұшып, алдыңғы қашықтық өлшегіш 1,5 м көрсеткенде тоқтап, 2 секунд күтіп, сол жерге қоныңыз. Қабырға әр жолы басқа қашықтықта тұрады.	Где-то впереди стена. Летите вперёд на высоте 2 м и остановитесь, когда передний дальномер покажет 1,5 м, подождите 2 секунды и сядьте там. Стена каждый раз на другом расстоянии.
+Stopped 1.5 m from the wall for 2 seconds	Қабырғадан 1,5 м жерде 2 секунд тоқтау	Остановка в 1,5 м от стены на 2 секунды
+Go forward in small steps (or at a slow velocity) and read drone.front_range.read() each time; stop when it is 1.5.	Шағын қадамдармен (немесе баяу жылдамдықпен) алға жылжып, әр жолы drone.front_range.read() мәнін оқыңыз; ол 1,5 болғанда тоқтаңыз.	Двигайтесь вперёд небольшими шагами (или с малой скоростью) и каждый раз читайте drone.front_range.read(); остановитесь, когда будет 1,5.
+Hitting the wall	Қабырғаға соғылу	Удар о стену
+Slow down near the wall: the closer, the smaller the step.	Қабырғаға жақындағанда баяулаңыз: неғұрлым жақын болса, қадам соғұрлым кіші.	Замедляйтесь у стены: чем ближе, тем меньше шаг.
+Landing where it stopped	Тоқтаған жеріне қону	Посадка там, где остановился
+Land without moving after the stop.	Тоқтағаннан кейін қозғалмай қоныңыз.	Садитесь, не двигаясь после остановки.
+Programming	Бағдарламалау	Программирование
+Open Studio	Студияны ашу	Открыть Студию
+Write the program in Studio (a window beside the simulator) and press Run there.	Бағдарламаны Студияда (симулятордың жанындағы терезе) жазып, сол жерде «Іске қосу» батырмасын басыңыз.	Напишите программу в Студии (окно рядом с симулятором) и нажмите там «Запуск».
+Corner 1	1-бұрыш	Угол 1
+Corner 2	2-бұрыш	Угол 2
+Corner 3	3-бұрыш	Угол 3
+Corner 4	4-бұрыш	Угол 4
+Corner 5	5-бұрыш	Угол 5
+Corner 6	6-бұрыш	Угол 6
+Corner 7	7-бұрыш	Угол 7
+Corner 8	8-бұрыш	Угол 8

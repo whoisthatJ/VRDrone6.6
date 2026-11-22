@@ -130,6 +130,12 @@ namespace Ushqyr.Edu
             if (Activities.TryGetValue(id, out activity)) return true;
             if (OwnScenarios.TryGetValue(id, out activity)) return true;
             if (Built.TryGetValue(id, out activity)) return activity != null;
+            if (ProgramTasks.TryParseId(id, out int taskNumber, out int taskSeed))
+            {
+                activity = ActivityDefinition.Parse(Json.Write(ProgramTasks.Build(taskNumber, taskSeed)));
+                Built[id] = activity;
+                return true;
+            }
             string[] parts = id.Split('.');
             if (parts.Length == 3 && int.TryParse(parts[2], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int seed))
                 foreach (ScenarioTemplate t in Scenarios)

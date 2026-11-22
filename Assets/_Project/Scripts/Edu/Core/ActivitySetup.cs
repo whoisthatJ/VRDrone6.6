@@ -80,6 +80,8 @@ namespace Ushqyr.Edu
             "box", "pad", "pole", "flag", "gate", "target", "marker", "heat",
             // Scenarios (EDU_PLAN §7).
             "person", "vehicle", "fire", "water", "zone", "checkpoint", "defect",
+            // Programming tasks (§8): a wall to stop before.
+            "wall",
         };
         /// <summary>What a zone is for: where to search, where not to fly (a solid red volume), where it is not safe, the area of a survey.</summary>
         public static readonly string[] ZoneKinds = { "search", "nofly", "danger", "survey" };

@@ -53,6 +53,21 @@ namespace Ushqyr.Edu
         private float _stateAt, _exitedAt = -1f;
         private int _runs;
         private EduActivityRunner _flown;
+        private readonly Queue<string> _said = new Queue<string>();
+        private bool _saidBattery;
+
+        /// <summary>Runs a program as the page's Run does (for the tests that fly the reference solutions).</summary>
+        public void RunProgram(string python)
+        {
+            OpenStudio();
+            lock (_lock) _toDo.Enqueue(() => Run(python, "", "python"));
+        }
+
+        /// <summary>Everything the program of the last run has printed.</summary>
+        public string Output
+        {
+            get { lock (_lock) return _output.ToString(); }
+        }
 
         public int Port { get; private set; }
         public bool Open => _http != null;
@@ -208,6 +223,12 @@ namespace Ushqyr.Edu
             runner.TeacherRestart();
             runner.Program = python ?? "";
             _flown = runner;
+            _saidBattery = false;
+            lock (_lock) _said.Clear();
+            // How the program is written, for the checks that ask ("uses a loop"): notes in the recording of this attempt.
+            EduRecorder recorder = runner.Vehicle != null ? runner.Vehicle.GetComponent<EduRecorder>() : null;
+            if (recorder != null)
+                foreach (string note in ProgramTasks.Notes(python)) recorder.Event(note);
             EduProgramLink link = EduProgramLink.Instance;
             link.OpenLink();
             string starter = Path.Combine(_root, "python", "run_program.py");
@@ -231,7 +252,10 @@ namespace Ushqyr.Edu
             var p = new Process { StartInfo = info };
             DataReceivedEventHandler collect = (s, e) =>
             {
-                if (e.Data != null) Say(e.Data);
+                if (e.Data == null) return;
+                Say(e.Data);
+                lock (_lock)
+                    if (_said.Count < 200) _said.Enqueue(e.Data);
             };
             p.OutputDataReceived += collect;
             p.ErrorDataReceived += collect;
@@ -290,6 +314,22 @@ namespace Ushqyr.Edu
                 if (code != 0) Say("[" + L.T("The program has ended.") + " " + code.ToString(CultureInfo.InvariantCulture) + "]");
             }
             EduActivityRunner runner = EduActivityRunner.Current;
+            // What the program printed, looked at for what a task asks to be said (the battery).
+            while (true)
+            {
+                string line;
+                lock (_lock)
+                {
+                    if (_said.Count == 0) break;
+                    line = _said.Dequeue();
+                }
+                if (_saidBattery || runner == null || runner != _flown || runner.State != EduActivityRunner.Phase.Flying || runner.Vehicle == null) continue;
+                EduFlight flight = runner.Vehicle.GetComponent<EduFlight>();
+                EduRecorder recorder = runner.Vehicle.GetComponent<EduRecorder>();
+                if (flight == null || recorder == null || !ProgramTasks.SaysBattery(line, flight.Battery * 100f)) continue;
+                _saidBattery = true;
+                recorder.Event(ProgramTasks.ReportedBattery);
+            }
             if (_exitedAt >= 0f && Time.unscaledTime - _exitedAt > 2.5f)
             {
                 _exitedAt = -1f;
@@ -313,7 +353,12 @@ namespace Ushqyr.Edu
                 ActivityDefinition a = runner.Activity;
                 var lines = new List<object>();
                 foreach (Criterion c in a.Criteria) lines.Add(L.T(c.Label));
-                o["task"] = new Dictionary<string, object> { ["id"] = a.Id, ["title"] = L.T(a.Title), ["briefing"] = L.T(a.Briefing), ["checks"] = lines };
+                Dictionary<string, object> program = Json.Obj(a.Raw, "program");
+                o["task"] = new Dictionary<string, object>
+                {
+                    ["id"] = a.Id, ["title"] = L.T(a.Title), ["briefing"] = L.T(a.Briefing), ["checks"] = lines,
+                    ["values"] = (program != null ? Json.Obj(program, "values") : null) ?? new Dictionary<string, object>(),
+                };
                 o["phase"] = runner.State == EduActivityRunner.Phase.Flying ? "flying" : runner.State == EduActivityRunner.Phase.Result ? "result" : "briefing";
                 QuadVehicle v = runner.Vehicle;
                 if (v != null)

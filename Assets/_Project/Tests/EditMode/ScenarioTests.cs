@@ -435,6 +435,51 @@ namespace Ushqyr.Tests
         }
 
         [Test]
+        public void AProgrammingTask_IsLaidOutFromItsSeed_AndItsTextsAreInTheSheets()
+        {
+            var have = new HashSet<string>();
+            foreach (string file in System.IO.Directory.GetFiles("Assets/_Project/Localization/Text", "*.tsv"))
+                foreach (string line in System.IO.File.ReadAllLines(file))
+                    if (!line.StartsWith("#") && line.Contains("\t")) have.Add(line.Split('\t')[0]);
+            var missing = new HashSet<string>();
+            foreach (int number in ProgramTasks.Numbers)
+            {
+                var different = new HashSet<string>();
+                for (int seed = 1; seed <= 6; seed++)
+                {
+                    string json = Json.Write(ProgramTasks.Build(number, seed));
+                    Assert.AreEqual(json, Json.Write(ProgramTasks.Build(number, seed)), "the same seed, the same task");
+                    ActivityDefinition a = ActivityDefinition.Parse(json);
+                    Assert.AreEqual("program", a.Type);
+                    Assert.AreEqual(ProgramTasks.IdOf(number, seed), a.Id);
+                    Assert.IsTrue(ProgramTasks.TryParseId(a.Id, out int n, out int s) && n == number && s == seed);
+                    different.Add(Json.Write(a.Raw["rubric"]));
+                    if (!have.Contains(a.Title)) missing.Add(a.Title);
+                    if (!have.Contains(a.Briefing)) missing.Add(a.Briefing);
+                    foreach (Criterion c in a.Criteria)
+                    {
+                        if (!have.Contains(c.Label)) missing.Add(c.Label);
+                        if (!string.IsNullOrEmpty(c.Tip) && !have.Contains(c.Tip)) missing.Add(c.Tip);
+                    }
+                }
+                // The first two are the same every time (a hover, a square); the others change with the seed.
+                if (number > 2) Assert.That(different.Count, Is.GreaterThan(2), "task " + number + " hardly changes with the seed");
+            }
+            Assert.AreEqual(0, missing.Count, string.Join("\n", missing));
+            Assert.IsFalse(ProgramTasks.TryParseId("p99.1", out _, out _));
+            Assert.IsFalse(ProgramTasks.TryParseId("s01-missing-hikers.field.1", out _, out _));
+
+            // What Studio notes about a program, and what counts as saying the battery.
+            CollectionAssert.Contains(ProgramTasks.Notes("drone.takeoff(2)\nfor i in range(4):\n    drone.forward(5)\n"), ProgramTasks.UsesLoop);
+            CollectionAssert.Contains(ProgramTasks.Notes("while drone.height < 3:\n    drone.up(0.5)\n"), ProgramTasks.UsesLoop);
+            CollectionAssert.DoesNotContain(ProgramTasks.Notes("# for i in range(4):\ndrone.forward(5)\nprint('for ever')\n"), ProgramTasks.UsesLoop);
+            Assert.IsTrue(ProgramTasks.SaysBattery("battery 97.4", 98.9));
+            Assert.IsTrue(ProgramTasks.SaysBattery("Батарея: 99%", 98.9));
+            Assert.IsFalse(ProgramTasks.SaysBattery("height 2.0 m", 98.9));
+            Assert.IsFalse(ProgramTasks.SaysBattery("nothing to say", 98.9));
+        }
+
+        [Test]
         public void EveryScenarioMeasurement_IsKnown_AndAnEmptyFlightGivesNoCredit()
         {
             var empty = new FlightRecording();

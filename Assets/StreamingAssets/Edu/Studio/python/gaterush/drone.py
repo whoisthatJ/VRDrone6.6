@@ -54,8 +54,11 @@ class Drone:
         self.right_range = RangeFinder(self, "right")
         self.back_range = RangeFinder(self, "back")
         self.up_range = RangeFinder(self, "up")
+        self.task = {}
+        """The numbers that come with the task, for example drone.task['sides']. They change from one opening to the next."""
         if wait_for_start:
             self._call("wait_start", _timeout=660.0)
+            self.task = dict(self._call("task").get("values", {}))
 
     # ---------- the wire ----------
 
