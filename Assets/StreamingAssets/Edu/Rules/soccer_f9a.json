@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "edition": "FAI Sporting Code, Section 4 Aeromodelling, Volume F9 Drone Sports, 2026 Edition, Version 2, effective 1 June 2026 (class F9A, drone soccer)",
+  "source": "Docs/reference/fai/f9a_values.md",
+  "provisional": true,
+  "sets": 3,
+  "set_seconds": 180,
+  "break_seconds": 150,
+  "arm_to_signal": [3, 5],
+  "penalty_seconds": 10,
+  "players": [3, 5],
+  "extra_on_list": 2,
+  "shootout_shots": 5,
+  "points": { "win": 3, "tie": 1, "loss": 0 },
+  "classes": {
+    "f9a-a": {
+      "ball": 0.40, "ball_tolerance": 0.02, "weight": 1.2, "cells": 6, "propeller_inches": 6, "strip_lights": 40,
+      "field": [14, 7], "cage": 5, "start_width": 1.5,
+      "ring_outer": 1.0, "ring_inner": 0.6, "ring_thickness": 0.2, "ring_inset": 1.5, "ring_bottom": 2.0
+    },
+    "f9a-b": {
+      "ball": 0.20, "ball_tolerance": 0.02, "weight": 0.3, "cells": 4, "propeller_inches": 3, "strip_lights": 16,
+      "field": [6, 3], "cage": 3, "start_width": 1.0,
+      "ring_outer": 0.7, "ring_inner": 0.4, "ring_thickness": 0.1, "ring_inset": 1.0, "ring_bottom": 2.0
+    }
+  }
+}
