@@ -60,15 +60,20 @@ namespace Ushqyr.Game
         }
 
         /// <summary>Host: everyone in the session plays this match. False when there is no session to play it in.</summary>
-        public static bool HostStart(string classId, int perTeam)
+        public static bool HostStart(string classId, int perTeam, SoccerReferee referee = SoccerReferee.Auto, bool hostOnlyReferees = false)
         {
             NetRace net = NetRace.Instance;
             if (_instance == null || net == null || !NetRace.Active || !net.IsHost) return false;
             var pilots = new List<NetPilot>(net.Pilots.Values);
+            // A host that only referees takes no ball.
+            if (hostOnlyReferees) pilots.RemoveAll(p => p.ClientId == net.LocalClientId);
+            EduSoccer.RefereeLevel = referee;
+            EduSoccer.RefereeOnly = hostOnlyReferees;
             pilots.Sort((a, b) => a.Slot != b.Slot ? a.Slot.CompareTo(b.Slot) : a.ClientId.CompareTo(b.ClientId));
             // As many a side as asked for, and never fewer than the people need.
             perTeam = Mathf.Clamp(Mathf.Max(perTeam, (pilots.Count + 1) / 2), 1, 5);
             var sb = new StringBuilder(SoccerActivities.IdOf(classId, perTeam));
+            if (hostOnlyReferees) sb.Append("|referee=").Append(net.LocalClientId.ToString(CultureInfo.InvariantCulture));
             for (int i = 0; i < pilots.Count && i < perTeam * 2; i++)
                 sb.Append('|').Append(pilots[i].ClientId.ToString(CultureInfo.InvariantCulture)).Append('=').Append(i.ToString(CultureInfo.InvariantCulture));
             net.SendExtraToAll(MsgSetup, Encoding.UTF8.GetBytes(sb.ToString()));
@@ -82,15 +87,27 @@ namespace Ushqyr.Game
             if (!EduSession.Find(parts[0], out ActivityDefinition activity) || activity.Type != SoccerActivities.Type) return;
             var humans = new HashSet<int>();
             int mine = -1;
+            bool refereeHere = false;
             for (int i = 1; i < parts.Length; i++)
             {
                 string[] kv = parts[i].Split('=');
+                if (kv.Length == 2 && kv[0] == "referee")
+                {
+                    refereeHere = ulong.TryParse(kv[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong who) && who == _net.LocalClientId;
+                    continue;
+                }
                 if (kv.Length != 2 || !ulong.TryParse(kv[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong client)
                     || !int.TryParse(kv[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int player)) continue;
                 humans.Add(player);
                 if (client == _net.LocalClientId) mine = player;
             }
-            if (mine < 0) return; // no ball for this PC in this match: it stays where it is
+            if (mine < 0 && !refereeHere) return; // no ball for this PC in this match: it stays where it is
+            if (!Host)
+            {
+                // A seat follows the host's referee, whoever that is.
+                EduSoccer.RefereeLevel = SoccerReferee.Auto;
+                EduSoccer.RefereeOnly = false;
+            }
             EduSoccer.Wire = this;
             EduSoccer.MyPlayer = mine;
             EduSoccer.Humans = humans;
@@ -122,7 +139,11 @@ namespace Ushqyr.Game
             }
             // When the match is over, or the network has gone, the next match alone is played alone again.
             if (EduSoccer.Wire == this && !_start && (runner == null || runner.Activity.Type != SoccerActivities.Type || !NetRace.Active))
+            {
                 EduSoccer.Wire = null;
+                EduSoccer.RefereeLevel = SoccerReferee.Auto;
+                EduSoccer.RefereeOnly = false;
+            }
         }
     }
 }

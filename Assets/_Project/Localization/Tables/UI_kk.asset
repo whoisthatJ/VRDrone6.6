@@ -6330,6 +6330,98 @@ MonoBehaviour:
     m_Localized: "\u0421\u043E\u04A3\u0493\u044B \u043C\u0430\u0442\u0447\u0442\u044B\u04A3 \u0445\u0430\u0442\u0442\u0430\u043C\u0430\u0441\u044B: {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 7142865191567360
+    m_Localized: "\u0416\u0430\u043B\u0493\u0430\u0441\u0442\u044B\u0440\u0443"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287616
+    m_Localized: "\u0421\u0435\u0442\u0442\u0456 \u0430\u044F\u049B\u0442\u0430\u0443"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287617
+    m_Localized: "\u0410\u0439\u044B\u043F \u0441\u043E\u049B\u049B\u044B\u0441\u044B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287618
+    m_Localized: "\u0421\u043E\u049B\u049B\u044B\u043D\u044B \u043E\u0440\u044B\u043D\u0434\u0430\u0443"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287619
+    m_Localized: "\u0421\u0430\u0440\u044B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287620
+    m_Localized: "\u0436\u043E\u0493\u0430\u0440\u044B\u0434\u0430\u043D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287621
+    m_Localized: "\u049B\u044B\u0437\u044B\u043B \u0441\u0430\u049B\u0438\u043D\u0430"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287622
+    m_Localized: "\u043A\u04E9\u043A \u0441\u0430\u049B\u0438\u043D\u0430"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287623
+    m_Localized: "\u0431\u04AF\u0439\u0456\u0440\u0434\u0435\u043D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287624
+    m_Localized: "\u04B1\u0448\u049B\u044B\u0448\u0442\u0456\u043A\u0456"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287625
+    m_Localized: "\u049A\u0430\u0439\u0442\u0430\u043B\u0430\u0443 15 \u0441"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287626
+    m_Localized: "\u041A\u0435\u043B\u0456\u0441\u0443"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287627
+    m_Localized: "\u049A\u0430\u0431\u044B\u043B\u0434\u0430\u043C\u0430\u0443"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287628
+    m_Localized: "\u0421\u0438\u043C\u0443\u043B\u044F\u0442\u043E\u0440 \u0431\u0430\u0439\u049B\u0430\u0434\u044B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287629
+    m_Localized: "\u0416\u0435\u0440\u0435\u0431\u0435"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287630
+    m_Localized: "F2: \u0442\u04E9\u0440\u0435\u0448\u0456 \u0442\u0430\u049B\u0442\u0430\u0441\u044B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287631
+    m_Localized: "\u043E\u0439\u044B\u043D\u043D\u0430\u043D \u0442\u044B\u0441"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287632
+    m_Localized: "\u0415\u0440\u0435\u0436\u0435 \u0431\u043E\u0439\u044B\u043D\u0448\u0430 \u043C\u0430\u0442\u0447\u0442\u0430 \u049B\u0430\u0439\u0442\u0430\u043B\u0430\u0443 \u0436\u043E\u049B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287633
+    m_Localized: "\u0422\u04E9\u0440\u0435\u0448\u0456: \u0441\u0438\u043C\u0443\u043B\u044F\u0442\u043E\u0440"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287634
+    m_Localized: "\u0422\u04E9\u0440\u0435\u0448\u0456: \u0441\u0456\u0437, \u0441\u0438\u043C\u0443\u043B\u044F\u0442\u043E\u0440\u0434\u044B\u04A3 \u04B1\u0441\u044B\u043D\u044B\u0441\u0442\u0430\u0440\u044B \u0431\u043E\u0439\u044B\u043D\u0448\u0430"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865254481920
+    m_Localized: "\u0422\u04E9\u0440\u0435\u0448\u0456: \u0442\u0435\u043A \u0441\u0456\u0437"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865254481921
+    m_Localized: "\u0411\u04B1\u043B \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440 \u0442\u0435\u043A \u0442\u04E9\u0440\u0435\u043B\u0456\u043A \u0435\u0442\u0435\u0434\u0456"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865254481922
+    m_Localized: "\u0411\u04B1\u043B \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440 \u0434\u0435 \u043E\u0439\u043D\u0430\u0439\u0434\u044B"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

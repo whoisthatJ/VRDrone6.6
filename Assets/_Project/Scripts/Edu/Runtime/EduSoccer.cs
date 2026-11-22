@@ -19,7 +19,7 @@ namespace Ushqyr.Edu
     /// defends the ring at −z and starts there. Every ball is simulated on this PC; two balls that meet bounce once
     /// and not again until they have parted (D20).</para>
     /// </summary>
-    public sealed class EduSoccer : MonoBehaviour
+    public sealed partial class EduSoccer : MonoBehaviour
     {
         public static readonly Color Red = new Color(1f, 0.16f, 0.10f), Blue = new Color(0.15f, 0.45f, 1f);
         private static readonly Color[] PlayerLights = { new Color(0.2f, 1f, 0.3f), new Color(1f, 0.9f, 0.2f), Color.white, new Color(1f, 0.3f, 1f), new Color(0.3f, 1f, 1f) };
@@ -167,12 +167,13 @@ namespace Ushqyr.Edu
             int perTeam = Mathf.Clamp((int)Json.Num(config, "per_team", 3), 1, Rules.MaxPlayers);
             _breakSeconds = (float)Json.Num(config, "break_seconds", Rules.BreakSeconds);
             _botSpeed = (float)Json.Num(config, "bot_speed", 3);
-            _match = new SoccerMatch(Rules, classId, perTeam, Json.Str(config, "tie_break", "none"));
+            _match = new SoccerMatch(Rules, classId, perTeam, Json.Str(config, "tie_break", "none"), RefereeLevel);
             _k = _match.Class;
             _wire = Wire;
             _decides = _wire == null || _wire.Host;
-            int me = _wire != null ? Mathf.Clamp(MyPlayer, 0, perTeam * 2 - 1) : 0;
-            _myTeam = me % 2;
+            // A host that only referees has no ball: every ball is somebody else's or the computer's.
+            int me = _wire != null ? (RefereeOnly && _decides ? -1 : Mathf.Clamp(MyPlayer, 0, perTeam * 2 - 1)) : 0;
+            _myTeam = me < 0 ? -1 : me % 2;
             _eventsSent = 0;
             _phaseSent = (SoccerPhase)255;
             _wasPaused = false;
@@ -216,6 +217,8 @@ namespace Ushqyr.Edu
             EduFlight flight = vehicle.GetComponent<EduFlight>();
             if (flight != null) flight.PilotPresent = true;
             BuildHud();
+            BuildReferee();
+            if (me < 0) vehicle.HoldAtSpawn = true;
             _phase = SoccerPhase.Idle;
             _placed = false;
             _wait = 2.5f;
@@ -231,6 +234,7 @@ namespace Ushqyr.Edu
             _touching.Clear();
             if (_canvas != null) Destroy(_canvas.gameObject);
             _canvas = null;
+            EndReferee();
             _field = null;
             _match = null;
             _for = null;
@@ -755,9 +759,9 @@ namespace Ushqyr.Edu
                     }
                     continue;
                 }
-                if (b.Held || dt <= 0f)
+                if (b.Held || _frozen || dt <= 0f)
                 {
-                    b.Velocity = Vector3.zero;
+                    if (b.Held) b.Velocity = Vector3.zero;
                 }
                 else
                 {
@@ -874,6 +878,7 @@ namespace Ushqyr.Edu
             LogContacts();
             Notes();
             Hud();
+            RefereeStep(dt);
         }
 
         /// <summary>
@@ -933,8 +938,9 @@ namespace Ushqyr.Edu
             if (!_decides)
             {
                 // A PC that follows: its ball goes where the match on the host says, and nothing is decided here.
-                if (_match.Paused && !_wasPaused) PutAllDown();
-                _wasPaused = _match.Paused;
+                bool regroup = _match.Paused && _match.Regroup;
+                if (regroup && !_wasPaused) PutAllDown();
+                _wasPaused = regroup;
                 if ((phase == SoccerPhase.Idle || phase == SoccerPhase.Break) && !_placed)
                 {
                     PutAllDown();
@@ -945,14 +951,16 @@ namespace Ushqyr.Edu
                 if (phase == SoccerPhase.Over) Finish();
                 return;
             }
-            if (phase == SoccerPhase.Playing && _match.Owed.Count > 0 && !_match.Paused)
+            bool auto = _match.Referee == SoccerReferee.Auto;
+            if (auto && phase == SoccerPhase.Playing && _match.Owed.Count > 0 && !_match.Paused)
             {
                 _match.Pause();
+                _match.Regroup = true;
                 PutAllDown();
                 _wait = 2.5f;
                 Say(Texts[3], 2.5f);
             }
-            if (_match.Paused)
+            if (_match.Paused && _match.Regroup)
             {
                 _wait -= dt;
                 if (_wait > 0f) return;
@@ -960,6 +968,7 @@ namespace Ushqyr.Edu
                 BeginPenalty();
                 return;
             }
+            if (_match.Paused) return; // the referee's pause: nothing moves on until it is lifted
             switch (phase)
             {
                 case SoccerPhase.Idle:
@@ -971,6 +980,7 @@ namespace Ushqyr.Edu
                         _placed = true;
                         _shooter = _keeper = null;
                     }
+                    if (!auto) break; // the referee arms, takes the shots and tosses the coin
                     if (_match.NeedsCoin)
                     {
                         _match.CoinToss(_random.Next(2));
@@ -1038,7 +1048,7 @@ namespace Ushqyr.Edu
             if (_wire != null && _decides) { _nextMatch = 0f; Send(); }
             Notes();
             EduRecorder recorder = runner.Vehicle.GetComponent<EduRecorder>();
-            if (recorder != null)
+            if (recorder != null && _myTeam >= 0)
                 recorder.Event(_match.Tied ? SoccerActivities.TiedMatch : _match.Winner == _myTeam ? SoccerActivities.Won : SoccerActivities.Lost,
                     _match.SetsWon(0).ToString(CultureInfo.InvariantCulture) + ":" + _match.SetsWon(1).ToString(CultureInfo.InvariantCulture));
             End();
@@ -1094,12 +1104,12 @@ namespace Ushqyr.Edu
         private void BuildHud()
         {
             _canvas = EduUi.Canvas("Soccer score", 35);
-            RectTransform bar = EduUi.Panel(_canvas.transform, "Score", 660f, 14f, 600f, 118f, new Color(0.05f, 0.06f, 0.08f, 0.8f), false);
+            RectTransform bar = EduUi.Panel(_canvas.transform, "Score", 1304f, 14f, 600f, 118f, new Color(0.05f, 0.06f, 0.08f, 0.8f), false);
             _score = EduUi.Text(bar, "", 0f, 4f, 600f, 46f, 36f, Color.white, TextAlignmentOptions.Center);
             _score.richText = true;
             _clock = EduUi.Text(bar, "", 0f, 50f, 600f, 34f, 24f, EduUi.Dim, TextAlignmentOptions.Center);
             _sets = EduUi.Text(bar, "", 0f, 84f, 600f, 28f, 19f, EduUi.Dim, TextAlignmentOptions.Center);
-            _role = EduUi.Text(_canvas.transform, "", 660f, 138f, 600f, 30f, 22f, EduUi.Accent, TextAlignmentOptions.Center);
+            _role = EduUi.Text(_canvas.transform, "", 1304f, 136f, 600f, 30f, 22f, EduUi.Accent, TextAlignmentOptions.Center);
             _message = EduUi.Text(_canvas.transform, "", 360f, 300f, 1200f, 90f, 64f, Color.white, TextAlignmentOptions.Center);
         }
 

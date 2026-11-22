@@ -216,7 +216,9 @@ namespace Ushqyr.UI
 
         /// <summary>What the host's session plays: 0 a race, 1 soccer with the 40 cm balls, 2 with the 20 cm ones; and how many a side.</summary>
         private static int _lobbyGame;
-        private static int _lobbySide = 3;
+        private static int _lobbySide = 3, _lobbyReferee;
+        private static bool _lobbyOnlyReferee;
+        private static readonly string[] LobbyReferees = { "Referee: the simulator", "Referee: you, on the simulator's calls", "Referee: you alone" };
         private static readonly string[] LobbyGames = { "Race", "Drone soccer, 40 cm balls", "Drone soccer, 20 cm balls" };
 
         private void ShowOnlineLobby()
@@ -310,10 +312,22 @@ namespace Ushqyr.UI
             {
                 UiKit.Label(p, L.T("Balls nobody flies are flown by this PC. The match is in the hall; this PC keeps the clock and decides."),
                     new Vector2(Margin, -(Height - 310f)), new Vector2(ContentWidth - 560f, 70f), 22f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
+                // Who referees, and whether this PC flies a ball as well.
+                UiKit.Button(p, L.T(LobbyReferees[_lobbyReferee]), new Vector2(Width - Margin - 520f, -(Height - 400f)), new Vector2(520f, 60f), () =>
+                {
+                    _lobbyReferee = (_lobbyReferee + 1) % LobbyReferees.Length;
+                    ShowOnlineLobby();
+                }, 22f);
+                Button only = UiKit.Button(p, _lobbyOnlyReferee ? L.T("This PC only referees") : L.T("This PC plays too"), new Vector2(Width - Margin - 520f, -(Height - 330f)), new Vector2(520f, 60f), () =>
+                {
+                    _lobbyOnlyReferee = !_lobbyOnlyReferee;
+                    ShowOnlineLobby();
+                }, 22f);
+                if (_lobbyOnlyReferee) UiKit.SetButtonColor(only, UiKit.SelectedColor);
                 UiKit.Button(p, L.T("START MATCH"), new Vector2(Width - Margin - 520f, -(Height - 220f)), new Vector2(520f, 100f), () =>
                 {
                     CommitIfDirty();
-                    if (!SoccerLink.HostStart(SoccerActivities.Classes[_lobbyGame - 1], _lobbySide)) _onlineStatus.text = L.T("The match could not be started: the session is not connected yet.");
+                    if (!SoccerLink.HostStart(SoccerActivities.Classes[_lobbyGame - 1], _lobbySide, (SoccerReferee)_lobbyReferee, _lobbyOnlyReferee)) _onlineStatus.text = L.T("The match could not be started: the session is not connected yet.");
                 }, 44f);
             }
             else if (host)

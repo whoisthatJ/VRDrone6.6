@@ -6345,6 +6345,98 @@ MonoBehaviour:
     m_Key: 'The protocol of the last match: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 7142865191567360
+    m_Key: Go on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287616
+    m_Key: End the set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287617
+    m_Key: Penalty shot for
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287618
+    m_Key: Take the shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287619
+    m_Key: Yellow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287620
+    m_Key: from above
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287621
+    m_Key: red ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287622
+    m_Key: blue ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287623
+    m_Key: from the side
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287624
+    m_Key: the pilot's
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287625
+    m_Key: Replay 15 s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287626
+    m_Key: Agree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287627
+    m_Key: Overrule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287628
+    m_Key: The simulator saw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287629
+    m_Key: Coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287630
+    m_Key: 'F2: the referee''s panel'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287631
+    m_Key: out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287632
+    m_Key: No replay in a match by the rules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287633
+    m_Key: 'Referee: the simulator'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865250287634
+    m_Key: 'Referee: you, on the simulator''s calls'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865254481920
+    m_Key: 'Referee: you alone'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865254481921
+    m_Key: This PC only referees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7142865254481922
+    m_Key: This PC plays too
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

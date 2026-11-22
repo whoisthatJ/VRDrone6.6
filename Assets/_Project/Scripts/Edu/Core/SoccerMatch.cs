@@ -194,7 +194,18 @@ namespace Ushqyr.Edu
         }
 
         public void Pause() => Paused = true;
-        public void Resume() => Paused = false;
+
+        public void Resume()
+        {
+            Paused = false;
+            Regroup = false;
+        }
+
+        /// <summary>
+        /// With a pause: the balls go back to their start areas (a penalty shot is about to be taken). Without it a
+        /// pause stops the balls where they are.
+        /// </summary>
+        public bool Regroup { get; set; }
 
         public void Tick(double dt)
         {
@@ -617,7 +628,7 @@ namespace Ushqyr.Edu
             using (var w = new BinaryWriter(m))
             {
                 w.Write((byte)Phase);
-                w.Write((byte)((Paused ? 1 : 0) | (Overtime ? 2 : 0) | (Shootout ? 4 : 0) | (SetClosing ? 8 : 0) | (NeedsCoin ? 16 : 0) | (Tied ? 32 : 0)));
+                w.Write((byte)((Paused ? 1 : 0) | (Overtime ? 2 : 0) | (Shootout ? 4 : 0) | (SetClosing ? 8 : 0) | (NeedsCoin ? 16 : 0) | (Tied ? 32 : 0) | (Regroup ? 64 : 0)));
                 w.Write((byte)Set);
                 w.Write((float)Clock);
                 w.Write((float)PenaltyClock);
@@ -661,7 +672,7 @@ namespace Ushqyr.Edu
             {
                 Phase = (SoccerPhase)r.ReadByte();
                 int flags = r.ReadByte();
-                Paused = (flags & 1) != 0; Overtime = (flags & 2) != 0; Shootout = (flags & 4) != 0; SetClosing = (flags & 8) != 0; NeedsCoin = (flags & 16) != 0; Tied = (flags & 32) != 0;
+                Paused = (flags & 1) != 0; Overtime = (flags & 2) != 0; Shootout = (flags & 4) != 0; SetClosing = (flags & 8) != 0; NeedsCoin = (flags & 16) != 0; Tied = (flags & 32) != 0; Regroup = (flags & 64) != 0;
                 Set = r.ReadByte();
                 Clock = r.ReadSingle();
                 PenaltyClock = r.ReadSingle();
