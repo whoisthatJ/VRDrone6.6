@@ -490,6 +490,9 @@ namespace Ushqyr.Edu
         public static Dictionary<string, object> Status()
         {
             var s = new Dictionary<string, object> { ["state"] = "menu", ["user"] = CurrentUserName() };
+            // The seat's licence and its request, so a whole room can be activated from the teacher's PC.
+            s["licence"] = EduLicence.Status.ToString();
+            s["licence_request"] = _request ??= Json.Write(EduLicence.Request().ToJson());
             EduActivityRunner r = EduActivityRunner.Current;
             if (r == null) return s;
             s["activity"] = r.Activity.Id;
@@ -514,6 +517,40 @@ namespace Ushqyr.Edu
             return s;
         }
 
+        private static string _request;
+
+        /// <summary>The licence requests of the seats that are connected (the teacher's PC).</summary>
+        public List<LicenceRequest> LicenceRequests()
+        {
+            var list = new List<LicenceRequest>();
+            if (Host == null) return list;
+            foreach (ClassSeatInfo seat in Host.Seats())
+            {
+                if (!seat.Connected || !(seat.Status.TryGetValue("licence_request", out object text) && text is string json)) continue;
+                try { list.Add(LicenceRequest.Parse(Json.ParseObject(json))); }
+                catch (FormatException) { /* a seat of another version: no request from it */ }
+            }
+            return list;
+        }
+
+        /// <summary>Sends every connected seat its own licence from a bundle (or a single licence); returns how many were sent.</summary>
+        public int SendLicences(string bundle)
+        {
+            int sent = 0;
+            if (Host == null) return 0;
+            foreach (ClassSeatInfo seat in Host.Seats())
+            {
+                if (!seat.Connected || !(seat.Status.TryGetValue("licence_request", out object text) && text is string json)) continue;
+                try
+                {
+                    string file = Licence.PickFor(bundle, LicenceRequest.Parse(Json.ParseObject(json)).Fingerprint);
+                    if (file != null) sent += Send(seat.Name, new Dictionary<string, object> { ["do"] = "licence", ["file"] = file });
+                }
+                catch (FormatException) { /* nothing for this seat */ }
+            }
+            return sent;
+        }
+
         private void Obey(Dictionary<string, object> c)
         {
             string what = Json.Str(c, "do", "");
@@ -531,10 +568,21 @@ namespace Ushqyr.Edu
                         Assignment given = limit > 0 || setAssist.Length > 0 || setWind >= 0
                             ? new Assignment { ActivityId = activity.Id, AttemptLimit = limit, Assist = setAssist, Wind = setWind, Created = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ") }
                             : null;
+                        if (!EduLicence.Allows(EduLicence.ModuleOf(activity.Type)))
+                        {
+                            _message = L.T("This part of the simulator is not in this PC's licence.");
+                            _messageUntil = Time.unscaledTime + 15f;
+                            break;
+                        }
                         SetPaused(false);
                         StartRequested?.Invoke(activity, given, Json.Flag(c, "lock"));
                         break;
                     }
+                    case "licence":
+                        // The seat checks the licence itself: the signature, and that it is for this PC.
+                        EduLicence.Install(Json.Str(c, "file", ""));
+                        _request = null;
+                        break;
                     case "pause": SetPaused(true); break;
                     case "resume": SetPaused(false); break;
                     case "restart":

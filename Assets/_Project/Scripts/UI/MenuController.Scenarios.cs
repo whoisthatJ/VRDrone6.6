@@ -32,6 +32,7 @@ namespace Ushqyr.UI
 
         private void ShowScenarios()
         {
+            if (LicenceCloses("scenarios")) return;
             RectTransform p = NewPage(L.T("Scenarios"));
             BackButton(p, ShowTraining);
             UiKit.Label(p, StudentLabel(), new Vector2(Width - Margin - 700f, -40f), new Vector2(700f, 60f), 28f, TextAlignmentOptions.MidlineRight, UiKit.DimTextColor);
@@ -93,6 +94,7 @@ namespace Ushqyr.UI
         /// </summary>
         private void ShowProgramming()
         {
+            if (LicenceCloses("programming")) return;
             RectTransform p = NewPage(L.T("Programming"));
             BackButton(p, ShowTraining);
             UiKit.Label(p, StudentLabel(), new Vector2(Width - Margin - 700f, -40f), new Vector2(700f, 60f), 28f, TextAlignmentOptions.MidlineRight, UiKit.DimTextColor);

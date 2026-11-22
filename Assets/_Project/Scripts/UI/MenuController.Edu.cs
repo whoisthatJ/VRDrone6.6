@@ -57,6 +57,7 @@ namespace Ushqyr.UI
         /// </summary>
         private void ShowTraining()
         {
+            if (LicenceCloses("training")) return;
             RectTransform p = NewPage(L.T("Training"));
             BackButton(p);
             EduStore store = Students(out string error);
@@ -213,6 +214,7 @@ namespace Ushqyr.UI
         /// <summary>The racing course (EDU_PLAN §5): ten tracks from beginner to advanced, the times for each medal, and the pilot's best.</summary>
         private void ShowRacingCourse()
         {
+            if (LicenceCloses("racing")) return;
             RectTransform p = NewPage(L.T("Racing course"));
             BackButton(p, ShowTraining);
             EduStore store = Students(out _);

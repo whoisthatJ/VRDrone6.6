@@ -19,6 +19,7 @@ namespace Ushqyr.UI
 
         private void ShowSoccer()
         {
+            if (LicenceCloses("soccer")) return;
             RectTransform p = NewPage(L.T("Drone soccer"));
             BackButton(p, ShowTraining);
             UiKit.Label(p, StudentLabel(), new Vector2(Width - Margin - 700f, -40f), new Vector2(700f, 60f), 28f, TextAlignmentOptions.MidlineRight, UiKit.DimTextColor);

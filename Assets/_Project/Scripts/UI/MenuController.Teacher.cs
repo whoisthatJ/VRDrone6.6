@@ -27,6 +27,7 @@ namespace Ushqyr.UI
 
         private void ShowTeacher()
         {
+            if (LicenceCloses("teacher")) return;
             if (!_teacherIn)
             {
                 _tText = "";
@@ -755,6 +756,7 @@ namespace Ushqyr.UI
             }, L.T("A copy of the students, groups and results, kept on this PC."));
             Row(L.T("Restore from a backup"), () => { _tArmed = 0; _tPage = 0; ShowTeacherRestore(); }, L.T("The class data as it is now is saved first."));
             Row(L.T("Change the teacher's password"), () => { _tText = ""; ShowTeacherNewPassword(); });
+            Row(L.T("Licence"), ShowLicence, L.T("This PC's licence, and the licences of the whole room in one go."));
             Row(L.T("Leave the teacher's console"), () =>
             {
                 _teacherIn = false;

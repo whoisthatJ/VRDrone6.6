@@ -6437,6 +6437,114 @@ MonoBehaviour:
     m_Key: This PC plays too
     m_Metadata:
       m_Items: []
+  - m_Id: 7158057845653504
+    m_Key: Licence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985152
+    m_Key: This build asks for no licence.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985153
+    m_Key: The licence is good.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985154
+    m_Key: There is no licence on this PC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985155
+    m_Key: The file is not a licence, or is damaged.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985156
+    m_Key: The licence was changed, or was not issued by the vendor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985157
+    m_Key: The licence was issued for another PC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985158
+    m_Key: The licence has run out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985159
+    m_Key: The PC's clock was turned back. Set the date and time right.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985160
+    m_Key: This part of the simulator is not in this PC's licence.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985161
+    m_Key: good until {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985162
+    m_Key: without an end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985163
+    m_Key: updates until {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985164
+    m_Key: Save a request file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985165
+    m_Key: The request file could not be written.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985166
+    m_Key: Send it to the vendor; it names this PC by hashes only. No internet is needed here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985167
+    m_Key: Find a licence file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985168
+    m_Key: The licence was taken from {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985169
+    m_Key: Looked for on USB sticks, the desktop, and in the documents and downloads folders.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985170
+    m_Key: Save the requests of the whole room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985171
+    m_Key: '{0} requests saved: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985172
+    m_Key: Every seat that is connected now, and this PC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985173
+    m_Key: Give the licences out to the seats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985174
+    m_Key: Licences sent to {0} seats.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985175
+    m_Key: From the vendor's answer, found in the same places. Each seat takes its own and checks it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985176
+    m_Key: This PC's licence, and the licences of the whole room in one go.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7158057895985177
+    m_Key: Teacher's console
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
