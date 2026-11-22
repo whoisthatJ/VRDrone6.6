@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Ushqyr Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+  <strong id="title">Ushqyr Studio</strong>
+  <span class="tabs">
+    <button id="tab-blocks" class="tab on"></button>
+    <button id="tab-python" class="tab"></button>
+  </span>
+  <span class="grow"></span>
+  <span id="note"></span>
+  <button id="save"></button>
+  <button id="run"></button>
+  <button id="stop"></button>
+</header>
+<main>
+  <section id="work">
+    <div id="blocks"></div>
+    <textarea id="code" spellcheck="false" hidden></textarea>
+  </section>
+  <aside>
+    <h2 id="h-task"></h2>
+    <div id="briefing"></div>
+    <h2 id="h-checks"></h2>
+    <ul id="checks"></ul>
+    <div id="result"></div>
+    <h2 id="h-made"></h2>
+    <pre id="made"></pre>
+    <h2 id="h-output"></h2>
+    <pre id="out"></pre>
+  </aside>
+</main>
+<footer id="drone"></footer>
+<script src="blockly/blockly_compressed.js"></script>
+<script src="blockly/blocks_compressed.js"></script>
+<script src="blockly/python_compressed.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

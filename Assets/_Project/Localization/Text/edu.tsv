@@ -410,3 +410,46 @@ No-fly zone	Ұшуға тыйым салынған аймақ	Запретная
 Water	Су	Вода
 Tab: map and checklist	Tab: карта және тексеру тізімі	Tab: карта и чек-лист
 Checklist	Тексеру тізімі	Чек-лист
+Run	Іске қосу	Запуск
+Stop	Тоқтату	Стоп
+Blocks	Блоктар	Блоки
+Python	Python	Python
+Task	Тапсырма	Задание
+Output	Шығыс	Вывод
+Checks	Тексерулер	Проверки
+Saved	Сақталды	Сохранено
+The program is running	Бағдарлама орындалуда	Программа выполняется
+Open a programming task in the simulator first.	Алдымен симуляторда бағдарламалау тапсырмасын ашыңыз.	Сначала откройте в симуляторе задание по программированию.
+Python made from the blocks	Блоктардан жасалған Python	Python, собранный из блоков
+Score	Балл	Балл
+Drone	Дрон	Дрон
+height	биіктік	высота
+battery	батарея	батарея
+heading	бағыт	курс
+Flight	Ұшу	Полёт
+Take off to	Көтерілу:	Взлететь на
+Land	Қону	Сесть
+forward	алға	вперёд
+back	артқа	назад
+left	солға	влево
+right	оңға	вправо
+up	жоғары	вверх
+down	төмен	вниз
+Hover for	Қалқып тұру:	Висеть
+seconds	секунд	секунд
+Go to x	Нүктеге ұшу: x	Лететь в точку x
+Print	Шығару	Вывести
+Range finder	Қашықтық өлшегіш	Дальномер
+front	алдыңғы	передний
+Heading	Бағыт	Курс
+m	м	м
+degrees	градус	градусов
+Logic	Логика	Логика
+Loops	Циклдер	Циклы
+Maths	Математика	Математика
+Variables	Айнымалылар	Переменные
+Functions	Функциялар	Функции
+Sensors	Датчиктер	Датчики
+Wait for the flight to end before running again.	Қайта іске қоспас бұрын ұшудың аяқталуын күтіңіз.	Дождитесь конца полёта, прежде чем запускать снова.
+The program has ended.	Бағдарлама аяқталды.	Программа завершилась.
+Python was not found on this PC.	Бұл компьютерде Python табылмады.	Python на этом компьютере не найден.

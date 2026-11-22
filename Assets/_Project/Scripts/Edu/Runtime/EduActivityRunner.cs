@@ -265,10 +265,14 @@ namespace Ushqyr.Edu
             EduUi.Button(p, L.T("Leave") + "  (Esc)", 600f, 492f, 270f, 50f, Leave, 23f);
         }
 
+        /// <summary>The program that flies this attempt (a programming task): kept with the attempt for the teacher to read.</summary>
+        public string Program { get; set; } = "";
+
         /// <summary>The pilot is ready: the recording starts and the drone is free.</summary>
         public void StartFlying()
         {
             if (State == Phase.Flying) return;
+            Program = "";
             // An assignment with no attempts left is not flown again; the briefing says so.
             if (AttemptsLeft == 0) return;
             ClearPanel();
@@ -522,7 +526,7 @@ namespace Ushqyr.Edu
             if (_assignment != null && _assignment.Wind >= 0) flags["set_wind"] = _assignment.Wind;
             try
             {
-                Attempt = EduSession.Finish(_recorder, Activity, flags);
+                Attempt = EduSession.Finish(_recorder, Activity, flags, string.IsNullOrEmpty(Program) ? null : Program);
                 Result = Rubric.Score(Activity, _recorder.Recording);
                 // In a class, the attempt also goes to the teacher's PC (and waits in the outbox until it has arrived).
                 EduClassroom.AttemptFinished(Attempt, Activity, endedBy);

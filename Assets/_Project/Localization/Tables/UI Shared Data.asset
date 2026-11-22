@@ -5425,6 +5425,178 @@ MonoBehaviour:
     m_Key: Checklist
     m_Metadata:
       m_Items: []
+  - m_Id: 7068731556233216
+    m_Key: Run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730688
+    m_Key: Stop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730689
+    m_Key: Blocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730690
+    m_Key: Python
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730691
+    m_Key: Task
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730692
+    m_Key: Output
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730693
+    m_Key: Checks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730694
+    m_Key: Saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730695
+    m_Key: The program is running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730696
+    m_Key: Open a programming task in the simulator first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730697
+    m_Key: Python made from the blocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730698
+    m_Key: Score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730699
+    m_Key: Drone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730700
+    m_Key: height
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730701
+    m_Key: battery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730702
+    m_Key: heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730703
+    m_Key: Flight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730704
+    m_Key: Take off to
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730705
+    m_Key: Land
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730706
+    m_Key: forward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730707
+    m_Key: back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730708
+    m_Key: left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730709
+    m_Key: right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730710
+    m_Key: up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730711
+    m_Key: down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730712
+    m_Key: Hover for
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730713
+    m_Key: seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730714
+    m_Key: Go to x
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730715
+    m_Key: Print
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730716
+    m_Key: Range finder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730717
+    m_Key: front
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730718
+    m_Key: Heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730719
+    m_Key: m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730720
+    m_Key: degrees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730721
+    m_Key: Logic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730722
+    m_Key: Loops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730723
+    m_Key: Maths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730724
+    m_Key: Variables
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730725
+    m_Key: Functions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730726
+    m_Key: Sensors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730727
+    m_Key: Wait for the flight to end before running again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730728
+    m_Key: The program has ended.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730729
+    m_Key: Python was not found on this PC.
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

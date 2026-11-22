@@ -1305,3 +1305,38 @@ started over the class link on a built seat and opened there.
 - "A teacher makes a scenario in 15 minutes": nobody but the author has tried the editor yet.
 
 518 tests pass.
+
+### 22 November 2026, night: ED7 started: the program link, the Python package, Studio
+
+The customer did not want a new build yet (the Strike Range fix waits in the code). ED7 so far:
+
+- **The program link** (`EduProgramLink`): a server on 127.0.0.1 with a session token, on the AI Bench's wire format.
+  A program asks for one thing at a time; a movement is answered when the drone is there. The autopilot flies the
+  real drone in the attempt that is open, so the grade comes from the recording.
+- **The `gaterush` package** (`StreamingAssets/Edu/Studio/python`): take off, land, forward/back/left/right/up/down,
+  move, go to, rotate, face, hover, set speed; velocity and stop for control loops; position, height, heading,
+  speed, battery; six range finders. It needs nothing but Python itself. `run_program.py` starts a program with the
+  bundled Python, which does not read PYTHONPATH.
+- **Studio** (`EduStudio`, `index.html`, `studio.js`): the page served to this PC only, with a Blocks tab (Blockly
+  with a drone block set that makes Python, shown beside it) and a Python tab; Run starts the attempt and the
+  program as a process, Stop ends both; the page shows what the program prints, the drone's place, and after the
+  flight the checks and the score. The program is kept with the attempt and per student and task.
+
+Tried in the editor with the bundled Python: a program typed on the page (printing Kazakh) flew a square with a 5 m
+side and landed 0.13 m from the start; the page ticked the four checks, score 100; the attempt holds the program.
+
+- **D74. The program's axes are x ahead, y to the right, z up**, metres from the start, headings clockwise from the
+  way the drone faced at the start. The plan's example `go_to(x=5, y=0, z=2)` reads that way (z is the height).
+- **D75. Same wire, own MessagePack.** The link speaks the AI Bench's frames; the Python package writes and reads
+  the few MessagePack types itself, because the bundled Python has no `msgpack` and a student's PC should need
+  nothing more.
+- **D76. Blockly's own blocks are shown in Russian under the Kazakh language** (Blockly ships no Kazakh texts); the
+  drone's blocks and the whole page are in all three languages. About 400 texts wait for a translator.
+
+**Not yet in ED7:** the ten tasks with seeds and their reference solutions, the hub's way into them, cameras and
+image helpers, LED and drop, what a task allows of the API, the route planner on the map, the MAVLink endpoint as
+product, the pymavlink tests, the QGroundControl checklist. **Waiting for the customer:** whether OpenCV (108 MB of
+the 237 MB Python) goes into the installer or the image helpers are written on numpy alone; pymavlink's LGPL-3.0
+terms; QGroundControl installed for the checklist.
+
+518 tests pass.

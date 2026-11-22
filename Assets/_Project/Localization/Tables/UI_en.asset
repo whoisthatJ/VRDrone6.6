@@ -5428,6 +5428,178 @@ MonoBehaviour:
     m_Localized: Checklist
     m_Metadata:
       m_Items: []
+  - m_Id: 7068731556233216
+    m_Localized: Run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730688
+    m_Localized: Stop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730689
+    m_Localized: Blocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730690
+    m_Localized: Python
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730691
+    m_Localized: Task
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730692
+    m_Localized: Output
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730693
+    m_Localized: Checks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730694
+    m_Localized: Saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730695
+    m_Localized: The program is running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730696
+    m_Localized: Open a programming task in the simulator first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730697
+    m_Localized: Python made from the blocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730698
+    m_Localized: Score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730699
+    m_Localized: Drone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730700
+    m_Localized: height
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730701
+    m_Localized: battery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730702
+    m_Localized: heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730703
+    m_Localized: Flight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730704
+    m_Localized: Take off to
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730705
+    m_Localized: Land
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730706
+    m_Localized: forward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730707
+    m_Localized: back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730708
+    m_Localized: left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730709
+    m_Localized: right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730710
+    m_Localized: up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730711
+    m_Localized: down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730712
+    m_Localized: Hover for
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730713
+    m_Localized: seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730714
+    m_Localized: Go to x
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730715
+    m_Localized: Print
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730716
+    m_Localized: Range finder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730717
+    m_Localized: front
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730718
+    m_Localized: Heading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730719
+    m_Localized: m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730720
+    m_Localized: degrees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730721
+    m_Localized: Logic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730722
+    m_Localized: Loops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730723
+    m_Localized: Maths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730724
+    m_Localized: Variables
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730725
+    m_Localized: Functions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730726
+    m_Localized: Sensors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730727
+    m_Localized: Wait for the flight to end before running again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730728
+    m_Localized: The program has ended.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7068731631730729
+    m_Localized: Python was not found on this PC.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
