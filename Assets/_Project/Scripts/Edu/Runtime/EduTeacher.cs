@@ -140,6 +140,17 @@ namespace Ushqyr.Edu
             return n;
         }
 
+        /// <summary>Writes the protocol of a soccer match into the reports folder and returns the file.</summary>
+        public static string SaveSoccerProtocol(SoccerMatch match, Func<int, string> names = null)
+        {
+            Directory.CreateDirectory(ReportsFolder);
+            string file = Free(Path.Combine(ReportsFolder, "soccer-" + Stamp + ".pdf"));
+            string school = "";
+            try { school = EduSession.Store.SchoolName; } catch (Exception) { /* no class data: a protocol without the school's name */ }
+            SoccerReports.Pdf(match, Font(), L.T, school, DateTime.Now, Logo(), names).Save(file);
+            return file;
+        }
+
         /// <summary>Writes a tournament's result sheet and returns the file: 0 the PDF with the bracket, 1 the XLSX, 2 the CSV.</summary>
         public static string SaveRaceSheet(Tournament t, int kind)
         {

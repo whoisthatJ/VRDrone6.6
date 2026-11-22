@@ -6185,6 +6185,166 @@ MonoBehaviour:
     m_Key: Waiting for the host to start.
     m_Metadata:
       m_Items: []
+  - m_Id: 7140269517176832
+    m_Key: Match protocol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091392
+    m_Key: Set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091393
+    m_Key: Overtime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091394
+    m_Key: Penalty shoot-out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091395
+    m_Key: tied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091396
+    m_Key: Winner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091397
+    m_Key: A tied match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091398
+    m_Key: Player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091399
+    m_Key: What happened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091400
+    m_Key: Players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091401
+    m_Key: Striker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091402
+    m_Key: Goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091403
+    m_Key: No goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091404
+    m_Key: Penalty shot given
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091405
+    m_Key: Penalty shot begins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091406
+    m_Key: Penalty shot ends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091407
+    m_Key: Warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091408
+    m_Key: Yellow card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091409
+    m_Key: Red card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091410
+    m_Key: Ball down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091411
+    m_Key: Start signal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091412
+    m_Key: End of the match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091413
+    m_Key: New Striker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091414
+    m_Key: Goal cancelled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091415
+    m_Key: Time-out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091416
+    m_Key: Coin toss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091417
+    m_Key: the team was not back in its own half
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091418
+    m_Key: defending in its own ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091419
+    m_Key: left the ground before the signal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091420
+    m_Key: moved before the signal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091421
+    m_Key: not the Striker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091422
+    m_Key: by the referee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091423
+    m_Key: in the shoot-out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091424
+    m_Key: scored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091425
+    m_Key: The rules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091426
+    m_Key: Referee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091427
+    m_Key: the simulator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091428
+    m_Key: the referee, on the simulator's calls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091429
+    m_Key: the referee alone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7140269580091430
+    m_Key: 'The protocol of the last match: {0}'
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

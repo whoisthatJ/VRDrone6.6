@@ -54,6 +54,11 @@ namespace Ushqyr.UI
                 }
                 y -= 150f;
             }
+            if (EduSoccer.LastProtocol.Length > 0)
+            {
+                UiKit.Label(p, L.F("The protocol of the last match: {0}", EduSoccer.LastProtocol), new Vector2(Margin, y), new Vector2(ContentWidth, 44f), 20f, TextAlignmentOptions.MidlineLeft);
+                y -= 50f;
+            }
             UiKit.Label(p, L.T("Position and height holding are off in soccer: the rules forbid them. A match by the rules has three to five players a side; fewer is practice."),
                 new Vector2(Margin, y), new Vector2(ContentWidth, 50f), 22f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
         }

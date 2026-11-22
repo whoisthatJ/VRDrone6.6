@@ -534,6 +534,66 @@ namespace Ushqyr.Tests
             return m;
         }
 
+        [Test]
+        public void TheProtocol_IsAPdf_InThreeLanguages()
+        {
+            var sheets = new Dictionary<string, string[]>();
+            foreach (string file in Directory.GetFiles("Assets/_Project/Localization/Text", "*.tsv"))
+                foreach (string line in File.ReadAllLines(file))
+                {
+                    string[] cells = line.Split('\t');
+                    if (!line.StartsWith("#") && cells.Length >= 3) sheets[cells[0]] = cells;
+                }
+            foreach (string key in SoccerReports.Texts) Assert.IsTrue(sheets.ContainsKey(key), "not in the language sheets: " + key);
+
+            // A match with a bit of everything: goals, an early start, a penalty shot, cards, a ball down, a shoot-out.
+            SoccerMatch m = Match(3, "shootout");
+            m.ArmQuads(4);
+            m.LiftedOff(3);
+            m.StartPenalty();
+            m.WentThrough(Striker(m, 0), 1);
+            Start(m);
+            m.WentThrough(Striker(m, 1), 0);
+            m.WentThrough(Striker(m, 1), 0);
+            m.Warn(4, SoccerMatch.MovedEarly);
+            m.GiveYellow(5, "misconduct");
+            m.IsDown(2);
+            Run(m, 181);
+            // Blue's second pass came before the team was home: no goal, and a shot for red that is taken before the set closes.
+            Assert.IsTrue(m.SetClosing);
+            Assert.IsTrue(m.StartPenalty());
+            Run(m, 10.1);
+            Assert.AreEqual(-1, m.SetWinner(1));
+            PlaySet(m, 1, 1);
+            PlaySet(m, 0, 0);
+            Assert.IsTrue(m.Shootout);
+            while (m.Phase != SoccerPhase.Over)
+            {
+                Assert.IsTrue(m.StartPenalty());
+                if (m.PenaltyTeam == 0) m.WentThrough(Striker(m, 0), 1);
+                else Run(m, 10.1);
+            }
+            Assert.AreEqual(0, m.Winner);
+            List<SoccerEvent> lines = SoccerReports.Lines(m);
+            Assert.That(lines.Count, Is.GreaterThan(25));
+            Assert.IsFalse(lines.Exists(e => e.Type == SoccerMatch.Arm));
+
+            byte[] font = File.ReadAllBytes("Assets/StreamingAssets/Edu/LiberationSans-Regular.ttf");
+            for (int language = 0; language < 3; language++)
+            {
+                int column = language;
+                Func<string, string> text = key => sheets.TryGetValue(key, out string[] cells) ? cells[column] : key;
+                PdfWriter pdf = SoccerReports.Pdf(m, font, text, "№ 12 мектеп", new DateTime(2026, 11, 23), null, id => id == 0 ? "Әлия Нұрланқызы" : null);
+                Assert.That(pdf.PageCount, Is.InRange(1, 3));
+                string every = "";
+                foreach (string key in SoccerReports.Texts) every += text(key);
+                Assert.AreEqual("", pdf.Missing(every + "Әлия Нұрланқызы…№"), "letters the report's font does not have");
+                var bytes = new MemoryStream();
+                pdf.Save(bytes);
+                Assert.Greater(bytes.Length, 15000);
+            }
+        }
+
         private static void ThreeTiedSets(SoccerMatch m)
         {
             for (int i = 0; i < 3; i++) PlaySet(m, 1, 1);

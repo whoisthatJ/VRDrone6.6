@@ -1022,9 +1022,18 @@ namespace Ushqyr.Edu
             if (_keeper != null) Release(_keeper);
         }
 
+        /// <summary>The protocol of the last match played on this PC (a PDF in the reports folder); "" when none was written.</summary>
+        public static string LastProtocol { get; private set; } = "";
+
         private void Finish()
         {
             EduActivityRunner runner = _for;
+            // The PC that decided keeps the protocol; alone, that is this one.
+            if (_decides)
+            {
+                try { LastProtocol = EduTeacher.SaveSoccerProtocol(_match); }
+                catch (Exception e) { Debug.LogWarning("[Soccer] the protocol was not written: " + e.Message); }
+            }
             // The last word of the match goes out before this PC leaves it.
             if (_wire != null && _decides) { _nextMatch = 0f; Send(); }
             Notes();
