@@ -367,6 +367,74 @@ namespace Ushqyr.Tests
         }
 
         [Test]
+        public void ATeachersScenario_IsScoredOnWhatIsOnItsMap_AndComesBackIntoTheEditorUnchanged()
+        {
+            var d = new ScenarioDraft { Title = "Өрт пен адамдар", Briefing = "Find them.", Place = "field", Height = 20, TimeLimit = 240 };
+            Assert.Throws<InvalidOperationException>(() => d.ToActivity(), "nothing on the map");
+            d.Objects.Add(ScenarioDraft.New("person", 10, 30));
+            d.Objects.Add(ScenarioDraft.New("person", -12, 44));
+            d.Objects[1].Pose = "lie";
+            d.Objects.Add(ScenarioDraft.New("fire", 30, 40));
+            d.Objects.Add(ScenarioDraft.New("zone:danger", 30, 40));
+            d.Objects.Add(ScenarioDraft.New("zone:nofly", -30, 20));
+            d.Objects.Add(ScenarioDraft.New("defect", 5, 60));
+            d.Objects.Add(ScenarioDraft.New("checkpoint", 0, 15));
+            d.Objects.Add(ScenarioDraft.New("checkpoint", 20, 15));
+            DraftObject walker = ScenarioDraft.New("person", -20, 60);
+            walker.Moves = true;
+            walker.ToX = 20;
+            walker.ToZ = 60;
+            d.Objects.Add(walker);
+            d.Objects.Add(ScenarioDraft.New("zone:survey", 0, 80));
+            d.Wind = 4;
+
+            ActivityDefinition a = ActivityDefinition.Parse(Json.Write(d.ToActivity()));
+            Assert.AreEqual("scenario", a.Type);
+            StringAssert.StartsWith("t-", a.Id);
+            Assert.AreEqual(a.Id, ScenarioDraft.MakeId(d.Title), "the id comes from the name, whatever its alphabet");
+            Assert.AreEqual(4.0, a.Setup.Weather["wind"]);
+            var lines = new Dictionary<string, Criterion>();
+            foreach (Criterion c in a.Criteria) lines[c.Id] = c;
+            Assert.AreEqual(2, Json.Arr(lines["found"].Params, "targets").Count, "the two who stand still; the walker is filmed, not found");
+            Assert.IsTrue(lines["found"].Required);
+            Assert.AreEqual("time_in_frame", lines["framed1"].Metric);
+            Assert.AreEqual(1, Json.Arr(lines["seats"].Params, "targets").Count);
+            Assert.AreEqual("photo", Json.Str(lines["photos"].Params, "event"));
+            Assert.AreEqual(2, Json.Arr(lines["route"].Params, "points").Count);
+            Assert.AreEqual(2, Json.Arr(lines["zones"].Params, "zones").Count, "the danger ring and the no-fly volume");
+            Assert.IsTrue(lines.ContainsKey("covered10"));
+            Assert.IsFalse(lines.ContainsKey("delivered"), "a pad scores only with the delivery drone");
+            Assert.AreEqual("duration", a.Criteria[a.Criteria.Count - 1].Metric);
+
+            // Into the editor again and out: the same scenario.
+            ScenarioDraft again = ScenarioDraft.FromActivity(a);
+            Assert.AreEqual(d.Objects.Count, again.Objects.Count);
+            Assert.AreEqual("lie", again.Objects[1].Pose);
+            Assert.IsTrue(again.Objects[8].Moves);
+            Assert.AreEqual(20, again.Objects[8].ToX);
+            Assert.AreEqual(Json.Write(d.ToActivity()), Json.Write(again.ToActivity()));
+
+            // A ready scenario laid out on a place can be taken into the editor and changed.
+            ScenarioDraft ready = ScenarioDraft.FromActivity(ActivityDefinition.Parse(Json.Write(ScenarioBuilder.Build(Templates()[0], Profile("field"), 2))));
+            Assert.AreEqual(6, ready.Objects.Count, "five people and the search area");
+            ready.Id = "";
+            ready.Title = "My search";
+            ActivityDefinition mine = ActivityDefinition.Parse(Json.Write(ready.ToActivity(Profile("field"))));
+            Assert.AreEqual(5, Json.Arr(mine.Criteria[0].Params, "targets").Count);
+            Assert.AreEqual(0, ready.Problems(Profile("field")).Count);
+            ready.Objects.Add(ScenarioDraft.New("person", 1000, 1000));
+            Assert.AreEqual(1, ready.Problems(Profile("field")).Count, "outside the place");
+
+            // Delivery: pads count with the delivery drone, and there is a load for each.
+            var parcel = new ScenarioDraft { Title = "Kits", Drone = "edu-delivery" };
+            parcel.Objects.Add(ScenarioDraft.New("pad", 10, 30));
+            parcel.Objects.Add(ScenarioDraft.New("pad", 30, 30));
+            ActivityDefinition p = ActivityDefinition.Parse(Json.Write(parcel.ToActivity()));
+            Assert.AreEqual("drops_near", p.Criteria[0].Metric);
+            Assert.AreEqual(2, p.Setup.Payloads);
+        }
+
+        [Test]
         public void EveryScenarioMeasurement_IsKnown_AndAnEmptyFlightGivesNoCredit()
         {
             var empty = new FlightRecording();

@@ -5196,6 +5196,230 @@ MonoBehaviour:
     m_Localized: 'Best: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 7054277313560576
+    m_Localized: Loads set down within 3 m of a pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7054277552635904
+    m_Localized: Checkpoints reached in order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7054277552635905
+    m_Localized: Time inside a closed zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056151936761856
+    m_Localized: New scenario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780224
+    m_Localized: Back to the one being made
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780225
+    m_Localized: Take in files
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780226
+    m_Localized: 'Not taken in: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780227
+    m_Localized: 'Scenarios taken in: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780228
+    m_Localized: Put .grscenario files into {0} and press again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780229
+    m_Localized: No scenarios of your own yet. Make one, or start from a ready scenario and change it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780230
+    m_Localized: Change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780231
+    m_Localized: On the seats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780232
+    m_Localized: To a file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780233
+    m_Localized: Open the class first (the Class tab).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780234
+    m_Localized: Started on {0} seats.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780235
+    m_Localized: 'Map: {0} m across'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780236
+    m_Localized: The scenario's name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780237
+    m_Localized: 'Time: {0} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780238
+    m_Localized: What the pilot has to do (in your own words)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780239
+    m_Localized: Lay it out here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780240
+    m_Localized: Click the map where it should stand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780241
+    m_Localized: Click the map where it should go.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780242
+    m_Localized: Click the map where it walks to and back from.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780243
+    m_Localized: size {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780244
+    m_Localized: depth {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780245
+    m_Localized: height {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780246
+    m_Localized: Move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780247
+    m_Localized: Smaller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780248
+    m_Localized: Larger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780249
+    m_Localized: Lower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780250
+    m_Localized: Higher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780251
+    m_Localized: Walks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152217780252
+    m_Localized: Waves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152221974528
+    m_Localized: Lies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152221974529
+    m_Localized: Stands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152221974530
+    m_Localized: Drives
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152221974531
+    m_Localized: Parked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152221974532
+    m_Localized: Turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168832
+    m_Localized: Choose a thing above and click the map to put it there; click a thing on the map to change it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168833
+    m_Localized: Scored on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168834
+    m_Localized: 'Not on open ground (red ring): {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168835
+    m_Localized: Test flight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168836
+    m_Localized: Saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168837
+    m_Localized: Person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168838
+    m_Localized: Vehicle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168839
+    m_Localized: Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168840
+    m_Localized: Defect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168841
+    m_Localized: Pole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168842
+    m_Localized: Pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168843
+    m_Localized: Checkpoint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168844
+    m_Localized: Warm thing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168845
+    m_Localized: Search area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168846
+    m_Localized: Survey area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168847
+    m_Localized: Danger zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168848
+    m_Localized: No-fly zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7056152226168849
+    m_Localized: Water
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

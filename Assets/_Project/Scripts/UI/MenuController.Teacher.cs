@@ -16,7 +16,7 @@ namespace Ushqyr.UI
     /// </summary>
     public sealed partial class MenuController
     {
-        private static readonly string[] TeacherTabs = { "Journal", "Students", "Tasks", "Class", "Racing", "Reports", "Settings" };
+        private static readonly string[] TeacherTabs = { "Journal", "Students", "Tasks", "Class", "Racing", "Scenarios", "Reports", "Settings" };
 
         private bool _teacherIn;
         private int _tTab, _tGroup, _tBlock, _tPage;
@@ -37,8 +37,9 @@ namespace Ushqyr.UI
             else if (_tTab == 2) ShowTeacherTasks();
             else if (_tTab == 3) ShowTeacherClass();
             else if (_tTab == 4) ShowTeacherRacing();
-            else if (_tTab == 5) ShowTeacherReports();
-            else if (_tTab == 6) ShowTeacherSettings();
+            else if (_tTab == 5) ShowTeacherScenarios();
+            else if (_tTab == 6) ShowTeacherReports();
+            else if (_tTab == 7) ShowTeacherSettings();
             else ShowTeacherJournal();
         }
 
@@ -113,7 +114,7 @@ namespace Ushqyr.UI
         {
             RectTransform p = NewPage(L.T("Teacher"));
             BackButton(p, back ?? ShowMain);
-            const float w = 153f;
+            const float w = 138f;
             for (int i = 0; i < TeacherTabs.Length; i++)
             {
                 int tab = i;
@@ -150,13 +151,13 @@ namespace Ushqyr.UI
         }
 
         /// <summary>"&lt;  value  &gt;" in a row of any width, under the tabs.</summary>
-        private static void Stepper(RectTransform p, float x, float width, string[] options, int index, Action<int> changed, float y = -125f)
+        private static void Stepper(RectTransform p, float x, float width, string[] options, int index, Action<int> changed, float y = -125f, float font = 28f)
         {
             int current = Mathf.Clamp(index, 0, options.Length - 1);
             UiKit.Button(p, "<", new Vector2(x, y), new Vector2(70f, 60f), () => changed((current - 1 + options.Length) % options.Length));
             RectTransform box = UiKit.Rect(p, "Value", new Vector2(x + 76f, y), new Vector2(width - 152f, 60f));
             UiKit.Image(box, new Color(1f, 1f, 1f, 0.05f));
-            UiKit.Fit(UiKit.Label(box, options[current], new Vector2(10f, 0f), new Vector2(width - 172f, 60f), 28f, TextAlignmentOptions.Midline));
+            UiKit.Fit(UiKit.Label(box, options[current], new Vector2(10f, 0f), new Vector2(width - 172f, 60f), font, TextAlignmentOptions.Midline));
             UiKit.Button(p, ">", new Vector2(x + width - 70f, y), new Vector2(70f, 60f), () => changed((current + 1) % options.Length));
         }
 

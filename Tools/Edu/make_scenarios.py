@@ -86,6 +86,10 @@ TEXTS = [
     ('Time taken', 'Жұмсалған уақыт', 'Затраченное время'),
     ('Time too near the fire', 'Өртке тым жақын болған уақыт', 'Время слишком близко к огню'),
     ('Touching the mast', 'Діңгекке тию', 'Касания мачты'),
+    # A teacher's own scenario (ScenarioDraft).
+    ('Loads set down within 3 m of a pad', 'Алаңнан 3 м шегінде қойылған жүктер', 'Грузы в 3 м от площадки'),
+    ('Checkpoints reached in order', 'Ретімен өтілген бақылау нүктелері', 'Контрольные точки по порядку'),
+    ('Time inside a closed zone', 'Жабық аймақтағы уақыт', 'Время в закрытой зоне'),
     ('Switch the thermal view on (H): a person glows in it. Fly the whole area in strips, then mark each one in the middle of the picture.',
      'Жылу көрінісін қосыңыз (H): адам онда жарқырайды. Бүкіл аумақты жолақтармен ұшып өтіп, әрқайсысын кадрдың ортасында белгілеңіз.',
      'Включите тепловизор (H): человек в нём светится. Пролетите весь участок полосами и отметьте каждого в центре кадра.'),

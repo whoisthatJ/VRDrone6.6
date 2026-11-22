@@ -128,6 +128,7 @@ namespace Ushqyr.Edu
             activity = null;
             if (string.IsNullOrEmpty(id)) return false;
             if (Activities.TryGetValue(id, out activity)) return true;
+            if (OwnScenarios.TryGetValue(id, out activity)) return true;
             if (Built.TryGetValue(id, out activity)) return activity != null;
             string[] parts = id.Split('.');
             if (parts.Length == 3 && int.TryParse(parts[2], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int seed))
@@ -143,6 +144,67 @@ namespace Ushqyr.Edu
         }
 
         private static readonly Dictionary<string, ActivityDefinition> Built = new Dictionary<string, ActivityDefinition>();
+
+        private static Dictionary<string, ActivityDefinition> _own;
+        private static string _ownFolder;
+
+        /// <summary>Where the teacher's own scenarios are kept: beside the class data, one `.grscenario` file each.</summary>
+        public static string ScenarioFolder => Path.Combine(Folder, "scenarios");
+
+        /// <summary>The scenarios made in the editor on this PC or brought in from a file, by id.</summary>
+        public static IReadOnlyDictionary<string, ActivityDefinition> OwnScenarios
+        {
+            get
+            {
+                string folder = ScenarioFolder;
+                if (_own != null && _ownFolder == folder) return _own;
+                _own = new Dictionary<string, ActivityDefinition>();
+                _ownFolder = folder;
+                if (!Directory.Exists(folder)) return _own;
+                foreach (string file in Directory.GetFiles(folder, "*" + ScenarioDraft.Extension))
+                {
+                    try
+                    {
+                        ActivityDefinition a = ActivityDefinition.Parse(File.ReadAllText(file));
+                        _own[a.Id] = a;
+                    }
+                    catch (FormatException e) { Debug.LogWarning("[Edu] " + Path.GetFileName(file) + " was left out: " + e.Message); }
+                }
+                return _own;
+            }
+        }
+
+        /// <summary>Keeps a scenario made in the editor; returns it as the activity it now is. A fault is reported as a <see cref="FormatException"/> or <see cref="InvalidOperationException"/>.</summary>
+        public static ActivityDefinition SaveScenario(ScenarioDraft draft)
+        {
+            if (draft.Id.Length == 0) draft.Id = ScenarioDraft.MakeId(draft.Title);
+            string json = Json.Write(draft.ToActivity(Place(draft.Place)));
+            ActivityDefinition a = ActivityDefinition.Parse(json);
+            Directory.CreateDirectory(ScenarioFolder);
+            File.WriteAllText(Path.Combine(ScenarioFolder, a.Id + ScenarioDraft.Extension), json);
+            _own = null;
+            Built.Remove(a.Id);
+            return a;
+        }
+
+        public static void DeleteScenario(string id)
+        {
+            string file = Path.Combine(ScenarioFolder, id + ScenarioDraft.Extension);
+            if (File.Exists(file)) File.Delete(file);
+            _own = null;
+        }
+
+        /// <summary>Takes a `.grscenario` file from somewhere else into this PC's own scenarios; returns the scenario.</summary>
+        public static ActivityDefinition ImportScenario(string file)
+        {
+            string json = File.ReadAllText(file);
+            ActivityDefinition a = ActivityDefinition.Parse(json);
+            if (a.Type != "scenario") throw new FormatException("the file is not a scenario");
+            Directory.CreateDirectory(ScenarioFolder);
+            File.WriteAllText(Path.Combine(ScenarioFolder, a.Id + ScenarioDraft.Extension), json);
+            _own = null;
+            return a;
+        }
 
         /// <summary>What is known of a place for laying a scenario out there; null for a place that was never scanned.</summary>
         public static LocationProfile Place(string place)
