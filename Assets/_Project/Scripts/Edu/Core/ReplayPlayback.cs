@@ -76,12 +76,44 @@ namespace Ushqyr.Edu
         /// <summary>The recording's own time stamp (as events carry it) at the cursor.</summary>
         public float RecordingTime => _t0 + Time;
 
-        /// <summary>Events as (seconds from the start, event), in order; events before the kept part are left out.</summary>
+        /// <summary>The event a camera gimbal leaves whenever its tilt or zoom changes: "tilt;zoom".</summary>
+        public const string GimbalEvent = "gimbal";
+
+        /// <summary>
+        /// Where the camera gimbal pointed at the cursor: its tilt in degrees (negative looks down) and its zoom, from
+        /// the last "gimbal" event at or before the cursor. False for a flight with no gimbal.
+        /// </summary>
+        public bool Gimbal(out float tiltDeg, out float zoom)
+        {
+            tiltDeg = 0f;
+            zoom = 1f;
+            bool any = false;
+            float now = RecordingTime + 1e-3f, latest = float.NegativeInfinity;
+            foreach (FlightEvent e in _rec.Events)
+            {
+                if (e.Type != GimbalEvent) continue;
+                any = true;
+                if (e.T > now || e.T < latest) continue;
+                string[] parts = (e.Data ?? "").Split(';');
+                if (parts.Length < 2 || !float.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float tilt) ||
+                    !float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float z)) continue;
+                latest = e.T;
+                tiltDeg = tilt;
+                zoom = z < 1f ? 1f : z;
+            }
+            return any;
+        }
+
+        /// <summary>
+        /// Events as (seconds from the start, event), in order; events before the kept part are left out, and so are
+        /// the gimbal's own (there can be hundreds; they are read with <see cref="Gimbal"/>).
+        /// </summary>
         public List<KeyValuePair<float, FlightEvent>> Events()
         {
             var list = new List<KeyValuePair<float, FlightEvent>>();
             foreach (FlightEvent e in _rec.Events)
             {
+                if (e.Type == GimbalEvent) continue;
                 float t = e.T - _t0;
                 if (t >= 0f && t <= End + 1e-3f) list.Add(new KeyValuePair<float, FlightEvent>(t, e));
             }

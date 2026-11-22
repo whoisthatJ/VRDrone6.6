@@ -326,6 +326,36 @@ namespace Ushqyr.Tests
         }
 
         [Test]
+        public void TheGimbal_IsReadBackFromTheRecording_AndKeptOffTheTimeline()
+        {
+            FlightRecording plain = Line(10f, 2f);
+            Assert.IsFalse(new ReplayPlayback(plain).Gimbal(out _, out _), "a flight with no gimbal");
+
+            FlightRecording rec = Line(10f, 2f);
+            rec.Event(0.1f, ReplayPlayback.GimbalEvent, "0.0;1.00");
+            rec.Event(3f, ReplayPlayback.GimbalEvent, "-45.0;1.00");
+            rec.Event(4f, "photo", "0;0;0;0;-45;1");
+            rec.Event(6f, ReplayPlayback.GimbalEvent, "-90.0;2.50");
+            rec.Event(7f, ReplayPlayback.GimbalEvent, "not;numbers");
+            var play = new ReplayPlayback(rec);
+            play.Seek(1f);
+            Assert.IsTrue(play.Gimbal(out float tilt, out float zoom));
+            Assert.AreEqual(0f, tilt, 1e-4f);
+            play.Seek(5f);
+            play.Gimbal(out tilt, out zoom);
+            Assert.AreEqual(-45f, tilt, 1e-4f);
+            Assert.AreEqual(1f, zoom, 1e-4f);
+            play.Seek(9f);
+            play.Gimbal(out tilt, out zoom);
+            Assert.AreEqual(-90f, tilt, 1e-4f, "an event that cannot be read is passed over");
+            Assert.AreEqual(2.5f, zoom, 1e-4f);
+            play.Seek(4.5f);
+            play.Gimbal(out tilt, out _);
+            Assert.AreEqual(-45f, tilt, 1e-4f, "going back in time goes back to what it was");
+            Assert.AreEqual(1, play.Events().Count, "only the photo is a mark on the timeline");
+        }
+
+        [Test]
         public void LandingStep_CanAskForAPad()
         {
             List<StepSpec> steps = Steps("[{\"say\":\"l\",\"landed\":true,\"pad\":{\"x\":5,\"z\":5,\"radius\":0.5}}]");

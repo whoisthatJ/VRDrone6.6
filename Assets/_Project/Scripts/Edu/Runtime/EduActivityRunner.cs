@@ -286,6 +286,9 @@ namespace Ushqyr.Edu
             _vehicle.Crashed += OnCrashed;
             _flight = _vehicle.GetComponent<EduFlight>();
             if (_flight != null) _flight.ClearFailures();
+            // The recording of this attempt starts with where the camera gimbal points.
+            EduGimbal gimbal = _vehicle.GetComponent<EduGimbal>();
+            if (gimbal != null) gimbal.NoteAgain();
             ApplyWeather(true);
             _recorder.Begin(true);
             _recorder.Note("activity", Activity.Id);

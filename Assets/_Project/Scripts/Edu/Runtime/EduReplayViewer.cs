@@ -577,6 +577,12 @@ namespace Ushqyr.Edu
                     _ghost.SetPositionAndRotation(new Vector3(g.X, g.Y, g.Z), new Quaternion(g.Qx, g.Qy, g.Qz, g.Qw));
                 }
             }
+            if (Playback.Gimbal(out float gimbalTilt, out float gimbalZoom))
+            {
+                View.GimbalTilt = gimbalTilt;
+                View.GimbalZoom = gimbalZoom;
+            }
+            else View.GimbalTilt = float.NaN;
             View.Update(position, rotation, dt, _jumped);
             // The lines keep the same thickness on the screen from near and from far; from the drone itself they are
             // left out (the line runs through the camera).

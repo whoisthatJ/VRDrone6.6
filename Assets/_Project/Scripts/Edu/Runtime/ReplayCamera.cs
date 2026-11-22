@@ -21,6 +21,11 @@ namespace Ushqyr.Edu
         public ReplayView View { get; private set; } = ReplayView.Chase;
         /// <summary>Upward tilt of the onboard view, degrees.</summary>
         public float OnboardTilt = 25f;
+        /// <summary>
+        /// For a flight with a camera gimbal: its tilt (NaN: no gimbal, the fixed FPV camera) and zoom at this moment.
+        /// The onboard view is then the gimbal's: level with the world, turned only by the drone's heading.
+        /// </summary>
+        public float GimbalTilt = float.NaN, GimbalZoom = 1f;
         /// <summary>How far behind and above the drone the chase view sits, in metres; set from the drone's size.</summary>
         public float ChaseDistance = 1.6f, ChaseHeight = 0.5f;
 
@@ -60,7 +65,14 @@ namespace Ushqyr.Edu
             switch (View)
             {
                 case ReplayView.Onboard:
-                    t.SetPositionAndRotation(position + rotation * new Vector3(0f, 0.02f, 0.03f), rotation * Quaternion.Euler(-OnboardTilt, 0f, 0f));
+                    if (float.IsNaN(GimbalTilt))
+                    {
+                        t.SetPositionAndRotation(position + rotation * new Vector3(0f, 0.02f, 0.03f), rotation * Quaternion.Euler(-OnboardTilt, 0f, 0f));
+                        break;
+                    }
+                    t.SetPositionAndRotation(position + rotation * new Vector3(0f, -0.05f, 0.1f), Quaternion.Euler(-GimbalTilt, rotation.eulerAngles.y, 0f));
+                    float horizontal = 2f * Mathf.Atan(Mathf.Tan(EduGimbal.WidestFov * 0.5f * Mathf.Deg2Rad) / Mathf.Max(1f, GimbalZoom)) * Mathf.Rad2Deg;
+                    _camera.fieldOfView = Camera.HorizontalToVerticalFieldOfView(horizontal, _camera.aspect);
                     break;
                 case ReplayView.Fixed:
                 {

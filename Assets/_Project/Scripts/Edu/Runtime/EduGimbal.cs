@@ -120,6 +120,11 @@ namespace Ushqyr.Edu
             if (kb.oKey.wasPressedThisFrame) SetLight(!LightOn);
         }
 
+        private float _notedTilt = float.NaN, _notedZoom = 1f, _notedAt;
+
+        /// <summary>A new recording starts with where the gimbal points now.</summary>
+        public void NoteAgain() => _notedTilt = float.NaN;
+
         private void LateUpdate()
         {
             if (_camera == null) return;
@@ -137,6 +142,19 @@ namespace Ushqyr.Edu
             }
             _wasStuck = Stuck;
             if (_model != null) _model.rotation = cam.rotation;
+
+            // Kept in the recording, so a replay looks where the camera looked: whenever it has moved, at most ten times a second.
+            if (Time.unscaledTime - _notedAt > 0.1f && (float.IsNaN(_notedTilt) || Mathf.Abs(TiltDeg - _notedTilt) > 0.4f || Mathf.Abs(Zoom - _notedZoom) > 0.02f * _notedZoom))
+            {
+                EduRecorder recorder = GetComponent<EduRecorder>();
+                if (recorder != null)
+                {
+                    recorder.Event(ReplayPlayback.GimbalEvent, TiltDeg.ToString("0.0", CultureInfo.InvariantCulture) + ";" + Zoom.ToString("0.00", CultureInfo.InvariantCulture));
+                    _notedTilt = TiltDeg;
+                    _notedZoom = Zoom;
+                    _notedAt = Time.unscaledTime;
+                }
+            }
 
             CinemachineCamera lens = _camera.VirtualCamera;
             if (lens == null) return;
