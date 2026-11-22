@@ -1450,3 +1450,41 @@ a session (only the command line), no ten players tried (three were), and a seat
 match until its pilot leaves.
 
 534 tests pass.
+
+### 23 November 2026, small hours: ED8, the lobby, the referee, the protocol, a bigger trial
+
+- **The lobby**: the host of a session chooses the game (a race, soccer with either ball), the players a side, who
+  referees and whether its own PC plays. A LAN session has ten places.
+- **The referee** (`EduSoccer.Referee.cs`): the three levels of the plan; a panel with every tool of §6 except
+  "instant replay as video": the replay shows the last fifteen seconds as shapes in the teams' colours, at half
+  speed, and is refused in a "strict FAI" match. A host can referee without a ball of its own.
+- **The protocol** (`SoccerReports`): a PDF with the result, the sets, the players and every event, written by the
+  deciding PC when the match ends. `Docs/edu/sample_soccer_protocol.pdf` is a made-up one.
+- **The pilot's view** is from the players' area behind the team's baseline; "reset" turns the ball over where it lies.
+
+**The bigger trial: a referee-only host and six seats (3 v 3, 40 cm balls), seven copies on this one PC.** The match
+ran to the same result on all seven and the host wrote the protocol. The contacts were worse than with three
+copies: of 566 between balls flown on different copies, 414 were felt by both and 152 by one only; 0.2 s after,
+the copies disagreed by 2.9 cm in the middle, 9.6 cm at nine in ten, 27 cm at worst (376 of 414 within 10 cm).
+Seven copies share one processor and one graphics card here, so each runs slowly; what a room of PCs gives is
+not known from this.
+
+Tried and taken back: stamping each ball's place with the network's clock and moving it on by that age instead of
+by the time since it arrived. It was worse (the clock of a seat is some 35 ms off the host's and moves in steps).
+
+- **D89. The host that referees may fly no ball**; the seats are then filled from the other PCs only.
+- **D90. The replay is shapes, not the picture again**: the last fifteen seconds of every ball's path are kept and
+  shown from the referee's view. A recording of the screen is not kept.
+
+**ED8 against its "done when":**
+- Every value checked against the FAI page, edition written down: done (a test holds it).
+- 10 players and a referee on a LAN, a full match in both subclasses: **not done.** Six players and a referee, on
+  one PC, 40 cm; three players, 20 cm. Needs the room.
+- The goal decision right in 30 of 30: done, as cases fed to the decision; not as replays of flown matches.
+- Contacts the same on both PCs within 10 cm after 0.2 s: met with three copies (worst 5.6 cm), **not met** with
+  seven copies on one PC (nine in ten). Needs the room.
+
+**For the customer to look at:** a protocol on paper or screen (its layout was never seen); a match flown by hand
+(every trial was flown by the computer); the bots' defending is weak (sets end 5:19).
+
+535 tests pass.
