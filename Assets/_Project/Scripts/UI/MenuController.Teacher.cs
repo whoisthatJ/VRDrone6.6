@@ -714,6 +714,10 @@ namespace Ushqyr.UI
                 EduTeacher.SaveAllProgress(EduTeacher.ReadJournal(groupId), out string folder);
                 return folder;
             }, true);
+            UiKit.Label(p, EduTeacher.LogoFile != null ? L.T("The school's logo is printed on the PDF reports.")
+                    : L.T("For a logo on the PDF reports, put a picture named logo.png or logo.jpg into the class data folder."), new Vector2(Margin + 930f, -380f),
+                new Vector2(ContentWidth - 930f, 150f), 22f, TextAlignmentOptions.TopLeft, UiKit.DimTextColor);
+            UiKit.Button(p, L.T("Open the class data folder"), new Vector2(Margin + 930f, -552f), new Vector2(ContentWidth - 930f, 72f), () => EduTeacher.Open(EduSession.Folder), 24f);
             UiKit.Button(p, L.T("Open the reports folder"), new Vector2(Margin, y), new Vector2(900f, 72f), () =>
             {
                 System.IO.Directory.CreateDirectory(EduTeacher.ReportsFolder);

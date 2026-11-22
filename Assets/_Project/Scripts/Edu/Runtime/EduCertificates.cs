@@ -23,7 +23,7 @@ namespace Ushqyr.Edu
             byte[] font = File.ReadAllBytes(Path.Combine(Application.streamingAssetsPath, "Edu/LiberationSans-Regular.ttf"));
             Directory.CreateDirectory(Folder);
             string file = Path.Combine(Folder, "certificate-" + (user != null ? user.Id : 0) + "-" + c.Date.ToString("yyyyMMdd") + ".pdf");
-            c.Write(font, L.T).Save(file);
+            c.Write(font, L.T, EduTeacher.Logo()).Save(file);
             return file;
         }
 

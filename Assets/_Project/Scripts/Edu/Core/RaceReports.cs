@@ -192,7 +192,11 @@ namespace Ushqyr.Edu
         /// qualification as a box with its pilots in the order they finished (or in start order when not flown yet),
         /// round by round across the page.
         /// </summary>
-        public static PdfWriter Pdf(Tournament t, byte[] trueTypeFont, Func<string, string> text, string school, DateTime date)
+        public static PdfWriter Pdf(Tournament t, byte[] trueTypeFont, Func<string, string> text, string school, DateTime date) =>
+            Pdf(t, trueTypeFont, text, school, date, null);
+
+        /// <summary>The same, with the school's logo in the top right corner of the first page.</summary>
+        public static PdfWriter Pdf(Tournament t, byte[] trueTypeFont, Func<string, string> text, string school, DateTime date, PdfImage logo)
         {
             var pdf = new PdfWriter(trueTypeFont, "LiberationSans");
             CultureInfo inv = CultureInfo.InvariantCulture;
@@ -201,8 +205,9 @@ namespace Ushqyr.Edu
 
             pdf.AddPage();
             float y = 60;
-            if (!string.IsNullOrEmpty(school)) { pdf.Text(left, y, 11, Cut(pdf, school, 11, right - left)); y += 22; }
-            pdf.Text(left, y + 8, 22, Cut(pdf, t.Name.Length > 0 ? t.Name : text("Classification"), 22, right - left), true);
+            if (logo != null) pdf.Image(logo, right - 110, 36, 110, 70, true);
+            if (!string.IsNullOrEmpty(school)) { pdf.Text(left, y, 11, Cut(pdf, school, 11, right - left - 120)); y += 22; }
+            pdf.Text(left, y + 8, 22, Cut(pdf, t.Name.Length > 0 ? t.Name : text("Classification"), 22, right - left - 120), true);
             y += 38;
             pdf.Text(left, y, 11, text("Classification") + "      " + text("Date") + ": " + date.ToString("dd.MM.yyyy", inv));
             y += 30;

@@ -12,6 +12,21 @@ namespace Ushqyr.Edu
     /// into the PDF, so the report looks the same on a PC that does not have it. Pages are A4, coordinates are in
     /// points (1/72 inch) from the top left corner.
     /// </summary>
+    /// <summary>A picture for a PDF page: plain RGB bytes, three a pixel, the top row first.</summary>
+    public sealed class PdfImage
+    {
+        public readonly byte[] Rgb;
+        public readonly int Width, Height;
+
+        public PdfImage(byte[] rgb, int width, int height)
+        {
+            if (width < 1 || height < 1 || rgb == null || rgb.Length != width * height * 3) throw new ArgumentException("a picture needs width x height x 3 bytes");
+            Rgb = rgb;
+            Width = width;
+            Height = height;
+        }
+    }
+
     public sealed class PdfWriter
     {
         public const float PageWidth = 595.28f;
@@ -31,6 +46,28 @@ namespace Ushqyr.Edu
         }
 
         public int PageCount => _pages.Count;
+
+        private readonly List<PdfImage> _images = new List<PdfImage>();
+
+        /// <summary>
+        /// A picture on the current page, fitted into the box (its shape is kept) and set against the box's right or
+        /// left edge; x and y are the box's top left corner, measured from the top of the page.
+        /// </summary>
+        public void Image(PdfImage image, float x, float y, float boxWidth, float boxHeight, bool alignRight = false)
+        {
+            if (image == null) return;
+            if (_pages.Count == 0) AddPage();
+            int index = _images.IndexOf(image);
+            if (index < 0)
+            {
+                _images.Add(image);
+                index = _images.Count - 1;
+            }
+            float scale = Math.Min(boxWidth / image.Width, boxHeight / image.Height);
+            float w = image.Width * scale, h = image.Height * scale;
+            float left = alignRight ? x + boxWidth - w : x;
+            _pages[_pages.Count - 1].Append("q " + F(w) + " 0 0 " + F(h) + " " + F(left) + " " + F(PageHeight - y - h) + " cm /Im" + (index + 1) + " Do Q\n");
+        }
 
         public void AddPage() => _pages.Add(new StringBuilder());
 
@@ -118,13 +155,20 @@ namespace Ushqyr.Edu
                               " /CapHeight " + F(_font.Ascent * k) + " /StemV 80 /FontFile2 6 0 R >>"));
             objects.Add(StreamObject(_font.Data, "/Length1 " + _font.Data.Length));
             objects.Add(StreamObject(Ascii(toUnicode), ""));
+            // The pictures come after the pages; every page may use any of them.
+            var pictures = new StringBuilder();
+            for (int i = 0; i < _images.Count; i++) pictures.Append("/Im" + (i + 1) + " " + (firstPage + _pages.Count * 2 + i) + " 0 R ");
+            string xobjects = _images.Count > 0 ? " /XObject << " + pictures + ">>" : "";
             foreach (StringBuilder page in _pages)
             {
                 int self = objects.Count + 1;
                 objects.Add(Ascii("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + F(PageWidth) + " " + F(PageHeight) +
-                                  "] /Resources << /Font << /F1 3 0 R >> >> /Contents " + (self + 1) + " 0 R >>"));
+                                  "] /Resources << /Font << /F1 3 0 R >>" + xobjects + " >> /Contents " + (self + 1) + " 0 R >>"));
                 objects.Add(StreamObject(Ascii(page.ToString()), ""));
             }
+            foreach (PdfImage image in _images)
+                objects.Add(StreamObject(image.Rgb, "/Type /XObject /Subtype /Image /Width " + image.Width + " /Height " + image.Height +
+                                                    " /ColorSpace /DeviceRGB /BitsPerComponent 8"));
 
             var offsets = new List<long>();
             long at = 0;

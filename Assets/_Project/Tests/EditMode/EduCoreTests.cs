@@ -512,6 +512,17 @@ namespace Ushqyr.Tests
                     foreach (string key in Reports.Texts) every += text(key);
                     Assert.AreEqual("", pdf.Missing(every + "—…№"));
                 }
+                // With a logo: the picture is in the file once, and the pages can use it.
+                var rgb = new byte[40 * 20 * 3];
+                for (int i = 0; i < rgb.Length; i++) rgb[i] = (byte)(i * 7);
+                var logo = new PdfImage(rgb, 40, 20);
+                var withLogo = new MemoryStream();
+                Reports.StudentProgress(j, j.Rows.Find(r => r.User.Id == aliya), font, key => key, "x", new DateTime(2026, 11, 22), logo).Save(withLogo);
+                string pdfText = Encoding.GetEncoding("iso-8859-1").GetString(withLogo.ToArray());
+                StringAssert.Contains("/Subtype /Image /Width 40 /Height 20", pdfText);
+                StringAssert.Contains("/XObject << /Im1 ", pdfText);
+                Assert.Throws<ArgumentException>(() => new PdfImage(new byte[5], 2, 2));
+
                 // A long course runs onto a second page.
                 var many = new List<ActivityDefinition>();
                 for (int i = 1; i <= 60; i++) many.Add(Make("a" + i.ToString("00") + "-x"));

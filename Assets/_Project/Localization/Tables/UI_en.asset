@@ -4856,6 +4856,18 @@ MonoBehaviour:
     m_Localized: 'Wind: as the exercise says'
     m_Metadata:
       m_Items: []
+  - m_Id: 6985209751535616
+    m_Localized: The school's logo is printed on the PDF reports.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6985209806061568
+    m_Localized: For a logo on the PDF reports, put a picture named logo.png or logo.jpg into the class data folder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6985209806061569
+    m_Localized: Open the class data folder
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -21,6 +21,68 @@ namespace Ushqyr.Edu
 
         private static byte[] Font() => File.ReadAllBytes(Path.Combine(Application.streamingAssetsPath, "Edu/LiberationSans-Regular.ttf"));
 
+        /// <summary>The school's logo for the reports: <c>logo.png</c> or <c>logo.jpg</c> in the class data folder.</summary>
+        public static string LogoFile
+        {
+            get
+            {
+                foreach (string name in new[] { "logo.png", "logo.jpg", "logo.jpeg" })
+                {
+                    string file = Path.Combine(EduSession.Folder, name);
+                    if (File.Exists(file)) return file;
+                }
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Reads the logo for a PDF: at most 600 pixels wide, on white where the picture is see-through. Null when there
+        /// is none or it cannot be read.
+        /// </summary>
+        public static PdfImage Logo()
+        {
+            string file = LogoFile;
+            if (file == null) return null;
+            Texture2D picture = null, small = null;
+            try
+            {
+                picture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                if (!picture.LoadImage(File.ReadAllBytes(file), false) || picture.width < 2) return null;
+                int w = Mathf.Min(600, picture.width), h = Mathf.Max(1, picture.height * w / picture.width);
+                RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
+                Graphics.Blit(picture, rt);
+                RenderTexture before = RenderTexture.active;
+                RenderTexture.active = rt;
+                small = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                small.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
+                RenderTexture.active = before;
+                RenderTexture.ReleaseTemporary(rt);
+                Color32[] px = small.GetPixels32();
+                var rgb = new byte[w * h * 3];
+                for (int row = 0; row < h; row++)
+                    for (int x = 0; x < w; x++)
+                    {
+                        // A texture's rows run from the bottom; a PDF picture's from the top.
+                        Color32 c = px[(h - 1 - row) * w + x];
+                        int at = (row * w + x) * 3, a = c.a;
+                        rgb[at] = (byte)((c.r * a + 255 * (255 - a)) / 255);
+                        rgb[at + 1] = (byte)((c.g * a + 255 * (255 - a)) / 255);
+                        rgb[at + 2] = (byte)((c.b * a + 255 * (255 - a)) / 255);
+                    }
+                return new PdfImage(rgb, w, h);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Edu] the logo could not be read: " + e.Message);
+                return null;
+            }
+            finally
+            {
+                if (picture != null) UnityEngine.Object.Destroy(picture);
+                if (small != null) UnityEngine.Object.Destroy(small);
+            }
+        }
+
         private static string Stamp => DateTime.Now.ToString("yyyyMMdd-HHmm");
 
         /// <summary>A name made safe for a file: letters and digits kept, everything else a dash, at most 40 characters.</summary>
@@ -57,7 +119,7 @@ namespace Ushqyr.Edu
         {
             Directory.CreateDirectory(ReportsFolder);
             string file = Free(Path.Combine(ReportsFolder, "progress-" + Safe(row.User.Name) + "-" + Stamp + ".pdf"));
-            Reports.StudentProgress(j, row, Font(), L.T, EduSession.Store.SchoolName, DateTime.Now).Save(file);
+            Reports.StudentProgress(j, row, Font(), L.T, EduSession.Store.SchoolName, DateTime.Now, Logo()).Save(file);
             return file;
         }
 
@@ -68,10 +130,11 @@ namespace Ushqyr.Edu
             Directory.CreateDirectory(folder);
             byte[] font = Font();
             string school = EduSession.Store.SchoolName;
+            PdfImage logo = Logo();
             int n = 0;
             foreach (JournalRow row in j.Rows)
             {
-                Reports.StudentProgress(j, row, font, L.T, school, DateTime.Now).Save(Free(Path.Combine(folder, Safe(row.User.Name) + ".pdf")));
+                Reports.StudentProgress(j, row, font, L.T, school, DateTime.Now, logo).Save(Free(Path.Combine(folder, Safe(row.User.Name) + ".pdf")));
                 n++;
             }
             return n;
@@ -86,7 +149,7 @@ namespace Ushqyr.Edu
             if (kind == 0)
             {
                 string pdf = Free(stem + ".pdf");
-                RaceReports.Pdf(t, Font(), L.T, school, DateTime.Now).Save(pdf);
+                RaceReports.Pdf(t, Font(), L.T, school, DateTime.Now, Logo()).Save(pdf);
                 return pdf;
             }
             if (kind == 1)

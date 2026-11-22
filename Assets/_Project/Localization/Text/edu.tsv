@@ -334,3 +334,6 @@ Assist: position hold	Көмек: позицияны ұстау	Помощь: у
 Assist: altitude hold	Көмек: биіктікті ұстау	Помощь: удержание высоты
 Assist: off	Көмек: өшірулі	Помощь: выключена
 Wind: as the exercise says	Жел: жаттығуда көрсетілгендей	Ветер: как в упражнении
+The school's logo is printed on the PDF reports.	Мектеп логотипі PDF есептерде басылады.	Логотип школы печатается на PDF-отчётах.
+For a logo on the PDF reports, put a picture named logo.png or logo.jpg into the class data folder.	PDF есептерде логотип болуы үшін сынып деректері қалтасына logo.png немесе logo.jpg атты суретті салыңыз.	Чтобы на PDF-отчётах был логотип, положите картинку с именем logo.png или logo.jpg в папку данных класса.
+Open the class data folder	Сынып деректері қалтасын ашу	Открыть папку данных класса

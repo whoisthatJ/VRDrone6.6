@@ -136,7 +136,11 @@ namespace Ushqyr.Edu
         }
 
         /// <summary>One student's progress: the totals, then every exercise with the best grade, attempts, stars and pass.</summary>
-        public static PdfWriter StudentProgress(Journal j, JournalRow row, byte[] trueTypeFont, Func<string, string> text, string school, DateTime date)
+        public static PdfWriter StudentProgress(Journal j, JournalRow row, byte[] trueTypeFont, Func<string, string> text, string school, DateTime date) =>
+            StudentProgress(j, row, trueTypeFont, text, school, date, null);
+
+        /// <summary>The same, with the school's logo in the top right corner of the first page.</summary>
+        public static PdfWriter StudentProgress(Journal j, JournalRow row, byte[] trueTypeFont, Func<string, string> text, string school, DateTime date, PdfImage logo)
         {
             var pdf = new PdfWriter(trueTypeFont, "LiberationSans");
             CultureInfo inv = CultureInfo.InvariantCulture;
@@ -151,6 +155,7 @@ namespace Ushqyr.Edu
                 y = 60;
                 if (first)
                 {
+                    if (logo != null) pdf.Image(logo, right - 110, 36, 110, 70, true);
                     if (!string.IsNullOrEmpty(school)) { pdf.Text(left, y, 11, Cut(pdf, school, 11, right - left)); y += 22; }
                     pdf.Text(left, y + 8, 22, text("Student progress"), true);
                     y += 40;

@@ -53,7 +53,10 @@ namespace Ushqyr.Edu
         /// Draws the certificate as one PDF page. <paramref name="text"/> turns an English key into the language of the
         /// page; a key holding {0} and {1} is filled in here.
         /// </summary>
-        public PdfWriter Write(byte[] trueTypeFont, Func<string, string> text)
+        public PdfWriter Write(byte[] trueTypeFont, Func<string, string> text) => Write(trueTypeFont, text, null);
+
+        /// <summary>The same, with the school's logo in the top left corner inside the frame.</summary>
+        public PdfWriter Write(byte[] trueTypeFont, Func<string, string> text, PdfImage logo)
         {
             var pdf = new PdfWriter(trueTypeFont, "LiberationSans");
             pdf.AddPage();
@@ -62,6 +65,7 @@ namespace Ushqyr.Edu
             Box(pdf, 28, 28, w - 28, h - 28, 2f);
             Box(pdf, 36, 36, w - 36, h - 36, 0.6f);
 
+            if (logo != null) pdf.Image(logo, 52, 52, 96, 64);
             Centre(pdf, 110, 16, "USHQYR");
             Centre(pdf, 180, 44, text("CERTIFICATE"), true);
             Centre(pdf, 215, 15, text("of the drone pilot training course"));

@@ -4853,6 +4853,18 @@ MonoBehaviour:
     m_Key: 'Wind: as the exercise says'
     m_Metadata:
       m_Items: []
+  - m_Id: 6985209751535616
+    m_Key: The school's logo is printed on the PDF reports.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6985209806061568
+    m_Key: For a logo on the PDF reports, put a picture named logo.png or logo.jpg into the class data folder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6985209806061569
+    m_Key: Open the class data folder
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
