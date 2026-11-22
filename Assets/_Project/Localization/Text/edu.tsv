@@ -323,3 +323,9 @@ New track from the teacher: {0}	Оқытушыдан жаңа трасса: {0}	
 RACE RESULT	ЖАРЫС НӘТИЖЕСІ	РЕЗУЛЬТАТ ЗАЕЗДА
 Fly it on the seats	Орындарда ұшу	Провести на местах
 Not on a seat of the class: {0}	Сынып орнында жоқ: {0}	Нет на местах класса: {0}
+Racing course	Жарыс курсы	Гоночный курс
+Beginner	Бастаушы	Начальный
+Intermediate	Орташа	Средний
+Advanced	Жоғары	Продвинутый
+Gold {0}   Silver {1}   Bronze {2}	Алтын {0}   Күміс {1}   Қола {2}	Золото {0}   Серебро {1}   Бронза {2}
+not raced	жарыспаған	не пройдена

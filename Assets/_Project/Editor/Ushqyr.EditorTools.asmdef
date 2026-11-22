@@ -27,7 +27,8 @@
         "Unity.ResourceManager",
         "Unity.Addressables",
         "Unity.Addressables.Editor",
-        "Ushqyr.Bench"
+        "Ushqyr.Bench",
+        "Ushqyr.Edu.Core"
     ],
     "includePlatforms": [
         "Editor"

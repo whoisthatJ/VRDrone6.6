@@ -4812,6 +4812,30 @@ MonoBehaviour:
     m_Localized: 'Not on a seat of the class: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 6981470156226560
+    m_Localized: Racing course
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6981470219141120
+    m_Localized: Beginner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6981470219141121
+    m_Localized: Intermediate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6981470219141122
+    m_Localized: Advanced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6981470219141123
+    m_Localized: Gold {0}   Silver {1}   Bronze {2}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6981470219141124
+    m_Localized: not raced
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

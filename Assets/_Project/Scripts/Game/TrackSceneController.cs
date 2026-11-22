@@ -138,6 +138,9 @@ namespace Ushqyr.Game
         private void OnPhaseChanged(RacePhase phase)
         {
             if (quadAudio != null && phase == RacePhase.Racing) quadAudio.Beep();
+            // A finished race on a track of the racing course is kept for whoever is flying, with its medal.
+            if (phase == RacePhase.Finished && race != null && race.Timer != null && race.Timer.Finished && !Ushqyr.Net.NetRace.InRace)
+                Ushqyr.Edu.EduRacing.Record(race.TrackId, race.Timer.TotalTime(race.Now), race.Timer.HasBestLap ? race.Timer.BestLap : 0);
             // Opt-in (Settings > Pilot): the race's best lap goes to the track's online leaderboard.
             if (phase == RacePhase.Finished && SaveSystem.Settings.Online.PostLapTimes && race.Timer.HasBestLap
                 && Ushqyr.Net.OnlineLeaderboards.Has(race.TrackId))

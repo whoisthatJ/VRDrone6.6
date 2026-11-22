@@ -1145,3 +1145,37 @@ with it and the final as the next race.
 
 **Not tried:** people at the sticks; more than two pilots; two real PCs. **Left in ED5:** the ten tracks with medal
 times, bot lines and ghosts; the big-screen mode with automatic camera switching; brackets for 32 and 64.
+
+### 22 November 2026, evening: the racing course of ten tracks
+
+The project already had ten race tracks, each with a preview and a baked bot line for the 5-inch class, and a ghost of
+the pilot's best lap. They are now a **racing course**: "Racing course" in the training hub lists them from beginner
+to advanced with the times for gold, silver and bronze, the pilot's best time and medal; pressing one starts the
+race. A finished race is kept in the class data like any other attempt (the medal is its stars; bronze or better
+passes), for whoever is flying.
+
+| # | Track | Place | Level | Line length |
+|---|---|---|---|---|
+| 1 | Stadium Oval | stadium | beginner | 425 m |
+| 2 | Open Field | field | beginner | 308 m |
+| 3 | Spline Test Loop | field | beginner | 314 m |
+| 4 | Hangar 7 | hangar | intermediate | 173 m |
+| 5 | Dockyard | industrial | intermediate | 295 m |
+| 6 | Serpent Arena | stadium | intermediate | 465 m |
+| 7 | Expo Classic Sprint | expo, first version | intermediate | 1379 m |
+| 8 | Expo Sprint | expo | advanced | 1510 m |
+| 9 | Expo Classic Pro | expo, first version | advanced | 2293 m |
+| 10 | Expo Pro | expo | advanced | 2822 m |
+
+- **D60. The ten are the tracks the project has,** not the list of section 5 word for word: there is no whoop
+  circuit in a hall, no parking maze and no steppe canyon, and every track is flown with the 5-inch racer. Hangar 7 is
+  shorter than the 250 m FAI asks of an outdoor 5-inch circuit; it is an indoor track and is marked intermediate.
+- **D61. Medal times come from the track's own racing line:** 3 s for the start plus the laps at 50% (bronze), 64%
+  (silver) and 76% (gold) of the line's pace, which are the Rookie, Amateur and Pilot bots. The list is a data file
+  written by Ushqyr > Edu > Write Racing Course, and a test fails when the file and the rule disagree. **The
+  percentages are a first guess:** nobody has raced against them yet.
+
+**Known mismatches:** on the long tracks even gold is over the three minutes of an FAI race, so those tracks cannot be
+finished under the FAI start's time limit as they are (fewer laps, or they stay out of tournaments). "Spline Test
+Loop" is still called that. A race flown over the LAN is not kept as an attempt (the tournament keeps it).
+499 tests pass.

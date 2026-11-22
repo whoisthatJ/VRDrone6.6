@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "tracks": [
+    { "number": 1, "id": "stadium-oval", "level": "beginner", "class": "race5", "laps": 3, "lap_ideal": 19.89, "length": 425, "bronze": 122.3, "silver": 96.2, "gold": 81.5 },
+    { "number": 2, "id": "field", "level": "beginner", "class": "race5", "laps": 3, "lap_ideal": 16.72, "length": 308, "bronze": 103.3, "silver": 81.4, "gold": 69 },
+    { "number": 3, "id": "spline-test", "level": "beginner", "class": "race5", "laps": 2, "lap_ideal": 18.9, "length": 314, "bronze": 78.6, "silver": 62.1, "gold": 52.7 },
+    { "number": 4, "id": "hangar", "level": "intermediate", "class": "race5", "laps": 3, "lap_ideal": 10.32, "length": 173, "bronze": 64.9, "silver": 51.4, "gold": 43.7 },
+    { "number": 5, "id": "industrial", "level": "intermediate", "class": "race5", "laps": 3, "lap_ideal": 16.51, "length": 295, "bronze": 102.1, "silver": 80.4, "gold": 68.2 },
+    { "number": 6, "id": "serpent-arena", "level": "intermediate", "class": "race5", "laps": 3, "lap_ideal": 33.79, "length": 465, "bronze": 205.7, "silver": 161.4, "gold": 136.4 },
+    { "number": 7, "id": "expo-astana", "level": "intermediate", "class": "race5", "laps": 2, "lap_ideal": 55.33, "length": 1379, "bronze": 224.3, "silver": 175.9, "gold": 148.6 },
+    { "number": 8, "id": "expo-v2-sprint", "level": "advanced", "class": "race5", "laps": 2, "lap_ideal": 60.14, "length": 1510, "bronze": 243.6, "silver": 190.9, "gold": 161.3 },
+    { "number": 9, "id": "expo-pro", "level": "advanced", "class": "race5", "laps": 2, "lap_ideal": 89.74, "length": 2293, "bronze": 362, "silver": 283.4, "gold": 239.2 },
+    { "number": 10, "id": "expo-v2-pro", "level": "advanced", "class": "race5", "laps": 2, "lap_ideal": 103.67, "length": 2822, "bronze": 417.7, "silver": 327, "gold": 275.8 }
+  ]
+}

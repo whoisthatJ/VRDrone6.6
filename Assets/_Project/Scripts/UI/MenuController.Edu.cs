@@ -95,6 +95,7 @@ namespace Ushqyr.UI
                 }, 26f);
 
             if (store != null) UiKit.Button(p, L.T("My flights"), new Vector2(Width - Margin - 300f, -(Height - 110f)), new Vector2(300f, 70f), ShowFlights, 28f);
+            UiKit.Button(p, L.T("Racing course"), new Vector2(Width - Margin - 300f - 20f - 340f, -(Height - 110f)), new Vector2(340f, 70f), ShowRacingCourse, 28f);
             // What the teacher has given this student (or everyone): a way straight to those exercises.
             if (store != null && user != 0)
             {
@@ -198,6 +199,44 @@ namespace Ushqyr.UI
                 UiKit.Label(row.transform, entry.Passed ? L.T("Passed") + "   " + best : best, new Vector2(ContentWidth - 300f, 0f), new Vector2(280f, 76f), 28f,
                     TextAlignmentOptions.MidlineRight, entry.Passed ? new Color(0.4f, 0.95f, 0.5f) : UiKit.DimTextColor);
                 y -= 86f;
+            }
+        }
+
+        private static readonly string[] LevelNames = { "Beginner", "Intermediate", "Advanced" };
+        private static readonly Color[] MedalColors = { new Color(1f, 1f, 1f, 0.12f), new Color(0.8f, 0.5f, 0.2f), new Color(0.8f, 0.82f, 0.86f), new Color(1f, 0.8f, 0.15f) };
+
+        /// <summary>The racing course (EDU_PLAN §5): ten tracks from beginner to advanced, the times for each medal, and the pilot's best.</summary>
+        private void ShowRacingCourse()
+        {
+            RectTransform p = NewPage(L.T("Racing course"));
+            BackButton(p, ShowTraining);
+            EduStore store = Students(out _);
+            long user = 0;
+            try { if (store != null && EduSession.CurrentUser != null) user = EduSession.CurrentUserId; } catch (Exception) { /* shown without results */ }
+            UiKit.Label(p, StudentLabel(), new Vector2(Width - Margin - 700f, -40f), new Vector2(700f, 60f), 28f, TextAlignmentOptions.MidlineRight, UiKit.DimTextColor);
+            IReadOnlyList<RaceTrackInfo> course = EduRacing.Tracks;
+            float y = -122f;
+            foreach (RaceTrackInfo track in course)
+            {
+                RaceTrackInfo t = track;
+                var entry = tracks != null ? tracks.Find(t.Id) : null;
+                Button row = UiKit.Button(p, "", new Vector2(Margin, y), new Vector2(ContentWidth, 68f), () =>
+                {
+                    CommitIfDirty();
+                    GameFlow.Race(tracks, t.Id);
+                }, 28f);
+                UiKit.Label(row.transform, t.Number + "   " + (entry != null ? L.T(entry.DisplayName) : t.Id), new Vector2(20f, 0f), new Vector2(430f, 68f), 28f, TextAlignmentOptions.MidlineLeft);
+                UiKit.Label(row.transform, L.T(LevelNames[Mathf.Clamp(Array.IndexOf(RacingCourse.Levels, t.Level), 0, 2)]), new Vector2(460f, 0f), new Vector2(210f, 68f), 22f,
+                    TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
+                UiKit.Label(row.transform, L.F("Gold {0}   Silver {1}   Bronze {2}", RaceReports.Clock(t.Gold), RaceReports.Clock(t.Silver), RaceReports.Clock(t.Bronze)), new Vector2(680f, 0f),
+                    new Vector2(480f, 68f), 20f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
+                double best = user != 0 ? RacingCourse.Best(store, user, t.Id) : double.NaN;
+                int medal = double.IsNaN(best) ? 0 : t.Medal(best);
+                UiKit.Label(row.transform, double.IsNaN(best) ? L.T("not raced") : RaceReports.Clock(best), new Vector2(ContentWidth - 320f, 0f), new Vector2(210f, 68f), 28f,
+                    TextAlignmentOptions.MidlineRight, medal > 0 ? UiKit.TextColor : UiKit.DimTextColor);
+                RectTransform disc = UiKit.Rect(row.transform, "Medal", new Vector2(ContentWidth - 80f, -14f), new Vector2(40f, 40f));
+                UiKit.Image(disc, MedalColors[medal]);
+                y -= 74f;
             }
         }
 

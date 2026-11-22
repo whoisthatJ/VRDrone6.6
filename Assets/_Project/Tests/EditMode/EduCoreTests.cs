@@ -660,6 +660,54 @@ namespace Ushqyr.Tests
         }
 
         [Test]
+        public void RacingCourse_HasTenTracks_WithMedalTimes_AndKeepsARaceAsAnAttempt()
+        {
+            List<RaceTrackInfo> course = RacingCourse.Parse(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "Edu/Racing/tracks.json")));
+            Assert.AreEqual(10, course.Count);
+            var levels = new HashSet<string>();
+            for (int i = 0; i < course.Count; i++)
+            {
+                RaceTrackInfo t = course[i];
+                Assert.AreEqual(i + 1, t.Number);
+                levels.Add(t.Level);
+                Assert.Less(t.Gold, t.Silver, t.Id);
+                Assert.Less(t.Silver, t.Bronze, t.Id);
+                Assert.Greater(t.Gold, t.Laps * t.LapIdeal, t.Id + ": gold is slower than the racing line itself");
+                Assert.AreEqual(RacingCourse.MedalTime(t.LapIdeal, t.Laps, RacingCourse.MedalPace[2]), t.Gold, 0.05, t.Id + ": the file is out of step with the rule (write the course again)");
+                // Every track is a real one with a baked racing line for the 5-inch class.
+                Assert.IsNotNull(Resources.Load("RacingLines/" + t.Id + "_3"), t.Id + " has no baked racing line");
+                Assert.IsTrue(File.Exists(Path.Combine(Application.dataPath, "_Project/Data/Tracks/" + t.Id + ".json")) ||
+                              Directory.GetFiles(Path.Combine(Application.dataPath, "_Project"), t.Id + ".json", SearchOption.AllDirectories).Length > 0, t.Id + " has no track file");
+            }
+            Assert.AreEqual(3, levels.Count, "beginner, intermediate and advanced tracks");
+
+            RaceTrackInfo first = course[0];
+            Assert.AreEqual(3, first.Medal(first.Gold));
+            Assert.AreEqual(2, first.Medal(first.Gold + 0.1));
+            Assert.AreEqual(1, first.Medal(first.Bronze));
+            Assert.AreEqual(0, first.Medal(first.Bronze + 0.1));
+            Assert.AreEqual(0, first.Medal(0), "no time is no medal");
+
+            using (var db = new EduDatabase(Path.Combine(_dir, "class.db")))
+            {
+                var store = new EduStore(db, Path.Combine(_dir, "replays"));
+                long pilot = store.AddUser("Әлия");
+                Assert.IsTrue(double.IsNaN(RacingCourse.Best(store, pilot, first.Id)));
+                store.SaveAttempt(RacingCourse.Attempt(first, pilot, first.Bronze + 20, 30, "1.5"));
+                store.SaveAttempt(RacingCourse.Attempt(first, pilot, first.Silver - 1, 25, "1.5"));
+                store.SaveAttempt(RacingCourse.Attempt(first, pilot, first.Bronze - 1, 28, "1.5"));
+                Assert.AreEqual(first.Silver - 1, RacingCourse.Best(store, pilot, first.Id), 1e-9, "the fastest of the three");
+                List<AttemptRecord> kept = store.Attempts(pilot, RacingCourse.ActivityId(first.Id));
+                Assert.AreEqual(3, kept.Count);
+                AttemptRecord silver = kept.Find(x => x.Stars == 2);
+                Assert.IsTrue(silver.Passed);
+                Assert.AreEqual(80, silver.Score, 1e-9);
+                Assert.IsFalse(kept.Find(x => x.Stars == 0).Passed, "slower than bronze does not pass");
+            }
+            Assert.Throws<FormatException>(() => RacingCourse.Parse("{\"tracks\":[{\"id\":\"x\",\"level\":\"beginner\",\"laps\":3,\"gold\":50,\"silver\":40,\"bronze\":60}]}"));
+        }
+
+        [Test]
         public void SeatProfile_NamesNoPerson_AndIsMadeOnce()
         {
             using (var db = new EduDatabase(Path.Combine(_dir, "class.db")))
