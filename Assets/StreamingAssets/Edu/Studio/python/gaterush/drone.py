@@ -26,6 +26,48 @@ class RangeFinder:
         return float(self._drone._call("range", direction=self._direction)["metres"])
 
 
+class Marker:
+    """What the marker reader read: the marker's name, and the heading and distance to the next one it gives.
+    ahead and right say how far the marker's middle is from the point under the drone, in metres."""
+
+    def __init__(self, name, heading, distance, ahead, right):
+        self.name = name
+        self.heading = heading
+        self.distance = distance
+        self.ahead = ahead
+        self.right = right
+
+    def __repr__(self):
+        return "Marker(%r, heading=%s, distance=%s)" % (self.name, self.heading, self.distance)
+
+
+class Camera:
+    """One of the drone's cameras. photo() gives the picture as a numpy array of rows, columns and
+    (red, green, blue), each 0 to 255: 120 rows of 160 pixels. The picture is 70 degrees from top to bottom."""
+
+    def __init__(self, drone, which):
+        self._drone = drone
+        self._which = which
+
+    def photo(self):
+        answer = self._drone._call("camera", which=self._which)
+        width, height, data = int(answer["width"]), int(answer["height"]), answer.get("payload", b"")
+        try:
+            import numpy as np
+        except ImportError:
+            # Without numpy: the rows as lists of (r, g, b).
+            return [[tuple(data[(y * width + x) * 3:(y * width + x) * 3 + 3]) for x in range(width)] for y in range(height)]
+        return np.frombuffer(data, dtype=np.uint8).reshape(height, width, 3).copy()
+
+    def read_marker(self):
+        """The marker under the drone (down camera only), or None when none is in the picture."""
+        answer = self._drone._call("marker")
+        if not answer.get("found"):
+            return None
+        return Marker(str(answer.get("name", "")), float(answer.get("heading", 0)), float(answer.get("distance", 0)),
+                      float(answer.get("ahead", 0)), float(answer.get("right", 0)))
+
+
 class Drone:
     """The simulator's drone. Drone() connects to the simulator on this PC and waits for the flight to start."""
 
@@ -54,6 +96,8 @@ class Drone:
         self.right_range = RangeFinder(self, "right")
         self.back_range = RangeFinder(self, "back")
         self.up_range = RangeFinder(self, "up")
+        self.camera = Camera(self, "front")
+        self.down_camera = Camera(self, "down")
         self.task = {}
         """The numbers that come with the task, for example drone.task['sides']. They change from one opening to the next."""
         if wait_for_start:
@@ -160,6 +204,10 @@ class Drone:
     def stop(self):
         """Stops and holds where the drone is."""
         self._call("stop")
+
+    def drop(self):
+        """Lets the load go (the delivery drone). True when something was let go."""
+        return bool(self._call("drop").get("dropped"))
 
     # ---------- what the drone knows ----------
 

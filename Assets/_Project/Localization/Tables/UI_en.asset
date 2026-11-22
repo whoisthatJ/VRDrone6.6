@@ -5756,6 +5756,70 @@ MonoBehaviour:
     m_Localized: Corner 8
     m_Metadata:
       m_Items: []
+  - m_Id: 7082077470851072
+    m_Localized: Find the red pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902976
+    m_Localized: Three pads lie ahead, at the places drone.task gives (pad1_x, pad1_y and so on). One is red. Look at each with the down camera, find the red one, and land on it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902977
+    m_Localized: Landing on the red pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902978
+    m_Localized: Fly over a pad at 3 to 4 m, take a picture with drone.down_camera.photo() and ask find_color(picture, 'red') whether it sees red.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902979
+    m_Localized: Treasure hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902980
+    m_Localized: 'A marker lies under the start. Read it with drone.down_camera.read_marker(): it gives the heading and the distance to the next marker. Follow the chain to the marker called ''treasure'' and land on it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902981
+    m_Localized: Markers visited in order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902982
+    m_Localized: 'Over each marker: read it, turn to the heading it gives with drone.face(), fly the distance, read again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902983
+    m_Localized: Landing on the treasure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902984
+    m_Localized: 'The last marker is called ''treasure'': when the reader says so, land.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902985
+    m_Localized: Search and deliver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077579902986
+    m_Localized: An orange pad lies somewhere in the green area ahead (20 m wide, from 6 m to 26 m ahead of the start). Search the area in strips with the down camera, drop the kit within 2 m of the pad, come back and land at the start with at least 20% of the battery.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077584097280
+    m_Localized: Kit within 2 m of the orange pad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077584097281
+    m_Localized: When find_color(picture, 'orange') sees the pad, fly over it using where in the picture it is, come down low, and drop.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077584097282
+    m_Localized: At least 20% of the battery left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7082077584097283
+    m_Localized: 'Search in strips as wide as the camera sees, not narrower: every extra strip costs battery.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

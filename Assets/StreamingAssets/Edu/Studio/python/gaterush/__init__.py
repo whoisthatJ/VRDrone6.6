@@ -12,7 +12,7 @@
 Every movement waits until the drone has got there, so a program reads from top to bottom.
 Distances are metres. The drone's own axes: x ahead (the way it faced at the start), y to the right, z up.
 """
-from .drone import Drone, DroneError, RangeFinder
+from .drone import Camera, Drone, DroneError, Marker, RangeFinder
 
-__all__ = ["Drone", "DroneError", "RangeFinder"]
+__all__ = ["Camera", "Drone", "DroneError", "Marker", "RangeFinder"]
 __version__ = "0.1.0"

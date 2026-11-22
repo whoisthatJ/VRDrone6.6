@@ -14,7 +14,7 @@ namespace Ushqyr.Edu
     public static class ProgramTasks
     {
         /// <summary>The numbers of the tasks that exist (the plan has ten).</summary>
-        public static readonly int[] Numbers = { 1, 2, 3, 4, 6 };
+        public static readonly int[] Numbers = { 1, 2, 3, 4, 6, 7, 8, 10 };
 
         public const string UsesLoop = "uses_loop", ReportedBattery = "reported_battery";
 
@@ -56,8 +56,88 @@ namespace Ushqyr.Edu
             var allowed = new List<object> { "move", "telemetry" };
             string title, briefing;
             double limit = 180;
+            string drone = "edu-camera900";
             switch (number)
             {
+                case 7:
+                {
+                    // Three pads of three colours at three places the task gives; only the camera can tell which is red.
+                    title = "Find the red pad";
+                    briefing = "Three pads lie ahead, at the places drone.task gives (pad1_x, pad1_y and so on). One is red. Look at each with the down camera, find the red one, and land on it.";
+                    allowed.Add("camera");
+                    string[] colours = { "red", "green", "blue" };
+                    int red = random.Below(3);
+                    double rx = 0, rz = 0;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        double ahead = 6 + i * 4 + random.Below(3), right = (random.Below(9) - 4) * 1.5;
+                        string colour = colours[(i - red + 3) % 3];
+                        objects.Add(new Dictionary<string, object> { ["type"] = "pad", ["id"] = "pad" + (i + 1), ["kind"] = colour, ["x"] = R1(right), ["y"] = 0.0, ["z"] = R1(ahead), ["size"] = 1.6 });
+                        values["pad" + (i + 1) + "_x"] = R1(ahead);
+                        values["pad" + (i + 1) + "_y"] = R1(right);
+                        if (colour == "red") { rx = right; rz = ahead; }
+                    }
+                    rubric.Add(Check("red", "landing_distance", "Landing on the red pad", 100, 0.4, 1.2, new Dictionary<string, object> { ["x"] = R1(rx), ["z"] = R1(rz) },
+                        "Fly over a pad at 3 to 4 m, take a picture with drone.down_camera.photo() and ask find_color(picture, 'red') whether it sees red.", true));
+                    limit = 240;
+                    break;
+                }
+                case 8:
+                {
+                    // A chain of markers: each says which way the next one is and how far.
+                    title = "Treasure hunt";
+                    briefing = "A marker lies under the start. Read it with drone.down_camera.read_marker(): it gives the heading and the distance to the next marker. Follow the chain to the marker called 'treasure' and land on it.";
+                    allowed.Add("camera");
+                    int hops = 3 + random.Below(2);
+                    double x = 0, z = 0, heading = (random.Below(5) - 2) * 20;
+                    var route = new List<object>();
+                    for (int i = 0; i <= hops; i++)
+                    {
+                        double next = heading + (random.Below(7) - 3) * 25, far = 5 + random.Below(5);
+                        if (i == 0) next = heading;
+                        // The chain stays ahead of the start, where the field is open.
+                        double nx = x + Math.Sin(next * Math.PI / 180) * far, nz = z + Math.Cos(next * Math.PI / 180) * far;
+                        if (nz < 3 || nz > 60 || Math.Abs(nx) > 30) { next = nx > 0 ? -30 : 30; nx = x + Math.Sin(next * Math.PI / 180) * far; nz = z + Math.Cos(next * Math.PI / 180) * far; }
+                        bool last = i == hops;
+                        string written = last ? "treasure;0;0" : "m" + (i + 1) + ";" + R1((next % 360 + 360) % 360).ToString(CultureInfo.InvariantCulture) + ";" + R1(far).ToString(CultureInfo.InvariantCulture);
+                        objects.Add(new Dictionary<string, object> { ["type"] = "marker", ["id"] = "marker" + (i + 1), ["kind"] = written, ["x"] = R1(x), ["y"] = 0.0, ["z"] = R1(z), ["size"] = 1.2 });
+                        if (i > 0) route.Add(new List<object> { R1(x), R1(z), 0.0 });
+                        if (last) break;
+                        x = R1(nx);
+                        z = R1(nz);
+                        heading = next;
+                    }
+                    rubric.Add(Check("chain", "checkpoints_on_time", "Markers visited in order", 60, route.Count, 0,
+                        new Dictionary<string, object> { ["points"] = route, ["radius"] = 1.5, ["tolerance"] = 100000.0 },
+                        "Over each marker: read it, turn to the heading it gives with drone.face(), fly the distance, read again.", true));
+                    rubric.Add(Check("treasure", "landing_distance", "Landing on the treasure", 40, 0.5, 1.5, new Dictionary<string, object> { ["x"] = R1(x), ["z"] = R1(z) },
+                        "The last marker is called 'treasure': when the reader says so, land.", true));
+                    limit = 300;
+                    break;
+                }
+                case 10:
+                {
+                    // An orange pad somewhere in an area: search it in strips, drop the kit, come home with battery to spare.
+                    title = "Search and deliver";
+                    briefing = "An orange pad lies somewhere in the green area ahead (20 m wide, from 6 m to 26 m ahead of the start). Search the area in strips with the down camera, drop the kit within 2 m of the pad, come back and land at the start with at least 20% of the battery.";
+                    drone = "edu-delivery";
+                    allowed.Add("camera");
+                    allowed.Add("drop");
+                    allowed.Add("range");
+                    double px = (random.Below(15) - 7) * 1.2, pz = 8 + random.Below(17);
+                    objects.Add(new Dictionary<string, object> { ["type"] = "zone", ["id"] = "area", ["kind"] = "survey", ["x"] = 0.0, ["y"] = 0.0, ["z"] = 16.0, ["size"] = 20.0, ["depth"] = 20.0 });
+                    objects.Add(new Dictionary<string, object> { ["type"] = "pad", ["id"] = "orange", ["kind"] = "orange", ["x"] = R1(px), ["y"] = 0.0, ["z"] = R1(pz), ["size"] = 1.6 });
+                    rubric.Add(Check("kit", "drops_near", "Kit within 2 m of the orange pad", 50, 1, 0,
+                        new Dictionary<string, object> { ["points"] = new List<object> { new List<object> { R1(px), R1(pz) } }, ["radius"] = 2.0 },
+                        "When find_color(picture, 'orange') sees the pad, fly over it using where in the picture it is, come down low, and drop.", true));
+                    // The delivery drone stands taller on its legs: "on the ground" is measured from a little higher.
+                    Dictionary<string, object> home = Landing(0, 0);
+                    ((Dictionary<string, object>)home["params"])["ground"] = 0.2;
+                    rubric.Add(home);
+                    rubric.Add(Check("battery", "battery_left", "At least 20% of the battery left", 25, 20, 5, null, "Search in strips as wide as the camera sees, not narrower: every extra strip costs battery."));
+                    limit = 420;
+                    break;
+                }
                 case 1:
                     title = "First flight";
                     briefing = "Take off to 2 m, hover for 5 seconds, and land where you started.";
@@ -152,7 +232,7 @@ namespace Ushqyr.Edu
                 ["rubric"] = rubric,
                 ["setup"] = new Dictionary<string, object>
                 {
-                    ["place"] = "field", ["drone"] = "edu-camera900", ["assist"] = "position", ["view"] = "chase",
+                    ["place"] = "field", ["drone"] = drone, ["assist"] = "position", ["view"] = "chase",
                     ["end"] = new Dictionary<string, object> { ["landing"] = true, ["crash"] = true, ["steps"] = false },
                     ["objects"] = objects,
                 },

@@ -95,7 +95,11 @@ namespace Ushqyr.Edu
         public double HeadingDeg;
         /// <summary>A target's mouth lifted above the horizon (90 = it lies on its back, mouth up).</summary>
         public double TiltDeg;
-        /// <summary>A zone's kind (<see cref="ZoneKinds"/>); for a person "wave" or "lie"; empty otherwise.</summary>
+        /// <summary>
+        /// A zone's kind (<see cref="ZoneKinds"/>); for a person "wave" or "lie"; for a pad its colour ("red", "green",
+        /// "blue", "orange", "yellow"); for a marker what is written on it for a program's reader
+        /// ("name;heading to the next;distance to it"); empty otherwise.
+        /// </summary>
         public string Kind = "";
         /// <summary>A zone that is a rectangle is <see cref="Size"/> wide and this deep; 0 for a round one.</summary>
         public double Depth;

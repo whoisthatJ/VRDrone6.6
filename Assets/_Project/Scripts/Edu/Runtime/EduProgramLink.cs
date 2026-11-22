@@ -103,6 +103,7 @@ namespace Ushqyr.Edu
 
         private void OnDestroy()
         {
+            if (_eyeTarget != null) _eyeTarget.Release();
             CloseLink();
             if (_instance == this) _instance = null;
         }
@@ -216,13 +217,60 @@ namespace Ushqyr.Edu
             Send(Result, w);
         }
 
-        private void Done(long id, Action<MsgPackWriter> value = null, int fields = 0)
+        private void Done(long id, Action<MsgPackWriter> value = null, int fields = 0, byte[] payload = null)
         {
             Calls++;
             var w = new MsgPackWriter();
             w.Map(2 + fields).Key("id").Int(id).Key("ok").Bool(true);
             value?.Invoke(w);
-            Send(Result, w);
+            Send(Result, w, payload);
+        }
+
+        // ---------- the cameras ----------
+
+        public const int CameraWidth = 160, CameraHeight = 120;
+        public const float CameraFov = 70f;
+        private Camera _eye;
+        private RenderTexture _eyeTarget;
+        private Texture2D _eyePicture;
+
+        /// <summary>
+        /// A picture from one of the drone's two cameras, as rows of red, green, blue bytes from the top left. The
+        /// front camera looks where the nose points, level; the down camera looks straight down with the top of its
+        /// picture ahead of the drone. Neither shows the drone itself.
+        /// </summary>
+        private byte[] Picture(QuadVehicle vehicle, bool down)
+        {
+            if (_eye == null)
+            {
+                var go = new GameObject("Program Camera");
+                go.transform.SetParent(transform, false);
+                _eye = go.AddComponent<Camera>();
+                _eye.enabled = false;
+                _eye.fieldOfView = CameraFov;
+                _eye.nearClipPlane = 0.25f;
+                _eye.farClipPlane = 400f;
+                _eye.allowHDR = false;
+                _eyeTarget = new RenderTexture(CameraWidth, CameraHeight, 24, RenderTextureFormat.ARGB32);
+                _eyePicture = new Texture2D(CameraWidth, CameraHeight, TextureFormat.RGB24, false);
+                _eye.targetTexture = _eyeTarget;
+            }
+            Transform t = vehicle.transform;
+            Vector3 ahead = Vector3.ProjectOnPlane(t.forward, Vector3.up).normalized;
+            if (ahead.sqrMagnitude < 0.5f) ahead = Vector3.forward;
+            if (down) _eye.transform.SetPositionAndRotation(t.position + Vector3.down * 0.05f, Quaternion.LookRotation(Vector3.down, ahead));
+            else _eye.transform.SetPositionAndRotation(t.position + ahead * 0.1f, Quaternion.LookRotation(ahead, Vector3.up));
+            _eye.Render();
+            RenderTexture before = RenderTexture.active;
+            RenderTexture.active = _eyeTarget;
+            _eyePicture.ReadPixels(new Rect(0, 0, CameraWidth, CameraHeight), 0, 0);
+            RenderTexture.active = before;
+            // The texture's first row is the bottom of the picture: the program gets it from the top.
+            byte[] raw = _eyePicture.GetRawTextureData();
+            var rows = new byte[raw.Length];
+            int stride = CameraWidth * 3;
+            for (int y = 0; y < CameraHeight; y++) Buffer.BlockCopy(raw, (CameraHeight - 1 - y) * stride, rows, y * stride, stride);
+            return rows;
         }
 
         // ---------- the drone ----------
@@ -321,7 +369,7 @@ namespace Ushqyr.Edu
             // A task says which of the drone's abilities its programs may use; the rest is refused here, not in the package.
             Dictionary<string, object> program = Json.Obj(runner.Activity.Raw, "program");
             List<object> allowed = program != null ? Json.Arr(program, "allowed") : null;
-            string needs = op == "range" ? "range" : op == "velocity" || op == "stop" ? "velocity" : op == "camera" ? "camera" : op == "drop" ? "drop" : "";
+            string needs = op == "range" ? "range" : op == "velocity" || op == "stop" ? "velocity" : op == "camera" || op == "marker" ? "camera" : op == "drop" ? "drop" : "";
             if (allowed != null && needs.Length > 0 && !allowed.Contains(needs))
             {
                 Refuse(id, "not_allowed", "this task is flown without \"" + needs + "\"");
@@ -421,6 +469,47 @@ namespace Ushqyr.Edu
                     Done(id, w => w.Key("x").Double(Math.Round(ahead, 2)).Key("y").Double(Math.Round(right, 2)).Key("z").Double(Math.Round(up, 2))
                         .Key("heading").Double(Math.Round(heading, 1)).Key("speed").Double(Math.Round(s.Velocity.Magnitude, 2))
                         .Key("battery").Double(Math.Round(flight.Battery * 100f, 1)).Key("flying").Bool(up > 0.15f), 7);
+                    return;
+                }
+                case "camera":
+                {
+                    byte[] rows = Picture(vehicle, Str(h, "which") == "down");
+                    Done(id, w => w.Key("width").Int(CameraWidth).Key("height").Int(CameraHeight), 2, rows);
+                    return;
+                }
+                case "marker":
+                {
+                    // The marker reader of the down camera: the nearest marker in its picture, and what is written on
+                    // it (which way and how far the next one is). It reads what a real reader would decode from the
+                    // picture; the picture itself is not searched.
+                    float up = s.Position.y - frame.Y, reach = Mathf.Max(0.6f, up * Mathf.Tan(CameraFov * 0.5f * Mathf.Deg2Rad) * 0.7f);
+                    frame.ToLocal(s.Position.x, s.Position.y, s.Position.z, out float right, out _, out float ahead);
+                    ActivityObject seen = null;
+                    float nearest = reach;
+                    foreach (ActivityObject o in runner.Activity.Setup.Objects)
+                    {
+                        if (o.Type != "marker" || o.Kind.Length == 0) continue;
+                        float d = Mathf.Sqrt((float)((o.X - right) * (o.X - right) + (o.Z - ahead) * (o.Z - ahead)));
+                        if (d >= nearest) continue;
+                        nearest = d;
+                        seen = o;
+                    }
+                    if (seen == null || up < 0.5f) Done(id, w => w.Key("found").Bool(false), 1);
+                    else
+                    {
+                        string[] parts = seen.Kind.Split(';');
+                        double next = parts.Length > 1 && double.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double a) ? a : 0;
+                        double far = parts.Length > 2 && double.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double b) ? b : 0;
+                        Done(id, w => w.Key("found").Bool(true).Key("name").Str(parts[0]).Key("heading").Double(next).Key("distance").Double(far)
+                            .Key("ahead").Double(Math.Round(seen.Z - ahead, 2)).Key("right").Double(Math.Round(seen.X - right, 2)), 6);
+                    }
+                    return;
+                }
+                case "drop":
+                {
+                    EduPayload load = vehicle.GetComponent<EduPayload>();
+                    bool let = load != null && load.enabled && load.Drop();
+                    Done(id, w => w.Key("dropped").Bool(let), 1);
                     return;
                 }
                 case "range":

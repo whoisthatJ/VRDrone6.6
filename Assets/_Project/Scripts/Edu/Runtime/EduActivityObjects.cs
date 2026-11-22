@@ -51,7 +51,10 @@ namespace Ushqyr.Edu
                     case "pad":
                         Shape(PrimitiveType.Cylinder, holder, new Vector3(0f, 0.01f, 0f), new Vector3(size, 0.02f, size), paint, new Color(0.15f, 0.16f, 0.18f), false, 0);
                         Shape(PrimitiveType.Cylinder, holder, new Vector3(0f, 0.022f, 0f), new Vector3(size * 0.72f, 0.004f, size * 0.72f), paint, Color.white, false, 0);
-                        Shape(PrimitiveType.Cylinder, holder, new Vector3(0f, 0.026f, 0f), new Vector3(size * 0.5f, 0.004f, size * 0.5f), paint, Solid, false, 0);
+                        if (PadColour(o.Kind, out Color padColour))
+                            // A pad of a colour: the whole top in that colour, the same in any light, so a camera's program can tell it.
+                            Shape(PrimitiveType.Cylinder, holder, new Vector3(0f, 0.03f, 0f), new Vector3(size * 0.9f, 0.004f, size * 0.9f), clear, padColour, false, 0);
+                        else Shape(PrimitiveType.Cylinder, holder, new Vector3(0f, 0.026f, 0f), new Vector3(size * 0.5f, 0.004f, size * 0.5f), paint, Solid, false, 0);
                         break;
                     case "marker":
                         Shape(PrimitiveType.Cylinder, holder, new Vector3(0f, 0.012f, 0f), new Vector3(size, 0.02f, size), paint, GuideEdge, false, 0);
@@ -212,6 +215,20 @@ namespace Ushqyr.Edu
                 }
             }
             return root;
+        }
+
+        /// <summary>The colours a pad can be given by its "kind"; they are the colours the image helpers of the Python package know.</summary>
+        public static bool PadColour(string kind, out Color colour)
+        {
+            switch (kind)
+            {
+                case "red": colour = new Color(1f, 0f, 0f); return true;
+                case "green": colour = new Color(0f, 1f, 0f); return true;
+                case "blue": colour = new Color(0f, 0.2f, 1f); return true;
+                case "orange": colour = new Color(1f, 0.5f, 0f); return true;
+                case "yellow": colour = new Color(1f, 1f, 0f); return true;
+                default: colour = default; return false;
+            }
         }
 
         private static readonly Color[] Cloth =
