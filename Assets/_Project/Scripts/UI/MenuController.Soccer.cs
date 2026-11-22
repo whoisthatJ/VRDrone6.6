@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Ushqyr.Core;
 using Ushqyr.Edu;
+using Ushqyr.Game;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,6 +17,35 @@ namespace Ushqyr.UI
     public sealed partial class MenuController
     {
         private static readonly string[] SoccerRows = { "40 cm balls, field 14 by 7 m", "20 cm balls, field 6 by 3 m" };
+
+        /// <summary>
+        /// The teacher's PC opens a session and calls every connected seat into it (ten at most); the lobby then
+        /// shows who has come, and the match is chosen and started there. The teacher's PC referees and flies no ball.
+        /// </summary>
+        private void CallClassToSoccer()
+        {
+            if (LicenceCloses("soccer")) return;
+            EduClassroom room = EduClassroom.Instance;
+            if (room == null || room.Host == null) return;
+            GameFlow.Catalog = tracks;
+            if (!Ushqyr.Net.OnlineLobby.InSession)
+            {
+                var list = OnlineTracks();
+                if (list.Count == 0 || !Ushqyr.Net.OnlineLobby.HostDirect(list[0].Id, list[0].DisplayName))
+                {
+                    _tMessage = Ushqyr.Net.OnlineLobby.LastError;
+                    ShowTeacherClass();
+                    return;
+                }
+            }
+            int called = 0;
+            foreach (ClassSeatInfo seat in room.Host.Seats())
+                if (seat.Connected && called < Ushqyr.Net.OnlineRules.MaxSeats && room.CallToRace(seat.Name, Ushqyr.Net.NetRace.DefaultPort)) called++;
+            _lobbyGame = 2;            // the 20 cm balls: the small field, the gentler ball
+            _lobbyOnlyReferee = true;
+            StartOnline();
+            ShowOnlineLobby();
+        }
 
         private void ShowSoccer()
         {

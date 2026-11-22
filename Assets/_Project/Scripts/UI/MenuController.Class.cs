@@ -134,7 +134,8 @@ namespace Ushqyr.UI
             UiKit.Button(p, L.T("Resume all"), new Vector2(Margin + (bw + 10f) + bw / 2f + 5f, by), new Vector2(bw / 2f - 5f, 60f), () => room.Command(null, EduClassroom.DoResume), 22f);
             UiKit.Button(p, L.T("Attention: on"), new Vector2(Margin + 2f * (bw + 10f), by), new Vector2(bw / 2f - 5f, 60f), () => room.Command(null, EduClassroom.DoAttention, null, 1), 20f);
             UiKit.Button(p, L.T("Attention: off"), new Vector2(Margin + 2f * (bw + 10f) + bw / 2f + 5f, by), new Vector2(bw / 2f - 5f, 60f), () => room.Command(null, EduClassroom.DoAttention, null, 0), 20f);
-            UiKit.Button(p, L.T("Everyone to the menu"), new Vector2(Margin + 3f * (bw + 10f), by), new Vector2(bw, 60f), () => room.Command(null, EduClassroom.DoLeave), 22f);
+            UiKit.Button(p, L.T("Everyone to the menu"), new Vector2(Margin + 3f * (bw + 10f), by), new Vector2(bw / 2f - 5f, 60f), () => room.Command(null, EduClassroom.DoLeave), 20f);
+            UiKit.Button(p, L.T("Drone soccer"), new Vector2(Margin + 3f * (bw + 10f) + bw / 2f + 5f, by), new Vector2(bw / 2f - 5f, 60f), CallClassToSoccer, 20f);
             Button close = UiKit.Button(p, _tArmed == -1 ? L.T("Press again") : L.T("Close the class"), new Vector2(Margin + 4f * (bw + 10f), by), new Vector2(bw, 60f), () =>
             {
                 if (_tArmed != -1) _tArmed = -1;

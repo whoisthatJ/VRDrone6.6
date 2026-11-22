@@ -1529,6 +1529,11 @@ fault list to close.
 - Every screen complete in three languages: every text has all three; nobody has looked at every screen in each.
 - Uninstall leaves nothing but chosen data: written into the installer, **not run**.
 
+**The class is called into a soccer match from the teacher's console** (Class → Drone soccer): the teacher's PC opens
+a session, calls every connected seat (ten at most), and the lobby shows who has come; the teacher's PC referees and
+flies no ball. Tried with the editor as the teacher's PC and two seats of the school build on this PC: both seats
+joined, the match started on all three, each seat flew its own player.
+
 ## 16. Waiting for the customer (gathered 23 November 2026)
 Nothing below blocks the code that is written; each blocks a "done when".
 
