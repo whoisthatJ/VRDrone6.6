@@ -3,7 +3,7 @@
   "id": "c18-emergency",
   "type": "exercise",
   "title": "Emergency drills",
-  "briefing": "Things go wrong on this flight. When you reach the far box the battery drops: come straight home. Over the pad a motor weakens: land at once and gently. Read the top of the screen and do not hurry more than you must.",
+  "briefing": "Three things go wrong on this flight. At the far box the battery drops: come straight home. Over the pad the positioning is lost and a wind gets up: the drone no longer holds its place, so hold it there yourself with the right stick. Then a motor weakens: land at once and gently. Read the top of the screen and do not hurry more than you must.",
   "pass": 60,
   "time_limit": 240,
   "setup": {
@@ -35,8 +35,8 @@
         "x": 0,
         "y": 3,
         "z": 0,
-        "size": 3,
-        "height": 1
+        "size": 5,
+        "height": 2
       }
     ],
     "timeline": [
@@ -47,6 +47,21 @@
       },
       {
         "after_step": 2,
+        "name": "gps_lost",
+        "value": 1
+      },
+      {
+        "after_step": 2,
+        "name": "wind_from",
+        "value": 90
+      },
+      {
+        "after_step": 2,
+        "name": "wind",
+        "value": 4
+      },
+      {
+        "after_step": 3,
         "name": "motor2",
         "value": 0.3
       }
@@ -59,8 +74,8 @@
       "label": "Steps done",
       "tip": "Do the steps in the order shown at the top of the screen; each one counts only when the one before it is done.",
       "weight": 50,
-      "best": 3,
-      "worst": 1,
+      "best": 4,
+      "worst": 2,
       "required": true,
       "params": {
         "steps": [
@@ -85,6 +100,17 @@
               "tolerance": 0.5
             },
             "for": 2
+          },
+          {
+            "say": "Positioning is lost and the wind is carrying the drone off: hold it over the pad by hand for 6 seconds",
+            "zone": {
+              "x": 0,
+              "y": 3,
+              "z": 0,
+              "radius": 2.5,
+              "tolerance": 1.0
+            },
+            "for": 6
           },
           {
             "say": "A motor is weak: land now, gently, on the pad",
@@ -127,7 +153,7 @@
       "label": "Time taken",
       "tip": "You have the moves; now do them without long pauses.",
       "weight": 15,
-      "best": 70,
+      "best": 80,
       "worst": 200
     }
   ],
@@ -153,6 +179,22 @@
       ],
       "heading": 0,
       "until_step": 2
+    },
+    {
+      "hand": [
+        0,
+        3,
+        0
+      ],
+      "until_step": 3
+    },
+    {
+      "hand": [
+        0,
+        0.9,
+        0
+      ],
+      "wait": 5
     },
     {
       "land": true,

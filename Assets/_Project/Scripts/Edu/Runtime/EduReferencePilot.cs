@@ -14,7 +14,7 @@ namespace Ushqyr.Edu
     /// whenever the exercise changes.
     /// <para>Commands, in order: <c>takeoff</c> (height), <c>goto</c> ([x, y, z] in the activity's frame, with
     /// <c>heading</c> and <c>speed</c>), <c>heading</c> alone (turn on the spot), <c>orbit</c> ([x, z] with
-    /// <c>radius</c> and <c>speed</c>), <c>hold</c> (stop here), <c>land</c>, <c>gimbal</c> (tilt), <c>zoom</c>, <c>photo</c>, <c>sticks</c>
+    /// <c>radius</c> and <c>speed</c>), <c>hold</c> (stop here), <c>hand</c> (x, y, z: flown there on the sticks, for when positioning is lost), <c>land</c>, <c>gimbal</c> (tilt), <c>zoom</c>, <c>photo</c>, <c>sticks</c>
     /// ({throttle, yaw, pitch, roll}). Each waits for <c>wait</c> seconds, <c>until_step</c> N steps are done, or
     /// <c>until_landed</c> or <c>until_near</c> (within a metre of the point), and gives up after a minute.</para>
     /// </summary>
@@ -57,6 +57,10 @@ namespace Ushqyr.Edu
             Vec3 target = _vehicle.State.Position;
             float heading = frame.HeadingDeg;
             bool airborne = false;
+            // "hand": the drone is flown to a point on the sticks, as a pilot would with the position hold gone.
+            bool byHand = false;
+            Vec3 handTarget = target;
+            float sumForward = 0f, sumRight = 0f;
 
             foreach (object item in commands)
             {
@@ -72,7 +76,15 @@ namespace Ushqyr.Edu
                     if (Json.Flag(c, "photo")) gimbal.TakePhoto();
                 }
 
-                if (c.ContainsKey("sticks"))
+                byHand = c.ContainsKey("hand") && Json.Arr(c, "hand") is List<object> h && h.Count == 3 && h[0] is double && h[1] is double && h[2] is double;
+                if (byHand)
+                {
+                    List<object> at = Json.Arr(c, "hand");
+                    frame.ToWorld((float)(double)at[0], (float)(double)at[1], (float)(double)at[2], out float hx, out float hy, out float hz);
+                    handTarget = new Vec3(hx, hy, hz);
+                    target = handTarget;
+                }
+                if (c.ContainsKey("sticks") || byHand)
                 {
                     // The sticks fly the drone themselves (a manoeuvre the autopilot cannot do): the autopilot lets go.
                     if (flight != null)
@@ -88,7 +100,7 @@ namespace Ushqyr.Edu
                         _before = _vehicle.InputSource;
                         _vehicle.InputSource = _sticks;
                     }
-                    Dictionary<string, object> s = Json.Obj(c, "sticks") ?? new Dictionary<string, object>();
+                    Dictionary<string, object> s = (byHand ? null : Json.Obj(c, "sticks")) ?? new Dictionary<string, object>();
                     _sticks.Throttle = (float)Json.Num(s, "throttle", 0.5);
                     _sticks.Yaw = (float)Json.Num(s, "yaw", 0);
                     _sticks.Pitch = (float)Json.Num(s, "pitch", 0);
@@ -158,6 +170,22 @@ namespace Ushqyr.Edu
                         if ((_vehicle.State.Position - target).Magnitude < 1f) break;
                     }
                     else if (waited >= wait) break;
+                    if (byHand)
+                    {
+                        // Small leans towards the point, taken out as the drone gets there, and a slow push against
+                        // whatever keeps carrying it off (the wind). The left stick holds the height.
+                        QuadState q = _vehicle.State;
+                        float yaw = _vehicle.transform.eulerAngles.y * Mathf.Deg2Rad, sin = Mathf.Sin(yaw), cos = Mathf.Cos(yaw);
+                        float ex = handTarget.x - q.Position.x, ez = handTarget.z - q.Position.z;
+                        float forward = ex * sin + ez * cos, right = ex * cos - ez * sin;
+                        float vForward = q.Velocity.x * sin + q.Velocity.z * cos, vRight = q.Velocity.x * cos - q.Velocity.z * sin;
+                        sumForward = Mathf.Clamp(sumForward + forward * Time.deltaTime, -8f, 8f);
+                        sumRight = Mathf.Clamp(sumRight + right * Time.deltaTime, -8f, 8f);
+                        _sticks.Pitch = Mathf.Clamp(0.07f * forward - 0.11f * vForward + 0.03f * sumForward, -0.4f, 0.4f);
+                        _sticks.Roll = Mathf.Clamp(0.07f * right - 0.11f * vRight + 0.03f * sumRight, -0.4f, 0.4f);
+                        _sticks.Yaw = 0f;
+                        _sticks.Throttle = Mathf.Clamp(0.5f + 0.25f * (handTarget.y - q.Position.y), 0.2f, 0.8f);
+                    }
                     waited += Time.deltaTime;
                     yield return null;
                 }

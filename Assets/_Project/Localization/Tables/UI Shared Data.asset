@@ -3509,10 +3509,6 @@ MonoBehaviour:
     m_Key: Emergency drills
     m_Metadata:
       m_Items: []
-  - m_Id: 6778737700634662
-    m_Key: 'Things go wrong on this flight. When you reach the far box the battery drops: come straight home. Over the pad a motor weakens: land at once and gently. Read the top of the screen and do not hurry more than you must.'
-    m_Metadata:
-      m_Items: []
   - m_Id: 6778737700634663
     m_Key: 'With a weak motor the drone sinks faster: add throttle earlier than usual.'
     m_Metadata:
@@ -4863,6 +4859,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6985209806061569
     m_Key: Open the class data folder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6989807987982336
+    m_Key: 'Positioning is lost and the wind is carrying the drone off: hold it over the pad by hand for 6 seconds'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6989808046702592
+    m_Key: 'Three things go wrong on this flight. At the far box the battery drops: come straight home. Over the pad the positioning is lost and a wind gets up: the drone no longer holds its place, so hold it there yourself with the right stick. Then a motor weakens: land at once and gently. Read the top of the screen and do not hurry more than you must.'
     m_Metadata:
       m_Items: []
   m_Metadata:
