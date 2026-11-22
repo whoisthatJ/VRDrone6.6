@@ -163,6 +163,96 @@ namespace Ushqyr.Tests
             Assert.AreEqual(1, Metrics.Measure("checkpoints_on_time", late, f), "the first was missed, the second still counts");
         }
 
+        /// <summary>A flat square place of 21 by 21 cells of 3 m under the open sky.</summary>
+        private static LocationProfile Flat()
+        {
+            var p = new LocationProfile { Place = "test", Step = 3, Half = 10 };
+            int cells = p.Side * p.Side;
+            p.Ground = new double[cells];
+            p.Ceiling = new double[cells];
+            p.Top = new double[cells];
+            p.WallE = new double[cells];
+            p.WallN = new double[cells];
+            for (int c = 0; c < cells; c++) p.Ceiling[c] = LocationProfile.OpenSky;
+            return p;
+        }
+
+        [Test]
+        public void APlace_KnowsWhatCanBeReached_WhatIsTall_AndWhereADroneCanFly()
+        {
+            LocationProfile p = Flat();
+            // A wall 6 m tall right across the place, three cells north of the start, with no gap.
+            for (int i = 0; i < p.Side; i++) p.WallN[p.Cell(0, 9) - 10 + i] = 6.5;
+            // A building 12 m tall, 2 by 2 cells, to the east; a tree's crown 6 m up to the west; no ground in one corner.
+            foreach (double x in new[] { 15.0, 18.0 })
+                foreach (double z in new[] { 0.0, 3.0 })
+                {
+                    p.Top[p.Cell(x, z)] = 12;
+                    p.Ceiling[p.Cell(x, z)] = 0;
+                }
+            p.Top[p.Cell(-15, 0)] = 7;
+            p.Ceiling[p.Cell(-15, 0)] = 5.4;
+            p.Ground[p.Cell(-30, -30)] = double.NaN;
+            p.FindReach();
+            p.FindStructures();
+
+            Assert.IsTrue(p.Open(0, 0));
+            Assert.IsTrue(p.Open(-15, 0), "under the tree a person can stand");
+            Assert.IsFalse(p.Open(-15, 0, 8), "but there is no 8 m of air there");
+            Assert.IsFalse(p.Open(15, 0), "the building");
+            Assert.IsFalse(p.Open(0, 15), "behind the wall");
+            Assert.IsFalse(p.Open(-30, -30), "no ground");
+            Assert.IsFalse(p.Open(500, 0), "outside the scan");
+            Assert.AreEqual(1, p.Structures.Count, "the tree's crown is no structure");
+            Assert.AreEqual(12, p.Structures[0].Height);
+            Assert.AreEqual(16.5, p.Structures[0].X, 1e-6);
+            Assert.AreEqual(6, p.Structures[0].Size, 1e-6);
+
+            // Flying: over the wall only with room to spare, over the building only above it, under the tree or over it.
+            Assert.IsTrue(p.ClearFlight(0, 0, 0, 6, 4));
+            Assert.IsFalse(p.ClearFlight(0, 0, 0, 15, 4), "the wall");
+            Assert.IsFalse(p.ClearFlight(0, 0, 0, 15, 8), "too close over the wall");
+            Assert.IsTrue(p.ClearFlight(0, 0, 0, 15, 10));
+            Assert.IsFalse(p.ClearFlight(0, 0, 24, 0, 10), "the building is 12 m tall");
+            Assert.IsTrue(p.ClearFlight(0, 0, 24, 0, 15));
+            Assert.IsTrue(p.ClearFlight(0, 0, -24, 0, 2.6), "under the crown");
+            Assert.IsFalse(p.ClearFlight(0, 0, -24, 0, 5), "through the crown");
+            Assert.IsTrue(p.ClearFlight(0, 0, -24, 0, 10), "over the crown");
+            Assert.IsFalse(p.ClearFlight(0, 0, 60, 0, 30), "out of the scan");
+
+            // The file keeps all of it.
+            LocationProfile again = LocationProfile.Parse(p.ToJson());
+            Assert.AreEqual(p.Side, again.Side);
+            Assert.IsFalse(again.Open(0, 15));
+            Assert.IsTrue(again.Open(-15, 0));
+            Assert.IsTrue(double.IsNaN(again.Ground[again.Cell(-30, -30)]));
+            Assert.AreEqual(1, again.Structures.Count);
+            Assert.AreEqual(LocationProfile.OpenSky, again.RoofNear(20), "one tree does not make a hall");
+            for (int c = 0; c < again.Ceiling.Length; c++) again.Ceiling[c] = again.Ceiling[c] > 0 ? Math.Min(again.Ceiling[c], 11) : 0;
+            Assert.AreEqual(5.4, again.RoofNear(20), 1e-6, "under a roof everywhere: the lowest of it");
+            Assert.Throws<FormatException>(() => LocationProfile.Parse("{\"format\": 1, \"place\": \"x\", \"step\": 3, \"half\": 2, \"ground\": [1, 2]}"));
+        }
+
+        [Test]
+        public void EveryPlaceOfTheCatalogue_HasAProfile_WithRoomForAScenario()
+        {
+            string folder = System.IO.Path.Combine(UnityEngine.Application.streamingAssetsPath, "Edu/Locations");
+            string[] places = { "field", "hangar", "industrial", "stadium", "expo", "expo_v1", "steppe" };
+            foreach (string place in places)
+            {
+                string file = System.IO.Path.Combine(folder, place + ".json");
+                Assert.IsTrue(System.IO.File.Exists(file), place + " has no profile: scan it (Ushqyr > Edu > Scan This Place)");
+                Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(folder, place + ".png")), place + " has no map");
+                LocationProfile p = LocationProfile.Parse(System.IO.File.ReadAllText(file));
+                Assert.AreEqual(place, p.Place);
+                Assert.That(p.OpenCells(0, 0, 60).Count * p.Step * p.Step, Is.GreaterThan(3000), place + ": less than 0.3 ha of open ground within 60 m of the start");
+            }
+            // The hangar is a hall: its roof is known, and the ground outside its walls is not offered.
+            LocationProfile hangar = LocationProfile.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(folder, "hangar.json")));
+            Assert.That(hangar.RoofNear(20), Is.InRange(8, 30));
+            Assert.That(hangar.OpenCells(0, 0, 400).Count * 9, Is.LessThan(8000));
+        }
+
         [Test]
         public void EveryScenarioMeasurement_IsKnown_AndAnEmptyFlightGivesNoCredit()
         {

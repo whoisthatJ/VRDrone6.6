@@ -28,7 +28,8 @@
         "Unity.Addressables",
         "Unity.Addressables.Editor",
         "Ushqyr.Bench",
-        "Ushqyr.Edu.Core"
+        "Ushqyr.Edu.Core",
+        "Ushqyr.Edu"
     ],
     "includePlatforms": [
         "Editor"
