@@ -261,7 +261,7 @@ namespace Ushqyr.UI
             EduStore store = Students(out _);
             EduUser user = store != null ? store.User(userId) : null;
             if (user == null) { ShowTeacherJournal(); return; }
-            EduSession.Activities.TryGetValue(activityId, out ActivityDefinition activity);
+            EduSession.Find(activityId, out ActivityDefinition activity);
             UiKit.Label(p, StudentName(user) + "     " + (activity != null ? activity.Number + ". " + L.T(activity.Title) : activityId), new Vector2(Margin, -125f),
                 new Vector2(ContentWidth, 60f), 34f, TextAlignmentOptions.MidlineLeft, UiKit.AccentColor);
             List<AttemptRecord> attempts = store.Attempts(userId, activityId);
@@ -498,7 +498,7 @@ namespace Ushqyr.UI
 
         private static string ExerciseName(string activityId)
         {
-            return EduSession.Activities.TryGetValue(activityId, out ActivityDefinition a) ? a.Number + ". " + L.T(a.Title) : activityId;
+            return EduSession.Find(activityId, out ActivityDefinition a) ? a.Number + ". " + L.T(a.Title) : activityId;
         }
 
         private void ShowTeacherTasks()
@@ -607,7 +607,7 @@ namespace Ushqyr.UI
                 LessonPlan plan = plans[i];
                 var numbers = new List<string>();
                 foreach (string id in plan.Activities)
-                    numbers.Add(EduSession.Activities.TryGetValue(id, out ActivityDefinition a) ? a.Number.ToString(CultureInfo.InvariantCulture) : "?");
+                    numbers.Add(EduSession.Find(id, out ActivityDefinition a) ? a.Number.ToString(CultureInfo.InvariantCulture) : "?");
                 RectTransform row = UiKit.Rect(p, "Plan", new Vector2(Margin, y), new Vector2(ContentWidth, 76f));
                 UiKit.Image(row, new Color(1f, 1f, 1f, 0.05f));
                 UiKit.Label(row, plan.Name, new Vector2(20f, 0f), new Vector2(520f, 76f), 28f, TextAlignmentOptions.MidlineLeft);

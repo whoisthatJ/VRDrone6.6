@@ -96,6 +96,7 @@ namespace Ushqyr.UI
 
             if (store != null) UiKit.Button(p, L.T("My flights"), new Vector2(Width - Margin - 300f, -(Height - 110f)), new Vector2(300f, 70f), ShowFlights, 28f);
             UiKit.Button(p, L.T("Racing course"), new Vector2(Width - Margin - 300f - 20f - 340f, -(Height - 110f)), new Vector2(340f, 70f), ShowRacingCourse, 28f);
+            UiKit.Button(p, L.T("Scenarios"), new Vector2(Width - Margin - 300f - 20f - 340f - 20f - 250f, -(Height - 110f)), new Vector2(250f, 70f), ShowScenarios, 28f);
             // What the teacher has given this student (or everyone): a way straight to those exercises.
             if (store != null && user != 0)
             {
@@ -108,7 +109,7 @@ namespace Ushqyr.UI
                 }
                 if (given.Count > 0)
                 {
-                    Button tasks = UiKit.Button(p, L.F("My tasks: {0} to do", left), new Vector2(Margin + 270f, -(Height - 110f)), new Vector2(520f, 70f), ShowMyTasks, 28f);
+                    Button tasks = UiKit.Button(p, L.F("My tasks: {0} to do", left), new Vector2(Margin + 270f, -(Height - 110f)), new Vector2(430f, 70f), ShowMyTasks, 26f);
                     if (left > 0) UiKit.SetButtonColor(tasks, UiKit.SelectedColor);
                 }
             }
@@ -268,7 +269,7 @@ namespace Ushqyr.UI
             for (int i = _flightsPage * rows; i < attempts.Count && i < (_flightsPage + 1) * rows; i++)
             {
                 AttemptRecord attempt = attempts[i];
-                EduSession.Activities.TryGetValue(attempt.ActivityId, out ActivityDefinition activity);
+                EduSession.Find(attempt.ActivityId, out ActivityDefinition activity);
                 // It can be watched when its exercise is still shipped and its recording is still on the disk.
                 bool there = activity != null && !string.IsNullOrEmpty(attempt.ReplayPath) && System.IO.File.Exists(store.ReplayFile(attempt.ReplayPath));
                 Button row = UiKit.Button(p, "", new Vector2(Margin, y), new Vector2(ContentWidth, 76f), () => WatchFlight(attempt, activity, there), 30f);

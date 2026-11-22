@@ -94,6 +94,7 @@ namespace Ushqyr.Edu
             _activities = null;
             _scenarios = null;
             Places.Clear();
+            Built.Clear();
         }
 
         private static List<ScenarioTemplate> _scenarios;
@@ -117,6 +118,31 @@ namespace Ushqyr.Edu
                 return _scenarios;
             }
         }
+
+        /// <summary>
+        /// The activity with this id: one shipped with the program, or a scenario, whose id says which template it is,
+        /// on which place and with which seed ("s01-missing-hikers.field.3"), so it can be laid out again exactly.
+        /// </summary>
+        public static bool Find(string id, out ActivityDefinition activity)
+        {
+            activity = null;
+            if (string.IsNullOrEmpty(id)) return false;
+            if (Activities.TryGetValue(id, out activity)) return true;
+            if (Built.TryGetValue(id, out activity)) return activity != null;
+            string[] parts = id.Split('.');
+            if (parts.Length == 3 && int.TryParse(parts[2], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int seed))
+                foreach (ScenarioTemplate t in Scenarios)
+                {
+                    if (t.Id != parts[0]) continue;
+                    foreach (string place in new[] { parts[1], parts[1].Replace('-', '_') })
+                        if (activity == null && Place(place) != null) activity = Scenario(t, place, seed, out _);
+                }
+            if (activity != null && activity.Id != id) activity = null;
+            Built[id] = activity;
+            return activity != null;
+        }
+
+        private static readonly Dictionary<string, ActivityDefinition> Built = new Dictionary<string, ActivityDefinition>();
 
         /// <summary>What is known of a place for laying a scenario out there; null for a place that was never scanned.</summary>
         public static LocationProfile Place(string place)

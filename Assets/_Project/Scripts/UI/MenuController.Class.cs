@@ -53,7 +53,7 @@ namespace Ushqyr.UI
             if (!seat.Connected) return L.T("not connected");
             string state = Json.Str(seat.Status, "state", "menu");
             string activity = Json.Str(seat.Status, "activity", "");
-            string number = EduSession.Activities.TryGetValue(activity, out ActivityDefinition a) && a.Number > 0 ? a.Number + ".  " : "";
+            string number = EduSession.Find(activity, out ActivityDefinition a) && a.Number > 0 ? a.Number + ".  " : "";
             CultureInfo inv = CultureInfo.InvariantCulture;
             switch (state)
             {

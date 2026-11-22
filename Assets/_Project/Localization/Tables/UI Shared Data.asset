@@ -5165,6 +5165,34 @@ MonoBehaviour:
     m_Key: 'Plan the route before you take off: the shortest way through all the points.'
     m_Metadata:
       m_Items: []
+  - m_Id: 7042325187133440
+    m_Key: Scenarios
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7042325287796736
+    m_Key: No place has been prepared for scenarios.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7042325287796737
+    m_Key: 'Place: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7042325287796738
+    m_Key: Layout {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7042325287796739
+    m_Key: does not fit this place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7042325287796740
+    m_Key: Camera drone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7042325287796741
+    m_Key: 'Best: {0}'
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

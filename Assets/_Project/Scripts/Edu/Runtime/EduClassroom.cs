@@ -253,7 +253,7 @@ namespace Ushqyr.Edu
                 using (var ms = new MemoryStream(e.Bytes)) flight = FlightRecording.Load(ms);
                 if (store.HasReplay(flight.Hash())) return;
                 string activityId = Json.Str(e.Data, "activity", "");
-                if (!EduSession.Activities.TryGetValue(activityId, out ActivityDefinition activity))
+                if (!EduSession.Find(activityId, out ActivityDefinition activity))
                 {
                     LastProblem = "unknown activity from " + e.Seat + ": " + activityId;
                     return;
@@ -615,7 +615,7 @@ namespace Ushqyr.Edu
             foreach (object o in tasks)
             {
                 if (!(o is Dictionary<string, object> t)) continue;
-                if (!EduSession.Activities.TryGetValue(Json.Str(t, "activity", ""), out ActivityDefinition activity)) continue;
+                if (!EduSession.Find(Json.Str(t, "activity", ""), out ActivityDefinition activity)) continue;
                 string group = Json.Str(t, "group", ""), student = Json.Str(t, "student", "");
                 long? groupId = null, userId = null;
                 if (group.Length > 0)
