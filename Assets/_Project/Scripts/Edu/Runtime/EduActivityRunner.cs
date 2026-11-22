@@ -234,12 +234,25 @@ namespace Ushqyr.Edu
             else if (State == Phase.Result) ShowResult();
         }
 
+        /// <summary>
+        /// A bigger drone stands higher: the start is raised until the drone's body is clear of the ground. A body that
+        /// starts inside the ground is not stopped by it, and a drone that waits with its motors off sinks through.
+        /// </summary>
+        private void StandOnTheGround()
+        {
+            if (_start == null || _vehicle == null) return;
+            float least = (float)_frame.Y + _vehicle.BaseCollisionRadius + 0.03f;
+            Vector3 p = _start.position;
+            if (p.y < least) _start.position = new Vector3(p.x, least, p.z);
+        }
+
         // ---------- the three phases ----------
 
         private void ShowBriefing()
         {
             State = Phase.Briefing;
             _vehicle.HoldAtSpawn = true;
+            StandOnTheGround();
             _vehicle.Respawn();
             RectTransform p = Panel(900f, 590f);
             _gesture.Reset();
@@ -284,6 +297,7 @@ namespace Ushqyr.Edu
             _clock = _groundedFor = _highest = 0f;
             _crashed = false;
             _timelineNext = 0;
+            StandOnTheGround();
             _vehicle.Respawn();
             _vehicle.HoldAtSpawn = Activity.Setup.OnTheGround;
             _steps = Activity.Steps != null ? new StepTracker(Activity.Steps) : null;

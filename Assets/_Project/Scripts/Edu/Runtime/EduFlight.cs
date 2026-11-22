@@ -59,6 +59,8 @@ namespace Ushqyr.Edu
         public bool PositionOk => _estimator == null || _estimator.PositionOk;
         /// <summary>Battery left, 0..1, after any injected drop.</summary>
         public float Battery { get; private set; } = 1f;
+        /// <summary>What the autopilot was given to go by in the last step (for whoever reports the drone's state: MAVLink).</summary>
+        public AutopilotSensors Sensors { get; private set; } = AutopilotSensors.Healthy(0f);
 
         /// <summary>
         /// Failures set by name (EDU_PLAN F4), by an activity's timeline or by the teacher. They add to the separate
@@ -212,6 +214,7 @@ namespace Ushqyr.Edu
                 RadioOk = radioOk,
                 PositionOk = _estimator.PositionOk,
             };
+            Sensors = sensors;
             PilotInput sticks = pilot;
             if (ForcedMode.HasValue) sticks.Mode = ForcedMode.Value;
             if (!PilotPresent) sticks = new PilotInput { Arm = ArmRequested, Throttle = 0.5f, Mode = FlightMode.Angle };

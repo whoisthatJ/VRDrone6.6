@@ -247,6 +247,8 @@ namespace Ushqyr.Edu
             info.EnvironmentVariables["GATERUSH_PORT"] = link.Port.ToString(CultureInfo.InvariantCulture);
             info.EnvironmentVariables["GATERUSH_TOKEN"] = link.Token;
             info.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+            Dictionary<string, object> task = Json.Obj(runner.Activity.Raw, "program");
+            info.EnvironmentVariables["GATERUSH_TASK"] = Json.Write((task != null ? Json.Obj(task, "values") : null) ?? new Dictionary<string, object>());
             // No compiled copies written beside the package: the simulator's own folder stays as it was installed.
             info.EnvironmentVariables["PYTHONDONTWRITEBYTECODE"] = "1";
             var p = new Process { StartInfo = info };

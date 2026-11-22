@@ -71,7 +71,8 @@ namespace Ushqyr.Edu
         public float Roll => -(float)Math.Asin(Math.Max(-1f, Math.Min(1f, _s.Right.y)));
         /// <summary>Armed as the ground station should see it: the request counts at once, before the next simulation step applies it.</summary>
         public bool Armed => _s.Armed || ArmRequested;
-        public bool Landed => _s.Position.y - _sensors.GroundY < 0.15f;
+        /// <summary>On the ground: a big drone's centre rests some 0.3 m above it, and no take-off ends below 0.5 m.</summary>
+        public bool Landed => _s.Position.y - _sensors.GroundY < 0.4f;
         public float BatteryVolts => _volts;
         public int BatteryPercent => _sensors.Battery < 0f ? 100 : (int)Math.Round(_sensors.Battery * 100f);
         public double HomeLat => _lat0 + (_ap.HasHome ? _ap.Home.z : 0f) / MetresPerDegree;
@@ -104,10 +105,16 @@ namespace Ushqyr.Edu
             }
         }
 
+        /// <summary>How many times arming, a take-off and a "go to" were accepted: for a task that asks they were used.</summary>
+        public int Arms { get; private set; }
+        public int Takeoffs { get; private set; }
+        public int GoTos { get; private set; }
+
         public bool Arm(bool on)
         {
             if (!on && !Landed) return false; // no switching the motors off in the air from the ground station
             ArmRequested = on;
+            if (on) Arms++;
             return true;
         }
 
@@ -139,6 +146,7 @@ namespace Ushqyr.Edu
         {
             if (!_s.Armed || Mode != 4 || altitude <= 0f) return false;
             _ap.Takeoff(_s, altitude, _sensors.GroundY);
+            Takeoffs++;
             return true;
         }
 
@@ -146,6 +154,7 @@ namespace Ushqyr.Edu
         {
             if (!_s.Armed || Mode != 4 || Landed) return false;
             _ap.GoTo(ToLocal(lat, lon, altRel));
+            GoTos++;
             return true;
         }
 

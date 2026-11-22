@@ -14,7 +14,7 @@ namespace Ushqyr.Edu
     public static class ProgramTasks
     {
         /// <summary>The numbers of the tasks that exist (the plan has ten).</summary>
-        public static readonly int[] Numbers = { 1, 2, 3, 4, 6, 7, 8, 10 };
+        public static readonly int[] Numbers = { 1, 2, 3, 4, 6, 7, 8, 9, 10 };
 
         public const string UsesLoop = "uses_loop", ReportedBattery = "reported_battery";
 
@@ -113,6 +113,26 @@ namespace Ushqyr.Edu
                     rubric.Add(Check("treasure", "landing_distance", "Landing on the treasure", 40, 0.5, 1.5, new Dictionary<string, object> { ["x"] = R1(x), ["z"] = R1(z) },
                         "The last marker is called 'treasure': when the reader says so, land.", true));
                     limit = 300;
+                    break;
+                }
+                case 9:
+                {
+                    // The same drone as a real autopilot shows itself: flown with pymavlink, not with the gaterush package.
+                    double side = 6 + random.Below(7), height = 3 + random.Below(4);
+                    title = "MAVLink triangle";
+                    briefing = "Fly the drone as a real autopilot is flown: with pymavlink over udpin:127.0.0.1:14551. Set GUIDED mode, arm, take off to task()['height'] metres, fly to the point task()['side'] metres north of home, then to the point that far north and that far east, come back over home and land. gaterush.task() gives the two numbers.";
+                    values["side"] = side;
+                    values["height"] = height;
+                    allowed.Clear();
+                    allowed.Add("mavlink");
+                    rubric.Add(Check("north", "zone_reached", "Corner to the north", 25, 1, 0, Zone(0, side, 1.0), "North is the way the drone faces at the start. A degree of latitude is 111 319.5 m."));
+                    rubric.Add(Check("east", "zone_reached", "Corner to the north-east", 25, 1, 0, Zone(side, side, 1.0), "A degree of longitude is shorter than one of latitude: multiply by the cosine of the latitude."));
+                    rubric.Add(Check("takeoff", "event_count", "Take-off commanded over MAVLink", 10, 1, 0, new Dictionary<string, object> { ["type"] = "mav_takeoff" },
+                        "MAV_CMD_NAV_TAKEOFF (22) is accepted only in GUIDED mode with the motors armed.", true));
+                    rubric.Add(Check("goto", "event_count", "Positions commanded over MAVLink", 15, 3, 0, new Dictionary<string, object> { ["type"] = "mav_goto" },
+                        "SET_POSITION_TARGET_GLOBAL_INT with latitude and longitude in degrees times ten million, and the height above home."));
+                    rubric.Add(Landing(0, 0));
+                    limit = 240;
                     break;
                 }
                 case 10:

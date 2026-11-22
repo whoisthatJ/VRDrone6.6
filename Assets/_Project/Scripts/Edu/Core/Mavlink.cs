@@ -78,7 +78,8 @@ namespace Ushqyr.Edu
         {
             _v = vehicle ?? throw new ArgumentNullException(nameof(vehicle));
             _system = systemId;
-            _udp = new UdpClient(new IPEndPoint(IPAddress.Any, 0));
+            // This PC only: MAVLink has no password, so nothing from the network is listened to.
+            _udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
             _udp.Client.Blocking = false;
             _peers.Add(new IPEndPoint(IPAddress.Parse(groundStationHost), groundStationPort));
             // A small, honest parameter set under the names ArduCopter uses, so the ground station's pages find them.
@@ -108,6 +109,13 @@ namespace Ushqyr.Edu
             _params[name] = value;
         }
 
+        /// <summary>One more place the telemetry is sent to (a program beside the ground station).</summary>
+        public void AddPeer(string host, int port)
+        {
+            var peer = new IPEndPoint(IPAddress.Parse(host), port);
+            if (IPAddress.IsLoopback(peer.Address) && !_peers.Contains(peer)) _peers.Add(peer);
+        }
+
         public float GetParam(string name) => _params.TryGetValue(name, out float v) ? v : float.NaN;
 
         /// <summary>Shows a line of text in the ground station.</summary>
@@ -123,6 +131,7 @@ namespace Ushqyr.Edu
                 try { data = _udp.Receive(ref from); }
                 catch (SocketException) { break; }
                 var sender = new IPEndPoint(from.Address, from.Port);
+                if (!IPAddress.IsLoopback(sender.Address)) continue;
                 if (!_peers.Contains(sender) && _peers.Count < 8) _peers.Add(sender);
                 Parse(data, sender, now);
             }
