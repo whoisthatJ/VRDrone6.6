@@ -78,5 +78,35 @@ namespace Ushqyr.Tests
             StringAssert.EndsWith("Boot.unity", scenes[0].path);
             StringAssert.EndsWith("Menu.unity", scenes[1].path);
         }
+
+        /// <summary>
+        /// A component saved in a scene or a prefab needs a script asset: its class in a file of the class's own name.
+        /// Without one Unity writes a script object ("MonoScript", type 115) into the scene itself; the editor reads
+        /// that, a built player does not, and loading the scene there ends with "the file is corrupted". This is how
+        /// the Strike Range could not be opened in any build between 12 and 22 November 2026.
+        /// </summary>
+        [Test]
+        public void NoSceneOrPrefab_HoldsAScriptObjectOfItsOwn()
+        {
+            var faults = new System.Collections.Generic.List<string>();
+            foreach (string pattern in new[] { "*.unity", "*.prefab" })
+                foreach (string file in System.IO.Directory.GetFiles("Assets/_Project", pattern, System.IO.SearchOption.AllDirectories))
+                {
+                    string className = null;
+                    bool inScript = false;
+                    foreach (string line in System.IO.File.ReadLines(file))
+                    {
+                        if (line.StartsWith("--- !u!"))
+                        {
+                            if (inScript) faults.Add(file + ": " + (className ?? "a script"));
+                            inScript = line.StartsWith("--- !u!115 ");
+                            className = null;
+                        }
+                        else if (inScript && line.StartsWith("  m_ClassName: ")) className = line.Substring(15);
+                    }
+                    if (inScript) faults.Add(file + ": " + (className ?? "a script"));
+                }
+            Assert.IsEmpty(faults, "give each of these classes a file of its own name, then point the components at it:\n" + string.Join("\n", faults));
+        }
     }
 }

@@ -32130,7 +32130,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 669035600}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 806079067}
+  m_Script: {fileID: 11500000, guid: 0ce1e1ceb10196d478cc2f5b65142bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ushqyr.Strike::Ushqyr.Strike.VehicleRunningGear
   wheels:
@@ -40659,7 +40659,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 796324082}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 806079067}
+  m_Script: {fileID: 11500000, guid: 0ce1e1ceb10196d478cc2f5b65142bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ushqyr.Strike::Ushqyr.Strike.VehicleRunningGear
   wheels:
@@ -41136,21 +41136,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!115 &806079067
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: VehicleRunningGear
-  m_Namespace: Ushqyr.Strike
-  m_AssemblyName: Ushqyr.Strike
 --- !u!1 &806563631
 GameObject:
   m_ObjectHideFlags: 0
@@ -49041,7 +49026,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 960923020}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 806079067}
+  m_Script: {fileID: 11500000, guid: 0ce1e1ceb10196d478cc2f5b65142bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ushqyr.Strike::Ushqyr.Strike.VehicleRunningGear
   wheels:
@@ -49582,14 +49567,14 @@ MonoBehaviour:
     ModeOverride: 0
     PhysicalProperties:
       GateFit: 0
-      SensorSize: {x: 0, y: 0}
+      SensorSize: {x: 0.1, y: 0.1}
       LensShift: {x: 0, y: 0}
-      FocusDistance: 0
+      FocusDistance: 0.01
       Iso: 0
       ShutterSpeed: 0
-      Aperture: 0
-      BladeCount: 0
-      Curvature: {x: 0, y: 0}
+      Aperture: 0.7
+      BladeCount: 3
+      Curvature: {x: 0.7, y: 0.7}
       BarrelClipping: 0
       Anamorphism: 0
   BlendHint: 0
@@ -60863,7 +60848,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1172004447}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 806079067}
+  m_Script: {fileID: 11500000, guid: 0ce1e1ceb10196d478cc2f5b65142bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ushqyr.Strike::Ushqyr.Strike.VehicleRunningGear
   wheels:
@@ -69637,7 +69622,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1320542165}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 806079067}
+  m_Script: {fileID: 11500000, guid: 0ce1e1ceb10196d478cc2f5b65142bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ushqyr.Strike::Ushqyr.Strike.VehicleRunningGear
   wheels:
@@ -71989,7 +71974,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1363366403}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 806079067}
+  m_Script: {fileID: 11500000, guid: 0ce1e1ceb10196d478cc2f5b65142bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ushqyr.Strike::Ushqyr.Strike.VehicleRunningGear
   wheels:
@@ -79324,7 +79309,7 @@ MonoBehaviour:
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
-    FieldOfView: 104.82182
+    FieldOfView: 88.50715
     OrthographicSize: 0
     NearClipPlane: 0.02
     FarClipPlane: 2800
@@ -79332,14 +79317,14 @@ MonoBehaviour:
     ModeOverride: 0
     PhysicalProperties:
       GateFit: 0
-      SensorSize: {x: 0, y: 0}
+      SensorSize: {x: 0.1, y: 0.1}
       LensShift: {x: 0, y: 0}
-      FocusDistance: 0
+      FocusDistance: 0.01
       Iso: 0
       ShutterSpeed: 0
-      Aperture: 0
-      BladeCount: 0
-      Curvature: {x: 0, y: 0}
+      Aperture: 0.7
+      BladeCount: 3
+      Curvature: {x: 0.7, y: 0.7}
       BarrelClipping: 0
       Anamorphism: 0
   BlendHint: 0
@@ -80455,7 +80440,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1536593137}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 806079067}
+  m_Script: {fileID: 11500000, guid: 0ce1e1ceb10196d478cc2f5b65142bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ushqyr.Strike::Ushqyr.Strike.VehicleRunningGear
   wheels:
@@ -105337,7 +105322,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2022304763}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 806079067}
+  m_Script: {fileID: 11500000, guid: 0ce1e1ceb10196d478cc2f5b65142bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ushqyr.Strike::Ushqyr.Strike.VehicleRunningGear
   wheels:
@@ -107905,7 +107890,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2067980148}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 806079067}
+  m_Script: {fileID: 11500000, guid: 0ce1e1ceb10196d478cc2f5b65142bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ushqyr.Strike::Ushqyr.Strike.VehicleRunningGear
   wheels:
@@ -108360,14 +108345,14 @@ MonoBehaviour:
     ModeOverride: 0
     PhysicalProperties:
       GateFit: 0
-      SensorSize: {x: 0, y: 0}
+      SensorSize: {x: 0.1, y: 0.1}
       LensShift: {x: 0, y: 0}
-      FocusDistance: 0
+      FocusDistance: 0.01
       Iso: 0
       ShutterSpeed: 0
-      Aperture: 0
-      BladeCount: 0
-      Curvature: {x: 0, y: 0}
+      Aperture: 0.7
+      BladeCount: 3
+      Curvature: {x: 0.7, y: 0.7}
       BarrelClipping: 0
       Anamorphism: 0
   BlendHint: 0
