@@ -425,17 +425,18 @@ namespace Ushqyr.Edu
 
         /// <summary>
         /// The share (percent) of the time in the air with the height between "low" and "high". With "zmin" and "zmax"
-        /// only the part of the flight between those two lines across the course is looked at (the run-in and the
+        /// (and "xmin" and "xmax") only the part of the flight between those lines is looked at (the run-in and the
         /// landing are left out).
         /// </summary>
         private static double HeightInBand(Dictionary<string, object> p, FlightRecording f)
         {
             double ground = Ground(p), low = Json.Num(p, "low", 0), high = Json.Num(p, "high", double.PositiveInfinity);
             double zmin = Json.Num(p, "zmin", double.NegativeInfinity), zmax = Json.Num(p, "zmax", double.PositiveInfinity);
+            double xmin = Json.Num(p, "xmin", double.NegativeInfinity), xmax = Json.Num(p, "xmax", double.PositiveInfinity);
             int n = 0, inside = 0;
             foreach (FlightSample s in f.Samples)
             {
-                if (!InWindow(s, p, f) || !InAir(s, ground) || s.Z < zmin || s.Z > zmax) continue;
+                if (!InWindow(s, p, f) || !InAir(s, ground) || s.Z < zmin || s.Z > zmax || s.X < xmin || s.X > xmax) continue;
                 n++;
                 if (s.Y >= low && s.Y <= high) inside++;
             }

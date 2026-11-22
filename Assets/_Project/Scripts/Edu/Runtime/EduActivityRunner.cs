@@ -182,6 +182,7 @@ namespace Ushqyr.Edu
             ApplyFlightSetup();
             _recorder = _vehicle.GetComponent<EduRecorder>();
             _objects = EduActivityObjects.Build(setup.Objects, _frame, transform, _vehicle.Collision.TrackGeometry, _made);
+            EduNight.Set(setup.Night);
             _canvas = EduUi.Canvas("Activity Screen", 600);
             _canvas.transform.SetParent(transform, false);
             L.Changed += Redraw;
@@ -209,6 +210,7 @@ namespace Ushqyr.Edu
 
         private void OnDestroy()
         {
+            EduNight.Set(false);
             L.Changed -= Redraw;
             foreach (UnityEngine.Object o in _made) if (o != null) Destroy(o);
             if (_vehicle != null)
@@ -299,6 +301,8 @@ namespace Ushqyr.Edu
             _foundBefore = 0;
             _found = null;
             ApplyWeather(true);
+            EduPayload payload = _vehicle.GetComponent<EduPayload>();
+            if (payload != null && payload.enabled) payload.Stock(Activity.Setup.Payloads);
             _recorder.Begin(true);
             _recorder.Note("activity", Activity.Id);
             _recorder.Note("activity_hash", Activity.Hash);

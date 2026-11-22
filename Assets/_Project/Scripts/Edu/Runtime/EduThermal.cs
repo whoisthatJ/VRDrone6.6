@@ -75,6 +75,38 @@ namespace Ushqyr.Edu
     }
 
     /// <summary>
+    /// Night, for a scenario that is flown in the dark (EDU_PLAN §7): the whole picture is turned down and a little
+    /// blue. The thermal view, which sits above it, is not darkened by it: at night it is the way to see.
+    /// </summary>
+    public static class EduNight
+    {
+        private static Volume _volume;
+
+        public static bool On { get; private set; }
+
+        public static void Set(bool on)
+        {
+            if (On == on && (!on || _volume != null)) return;
+            On = on;
+            if (on && _volume == null)
+            {
+                var go = new GameObject("Night");
+                Object.DontDestroyOnLoad(go);
+                _volume = go.AddComponent<Volume>();
+                _volume.isGlobal = true;
+                _volume.priority = 400f;
+                VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                ColorAdjustments colour = profile.Add<ColorAdjustments>(true);
+                colour.postExposure.Override(-3.4f);
+                colour.saturation.Override(-35f);
+                colour.colorFilter.Override(new Color(0.62f, 0.72f, 1f));
+                _volume.sharedProfile = profile;
+            }
+            if (_volume != null) _volume.enabled = on;
+        }
+    }
+
+    /// <summary>
     /// The thermal view: the scene goes dark and colourless, as a cold world looks to a thermal camera, and the
     /// heat sources in it glow white. It is a picture for finding warm things, not a measurement: nothing that is
     /// not marked as a heat source shows as warm, however sunlit it is.

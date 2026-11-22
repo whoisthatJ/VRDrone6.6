@@ -105,6 +105,8 @@ namespace Ushqyr.Edu
         public readonly List<double[]> Path = new List<double[]>();
         public double Speed;
         public bool Loop;
+        /// <summary>A mover sets off this many seconds into the attempt.</summary>
+        public double StartAfter;
     }
 
     /// <summary>A failure or a change of weather at a moment of the attempt.</summary>
@@ -157,6 +159,10 @@ namespace Ushqyr.Edu
         public bool EndOnSteps = true;
         /// <summary>The drone stays on the ground with its motors off for the whole attempt (a controls check).</summary>
         public bool OnTheGround;
+        /// <summary>It is night: the place is dark (a search with the thermal view, a flight by the drone's own light).</summary>
+        public bool Night;
+        /// <summary>How many loads a delivery drone has for the attempt: when one has landed the next is on the hook. 1 when not given.</summary>
+        public int Payloads = 1;
 
         /// <summary>Reads the "setup" of an activity; every fault is reported in words a content author can act on.</summary>
         public static ActivitySetup Parse(Dictionary<string, object> setup, string activityId, Func<string, bool> knownFailure)
@@ -169,6 +175,9 @@ namespace Ushqyr.Edu
             s.Assist = Json.Str(setup, "assist", "");
             s.View = Json.Str(setup, "view", "");
             s.OnTheGround = Json.Flag(setup, "on_the_ground");
+            s.Night = Json.Flag(setup, "night");
+            s.Payloads = (int)Json.Num(setup, "payloads", 1);
+            if (s.Payloads < 1 || s.Payloads > 12) throw new FormatException(where + ": \"payloads\" must be between 1 and 12");
             s.Mode = Json.Str(setup, "mode", "");
             if (s.Mode.Length > 0 && Array.IndexOf(Modes, s.Mode) < 0) throw new FormatException(where + ": \"mode\" must be one of " + string.Join(", ", Modes));
             if (s.Assist.Length > 0 && Array.IndexOf(Assists, s.Assist) < 0) throw new FormatException(where + ": \"assist\" must be one of " + string.Join(", ", Assists));
@@ -203,6 +212,8 @@ namespace Ushqyr.Edu
                 obj.Depth = Json.Num(o, "depth", 0);
                 obj.Speed = Json.Num(o, "speed", 0);
                 obj.Loop = Json.Flag(o, "loop");
+                obj.StartAfter = Json.Num(o, "start_after", 0);
+                if (obj.StartAfter < 0 || obj.StartAfter > 3600) throw new FormatException(where + ": object " + obj.Type + ": \"start_after\" is a number of seconds from 0 to 3600");
                 foreach (object point in Json.Arr(o, "path") ?? new List<object>())
                 {
                     if (!(point is List<object> xyz) || xyz.Count != 3 || !(xyz[0] is double px) || !(xyz[1] is double py) || !(xyz[2] is double pz))

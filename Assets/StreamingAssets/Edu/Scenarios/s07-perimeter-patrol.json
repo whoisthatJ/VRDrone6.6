@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "s07-perimeter-patrol",
+  "number": 7,
+  "kind": "patrol",
+  "title": "Perimeter patrol",
+  "briefing": "Fly the route through the checkpoints (the blue beams) in order and on time: wait at a checkpoint if you are early. Anyone inside the orange ring is an intruder: photograph them (P).",
+  "count": 6,
+  "radius": 45,
+  "height": 16,
+  "spacing": 14
+}

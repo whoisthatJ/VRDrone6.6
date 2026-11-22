@@ -253,6 +253,119 @@ namespace Ushqyr.Tests
             Assert.That(hangar.OpenCells(0, 0, 400).Count * 9, Is.LessThan(8000));
         }
 
+        private static readonly string[] Catalogue = { "field", "hangar", "industrial", "stadium", "expo", "expo_v1", "steppe" };
+
+        private static List<ScenarioTemplate> Templates()
+        {
+            var list = new List<ScenarioTemplate>();
+            foreach (string file in System.IO.Directory.GetFiles(System.IO.Path.Combine(UnityEngine.Application.streamingAssetsPath, "Edu/Scenarios"), "*.json"))
+                list.Add(ScenarioTemplate.Parse(System.IO.File.ReadAllText(file)));
+            list.Sort((a, b) => a.Number.CompareTo(b.Number));
+            return list;
+        }
+
+        private static LocationProfile Profile(string place) =>
+            LocationProfile.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(UnityEngine.Application.streamingAssetsPath, "Edu/Locations", place + ".json")));
+
+        [Test]
+        public void TheTenScenarios_AreOfTheSevenKinds()
+        {
+            List<ScenarioTemplate> templates = Templates();
+            Assert.AreEqual(10, templates.Count);
+            var kinds = new HashSet<string>();
+            for (int i = 0; i < templates.Count; i++)
+            {
+                Assert.AreEqual(i + 1, templates[i].Number);
+                kinds.Add(templates[i].Kind);
+            }
+            // The plan's seven kinds: search, inspection (a structure, a line), fire, flood, patrol, filming (a follow shot, a survey), delivery.
+            Assert.AreEqual(9, kinds.Count);
+            Assert.Throws<FormatException>(() => ScenarioTemplate.Parse("{\"format\": 1, \"id\": \"x\", \"kind\": \"picnic\", \"title\": \"X\"}"));
+            Assert.Throws<FormatException>(() => ScenarioTemplate.Parse("{\"format\": 1, \"id\": \"x\", \"kind\": \"search\", \"title\": \"X\", \"count\": 40}"));
+        }
+
+        [Test]
+        public void EveryScenario_OnEveryPlace_ForThreeSeeds_BuildsAndPassesItsChecks()
+        {
+            List<ScenarioTemplate> templates = Templates();
+            var problems = new List<string>();
+            int built = 0;
+            foreach (string place in Catalogue)
+            {
+                LocationProfile profile = Profile(place);
+                foreach (ScenarioTemplate t in templates)
+                    for (int seed = 1; seed <= 3; seed++)
+                    {
+                        try
+                        {
+                            Dictionary<string, object> scenario = ScenarioBuilder.Build(t, profile, seed);
+                            string problem = ScenarioBuilder.Validate(scenario, profile);
+                            if (problem.Length > 0) problems.Add(t.Id + " on " + place + " seed " + seed + ": " + problem);
+                            else built++;
+                        }
+                        catch (InvalidOperationException e) { problems.Add(t.Id + " on " + place + " seed " + seed + ": " + e.Message); }
+                    }
+            }
+            Assert.AreEqual(0, problems.Count, string.Join("\n", problems));
+            Assert.AreEqual(10 * Catalogue.Length * 3, built);
+        }
+
+        [Test]
+        public void AScenario_IsTheSameForTheSameSeed_AndDifferentForAnother()
+        {
+            ScenarioTemplate hikers = Templates()[0];
+            LocationProfile field = Profile("field");
+            string one = Json.Write(ScenarioBuilder.Build(hikers, field, 7)), again = Json.Write(ScenarioBuilder.Build(hikers, field, 7)), other = Json.Write(ScenarioBuilder.Build(hikers, field, 8));
+            Assert.AreEqual(one, again);
+            Assert.AreNotEqual(one, other);
+            ActivityDefinition a = ActivityDefinition.Parse(one);
+            Assert.AreEqual("scenario", a.Type);
+            Assert.AreEqual("s01-missing-hikers.field.7", a.Id);
+            Assert.AreEqual("field", a.Setup.Place);
+            Assert.AreEqual(5, a.Setup.Objects.FindAll(o => o.Type == "person").Count);
+            // The people keep their distance from each other and from the start, on open ground.
+            List<ActivityObject> people = a.Setup.Objects.FindAll(o => o.Type == "person");
+            for (int i = 0; i < people.Count; i++)
+            {
+                Assert.IsTrue(field.Open(people[i].X, people[i].Z));
+                Assert.That(Math.Sqrt(people[i].X * people[i].X + people[i].Z * people[i].Z), Is.GreaterThan(9.9));
+                for (int k = i + 1; k < people.Count; k++)
+                    Assert.That(Math.Sqrt(Math.Pow(people[i].X - people[k].X, 2) + Math.Pow(people[i].Z - people[k].Z, 2)), Is.GreaterThan(14.9));
+            }
+            // In the hall the same scenario is smaller and flown under the roof.
+            ActivityDefinition hall = ActivityDefinition.Parse(Json.Write(ScenarioBuilder.Build(hikers, Profile("hangar"), 7)));
+            Dictionary<string, object> where = Json.Obj(hall.Raw, "scenario");
+            Assert.That(Json.Num(where, "height", 0), Is.LessThan(13));
+            Assert.That(Json.Num(where, "radius", 0), Is.LessThan(30));
+            // Night is asked of the simulator, and the finds need the thermal view.
+            ActivityDefinition night = ActivityDefinition.Parse(Json.Write(ScenarioBuilder.Build(Templates()[1], field, 1)));
+            Assert.IsTrue(night.Setup.Night);
+            Assert.IsTrue(Json.Flag(night.Criteria[0].Params, "thermal"));
+        }
+
+        [Test]
+        public void EveryTextOfAScenario_IsInTheLanguageSheets()
+        {
+            var have = new HashSet<string>();
+            foreach (string file in System.IO.Directory.GetFiles("Assets/_Project/Localization/Text", "*.tsv"))
+                foreach (string line in System.IO.File.ReadAllLines(file))
+                    if (!line.StartsWith("#") && line.Contains("\t")) have.Add(line.Split('\t')[0]);
+            var missing = new HashSet<string>();
+            foreach (ScenarioTemplate t in Templates())
+                foreach (string place in new[] { "field", "hangar" })
+                {
+                    ActivityDefinition a = ActivityDefinition.Parse(Json.Write(ScenarioBuilder.Build(t, Profile(place), 1)));
+                    if (!have.Contains(a.Title)) missing.Add(a.Title);
+                    if (!have.Contains(a.Briefing)) missing.Add(a.Briefing);
+                    foreach (Criterion c in a.Criteria)
+                    {
+                        if (!have.Contains(c.Label)) missing.Add(c.Label);
+                        if (!string.IsNullOrEmpty(c.Tip) && !have.Contains(c.Tip)) missing.Add(c.Tip);
+                    }
+                }
+            Assert.AreEqual(0, missing.Count, string.Join("\n", missing));
+        }
+
         [Test]
         public void EveryScenarioMeasurement_IsKnown_AndAnEmptyFlightGivesNoCredit()
         {

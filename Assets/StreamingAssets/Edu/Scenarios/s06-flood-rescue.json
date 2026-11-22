@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "s06-flood-rescue",
+  "number": 6,
+  "kind": "flood",
+  "title": "Flood rescue",
+  "briefing": "The water is rising and people are stranded. Fly to each person, stop over them, come down low and drop a rescue kit (B) within 4 m of them. A new kit is on the hook as soon as the last one has landed.",
+  "count": 3,
+  "radius": 45,
+  "height": 14,
+  "spacing": 16
+}

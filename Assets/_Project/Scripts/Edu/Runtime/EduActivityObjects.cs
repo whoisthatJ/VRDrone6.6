@@ -106,7 +106,7 @@ namespace Ushqyr.Edu
                         Shape(PrimitiveType.Capsule, figure, new Vector3(-tall * 0.15f, tall * 0.6f, 0f), new Vector3(tall * 0.06f, tall * 0.18f, tall * 0.06f), paint, cloth, false, 0);
                         if (o.Kind == "wave") figure.gameObject.AddComponent<EduWave>().Arm = shoulder;
                         figure.gameObject.AddComponent<EduHeatSource>().Temperature = 37f;
-                        if (o.Path.Count > 1) holder.gameObject.AddComponent<EduMover>().Configure(o.Path, o.Speed, o.Loop, 0, 0f);
+                        if (o.Path.Count > 1) holder.gameObject.AddComponent<EduMover>().Configure(o.Path, o.Speed, o.Loop, o.StartAfter, 0f);
                         break;
                     }
                     case "vehicle":
@@ -123,7 +123,7 @@ namespace Ushqyr.Edu
                                 Shape(PrimitiveType.Cylinder, car, new Vector3(side * 0.9f, 0.32f, end * length * 0.32f), new Vector3(0.64f, 0.2f, 0.64f), paint, new Color(0.05f, 0.05f, 0.05f), false, 0, new Vector3(0f, 0f, 90f));
                         Transform engine = Shape(PrimitiveType.Cube, car, new Vector3(0f, 0.75f, length * 0.33f), new Vector3(1.5f, 0.35f, length * 0.3f), paint, body, false, 0);
                         engine.gameObject.AddComponent<EduHeatSource>().Temperature = 75f;
-                        if (o.Path.Count > 1) holder.gameObject.AddComponent<EduMover>().Configure(o.Path, o.Speed, o.Loop, 0, 0f);
+                        if (o.Path.Count > 1) holder.gameObject.AddComponent<EduMover>().Configure(o.Path, o.Speed, o.Loop, o.StartAfter, 0f);
                         break;
                     }
                     case "fire":

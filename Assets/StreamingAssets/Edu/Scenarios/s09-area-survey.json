@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "s09-area-survey",
+  "number": 9,
+  "kind": "survey",
+  "title": "Area survey",
+  "briefing": "Photograph the green area for a map: fly straight strips side by side over all of it, at one height, the camera looking straight down.",
+  "count": 1,
+  "radius": 40,
+  "height": 20,
+  "spacing": 14
+}

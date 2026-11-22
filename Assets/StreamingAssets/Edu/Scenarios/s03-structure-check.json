@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "s03-structure-check",
+  "number": 3,
+  "kind": "structure",
+  "title": "Structure check",
+  "briefing": "The mast has marked defects on its sides, at different heights. Photograph each one (P) from 4 to 9 m, level with it, with the mark in the middle of the picture. Do not touch the mast.",
+  "count": 4,
+  "radius": 40,
+  "height": 20,
+  "spacing": 14
+}

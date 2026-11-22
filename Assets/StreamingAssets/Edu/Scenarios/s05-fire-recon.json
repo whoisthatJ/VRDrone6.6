@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "s05-fire-recon",
+  "number": 5,
+  "kind": "fire",
+  "title": "Fire recon",
+  "briefing": "There is fire in the area. Find every seat of fire by its smoke and mark it (F) from outside its orange ring. Then fly once round the whole fire area, outside the rings.",
+  "count": 3,
+  "radius": 45,
+  "height": 18,
+  "spacing": 16
+}

@@ -4920,6 +4920,254 @@ MonoBehaviour:
     m_Localized: 'Nothing new here. Found: {0} of {1}'
     m_Metadata:
       m_Items: []
+  - m_Id: 7032408506105856
+    m_Localized: Missing hikers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408577409024
+    m_Localized: Five hikers did not come back. Search the area inside the blue line. When you see a person, put them in the middle of the picture and mark them (F). Then come back and land.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408577409025
+    m_Localized: Night search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408577409026
+    m_Localized: 'It is dark and people are still out there. Switch on the thermal view (H): a warm body glows in it. Search the area inside the blue line and mark each person (F).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408577409027
+    m_Localized: Structure check
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408577409028
+    m_Localized: The mast has marked defects on its sides, at different heights. Photograph each one (P) from 4 to 9 m, level with it, with the mark in the middle of the picture. Do not touch the mast.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408577409029
+    m_Localized: Line patrol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603328
+    m_Localized: 'Fly along the line of poles from the first to the last, 8 m to its side. Some poles carry a marked fault near the top: stop abreast, face the pole and photograph the fault (P).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603329
+    m_Localized: Fire recon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603330
+    m_Localized: There is fire in the area. Find every seat of fire by its smoke and mark it (F) from outside its orange ring. Then fly once round the whole fire area, outside the rings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603331
+    m_Localized: Flood rescue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603332
+    m_Localized: The water is rising and people are stranded. Fly to each person, stop over them, come down low and drop a rescue kit (B) within 4 m of them. A new kit is on the hook as soon as the last one has landed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603333
+    m_Localized: Perimeter patrol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603334
+    m_Localized: 'Fly the route through the checkpoints (the blue beams) in order and on time: wait at a checkpoint if you are early. Anyone inside the orange ring is an intruder: photograph them (P).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603335
+    m_Localized: Follow shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603336
+    m_Localized: A walker goes from one blue mark to the other and back. Fly beside them at their speed and keep them in the picture all the way, with smooth sticks. The film starts when they set off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603337
+    m_Localized: Area survey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603338
+    m_Localized: 'Photograph the green area for a map: fly straight strips side by side over all of it, at one height, the camera looking straight down.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603339
+    m_Localized: Parcel run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603340
+    m_Localized: 'Carry the parcel to the pad at the far side. The red volumes are closed air: fly round them. Stop over the pad, come down low, and drop the parcel (B) on it. Then fly back and land.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603341
+    m_Localized: Area covered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603342
+    m_Localized: Battery left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603343
+    m_Localized: Checkpoints reached on time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603344
+    m_Localized: Defects photographed from 4 to 9 m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603345
+    m_Localized: Edge of the fire flown round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603346
+    m_Localized: False reports
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603347
+    m_Localized: Faults photographed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603348
+    m_Localized: Height kept within 3 m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603349
+    m_Localized: Intruders photographed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603350
+    m_Localized: Keeping 8 m from the line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603351
+    m_Localized: Kits set down within 4 m of a person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603352
+    m_Localized: Line flown along
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603353
+    m_Localized: Parcel within 2.5 m of the mark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603354
+    m_Localized: People found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603355
+    m_Localized: Seats of fire located
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603356
+    m_Localized: Subject in the picture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603357
+    m_Localized: Time inside a no-fly zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603358
+    m_Localized: Time too near the fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603359
+    m_Localized: Touching the mast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603360
+    m_Localized: 'Switch the thermal view on (H): a person glows in it. Fly the whole area in strips, then mark each one in the middle of the picture.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603361
+    m_Localized: Fly the whole area in strips, look down at an angle, and mark each person in the middle of the picture.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603362
+    m_Localized: 'Mark only when the person is in the middle of the picture: a mark at nothing sends the rescuers the wrong way.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603363
+    m_Localized: Stop level with the mark, 4 to 9 m from it, with the mark in the middle of the picture, then take the photo (P).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603364
+    m_Localized: 'Keep your distance from the mast: move sideways round it, never towards it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603365
+    m_Localized: Fly the whole line from the first pole to the last, beside it, never over it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603366
+    m_Localized: Pick a mark on the ground 8 m from the poles and fly along it; small early corrections keep the distance.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603367
+    m_Localized: A fault is a marked patch near the top of a pole. Stop abreast of it, turn to face the pole, and photograph the patch (P).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603368
+    m_Localized: Smoke shows where a seat is. From outside the orange ring, put the flames in the middle of the picture and mark them (F).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603369
+    m_Localized: Fly all the way round the fire area, a steady distance outside the orange rings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603370
+    m_Localized: The air over a fire is hot and rough. Stay outside the orange rings, however good the view from inside.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603371
+    m_Localized: 'Come to a stop over the person, low, and only then let the kit go (B): a kit dropped on the move lands far ahead.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603372
+    m_Localized: The load costs battery. Take the people in the order of a short round trip.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603373
+    m_Localized: 'A patrol keeps to its times: fly at a steady speed, and wait at a checkpoint if you are early.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603374
+    m_Localized: Anyone inside the orange ring is an intruder. Turn to them, tilt the camera until they are in the middle of the picture, zoom in if you need to, and take the photo (P).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603375
+    m_Localized: Fly beside the walker at their speed, 8 to 15 m away, camera tilted down at them; follow with small, early movements.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603376
+    m_Localized: A film shot is spoiled by jerks. Move the sticks slowly, and let the drone settle before you correct again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603377
+    m_Localized: Fly straight strips side by side, each a little less than the picture's width from the last, right across the green area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603378
+    m_Localized: A map is made of pictures taken from one height. Hold the height with the altitude hold and leave the left stick alone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603379
+    m_Localized: Stop over the mark, come down low, and let the parcel go (B) only when the drone is still.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603380
+    m_Localized: The red volumes are closed air. Plan a way round them before you take off; cutting a corner costs more than it saves.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603381
+    m_Localized: A heavy drone drinks its battery. Fly the short way round, at a steady speed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7032408581603382
+    m_Localized: 'Plan the route before you take off: the shortest way through all the points.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

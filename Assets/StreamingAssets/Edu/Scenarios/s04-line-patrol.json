@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "s04-line-patrol",
+  "number": 4,
+  "kind": "line",
+  "title": "Line patrol",
+  "briefing": "Fly along the line of poles from the first to the last, 8 m to its side. Some poles carry a marked fault near the top: stop abreast, face the pole and photograph the fault (P).",
+  "count": 3,
+  "radius": 50,
+  "height": 16,
+  "spacing": 14
+}

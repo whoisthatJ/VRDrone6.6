@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "s01-missing-hikers",
+  "number": 1,
+  "kind": "search",
+  "title": "Missing hikers",
+  "briefing": "Five hikers did not come back. Search the area inside the blue line. When you see a person, put them in the middle of the picture and mark them (F). Then come back and land.",
+  "count": 5,
+  "radius": 50,
+  "height": 18,
+  "spacing": 15
+}

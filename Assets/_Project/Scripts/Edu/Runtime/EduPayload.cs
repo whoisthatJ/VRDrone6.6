@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using Ushqyr.Flight;
 using Ushqyr.Vehicle;
@@ -150,6 +151,23 @@ namespace Ushqyr.Edu
         {
             if (_vehicle != null) _vehicle.Respawned -= Reload;
             if (_dropped != null) Destroy(_dropped);
+            foreach (GameObject box in _left)
+                if (box != null) Destroy(box);
+            _left.Clear();
+        }
+
+        /// <summary>Loads still to come after the one on the hook (a scenario with several kits to deliver).</summary>
+        public int Kits { get; private set; }
+        private readonly List<GameObject> _left = new List<GameObject>();
+
+        /// <summary>A new attempt with so many loads in all: the first is on the hook, what was left lying is cleared away.</summary>
+        public void Stock(int loads)
+        {
+            foreach (GameObject box in _left)
+                if (box != null) Destroy(box);
+            _left.Clear();
+            Kits = Mathf.Max(0, loads - 1);
+            Reload();
         }
 
         /// <summary>A new box on the hook: the drone is heavy again.</summary>
@@ -255,6 +273,13 @@ namespace Ushqyr.Edu
             RestedAt = _body.position;
             EduRecorder recorder = GetComponent<EduRecorder>();
             if (recorder != null) recorder.Event("payload_landed", Where(_body.position));
+            // More to deliver: this one stays where it lies, the next is on the hook.
+            if (Kits <= 0) return;
+            Kits--;
+            Destroy(_body);
+            _left.Add(_dropped);
+            _dropped = null;
+            Reload();
         }
     }
 }

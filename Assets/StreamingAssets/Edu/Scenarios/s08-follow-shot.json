@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "s08-follow-shot",
+  "number": 8,
+  "kind": "follow",
+  "title": "Follow shot",
+  "briefing": "A walker goes from one blue mark to the other and back. Fly beside them at their speed and keep them in the picture all the way, with smooth sticks. The film starts when they set off.",
+  "count": 1,
+  "radius": 40,
+  "height": 14,
+  "spacing": 14
+}

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "s02-night-search",
+  "number": 2,
+  "kind": "search",
+  "title": "Night search",
+  "briefing": "It is dark and people are still out there. Switch on the thermal view (H): a warm body glows in it. Search the area inside the blue line and mark each person (F).",
+  "count": 4,
+  "radius": 45,
+  "height": 18,
+  "spacing": 15,
+  "night": true
+}

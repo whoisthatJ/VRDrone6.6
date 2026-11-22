@@ -14,9 +14,10 @@ namespace Ushqyr.Edu
     /// whenever the exercise changes.
     /// <para>Commands, in order: <c>takeoff</c> (height), <c>goto</c> ([x, y, z] in the activity's frame, with
     /// <c>heading</c> and <c>speed</c>), <c>heading</c> alone (turn on the spot), <c>orbit</c> ([x, z] with
-    /// <c>radius</c> and <c>speed</c>), <c>hold</c> (stop here), <c>hand</c> (x, y, z: flown there on the sticks, for when positioning is lost), <c>land</c>, <c>gimbal</c> (tilt), <c>zoom</c>, <c>photo</c>, <c>mark</c>, <c>thermal</c> (on or off), <c>sticks</c>
+    /// <c>radius</c> and <c>speed</c>), <c>hold</c> (stop here), <c>hand</c> (x, y, z: flown there on the sticks, for when positioning is lost), <c>land</c>, <c>gimbal</c> (tilt), <c>zoom</c>, <c>photo</c>, <c>mark</c>, <c>thermal</c> (on or off), <c>drop</c> (the load), <c>sticks</c>
     /// ({throttle, yaw, pitch, roll}). Each waits for <c>wait</c> seconds, <c>until_step</c> N steps are done, or
-    /// <c>until_landed</c> or <c>until_near</c> (within a metre of the point), and gives up after a minute.</para>
+    /// <c>until_landed</c>, <c>until_near</c> (within a metre of the point) or <c>until_clock</c> (a second of the attempt),
+    /// and gives up after a minute.</para>
     /// </summary>
     public sealed class EduReferencePilot : MonoBehaviour
     {
@@ -77,6 +78,10 @@ namespace Ushqyr.Edu
                     if (Json.Flag(c, "mark")) gimbal.Mark();
                     if (c.ContainsKey("thermal")) gimbal.SetThermal(Json.Flag(c, "thermal"));
                 }
+
+                // The load: let go of.
+                EduPayload payload = _vehicle.GetComponent<EduPayload>();
+                if (payload != null && payload.enabled && Json.Flag(c, "drop")) payload.Drop();
 
                 byHand = c.ContainsKey("hand") && Json.Arr(c, "hand") is List<object> h && h.Count == 3 && h[0] is double && h[1] is double && h[2] is double;
                 if (byHand)
@@ -156,7 +161,8 @@ namespace Ushqyr.Edu
                 float waited = 0f, wait = (float)Json.Num(c, "wait", 0);
                 int untilStep = (int)Json.Num(c, "until_step", -1);
                 bool untilLanded = Json.Flag(c, "until_landed"), untilNear = Json.Flag(c, "until_near");
-                while (_runner != null && _runner.State == EduActivityRunner.Phase.Flying && waited < 60f)
+                double untilClock = Json.Num(c, "until_clock", -1);
+                while (_runner != null && _runner.State == EduActivityRunner.Phase.Flying && (waited < 60f || (untilClock >= 0 && waited < 240f)))
                 {
                     if (untilStep >= 0)
                     {
@@ -165,6 +171,11 @@ namespace Ushqyr.Edu
                     else if (untilLanded)
                     {
                         if (flight != null && flight.Autopilot.Landed) break;
+                    }
+                    else if (untilClock >= 0)
+                    {
+                        // A moment of the attempt's own clock (something in the scenario happens then).
+                        if (_runner.Clock >= untilClock) break;
                     }
                     else if (untilNear)
                     {
@@ -191,7 +202,7 @@ namespace Ushqyr.Edu
                     waited += Time.deltaTime;
                     yield return null;
                 }
-                if (waited >= 60f)
+                if (waited >= 60f && untilClock < 0)
                 {
                     Problem = "a command did not finish in a minute: " + Json.Write(c);
                     break;

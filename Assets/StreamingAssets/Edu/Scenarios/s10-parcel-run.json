@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "s10-parcel-run",
+  "number": 10,
+  "kind": "parcel",
+  "title": "Parcel run",
+  "briefing": "Carry the parcel to the pad at the far side. The red volumes are closed air: fly round them. Stop over the pad, come down low, and drop the parcel (B) on it. Then fly back and land.",
+  "count": 2,
+  "radius": 55,
+  "height": 16,
+  "spacing": 14
+}

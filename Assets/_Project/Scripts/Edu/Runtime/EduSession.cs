@@ -89,7 +89,76 @@ namespace Ushqyr.Edu
         }
 
         /// <summary>Reads the shipped activities again the next time they are asked for (their files were changed).</summary>
-        public static void ReloadActivities() => _activities = null;
+        public static void ReloadActivities()
+        {
+            _activities = null;
+            _scenarios = null;
+            Places.Clear();
+        }
+
+        private static List<ScenarioTemplate> _scenarios;
+        private static readonly Dictionary<string, LocationProfile> Places = new Dictionary<string, LocationProfile>();
+
+        /// <summary>The ready scenarios (EDU_PLAN §7), in the order of their numbers. A file that does not pass its checks is reported and left out.</summary>
+        public static IReadOnlyList<ScenarioTemplate> Scenarios
+        {
+            get
+            {
+                if (_scenarios != null) return _scenarios;
+                _scenarios = new List<ScenarioTemplate>();
+                string folder = Path.Combine(Application.streamingAssetsPath, "Edu/Scenarios");
+                if (!Directory.Exists(folder)) return _scenarios;
+                foreach (string file in Directory.GetFiles(folder, "*.json"))
+                {
+                    try { _scenarios.Add(ScenarioTemplate.Parse(File.ReadAllText(file))); }
+                    catch (FormatException e) { Debug.LogError("[Edu] " + Path.GetFileName(file) + " was left out: " + e.Message); }
+                }
+                _scenarios.Sort((a, b) => a.Number != b.Number ? a.Number.CompareTo(b.Number) : string.CompareOrdinal(a.Id, b.Id));
+                return _scenarios;
+            }
+        }
+
+        /// <summary>What is known of a place for laying a scenario out there; null for a place that was never scanned.</summary>
+        public static LocationProfile Place(string place)
+        {
+            if (string.IsNullOrEmpty(place)) return null;
+            if (Places.TryGetValue(place, out LocationProfile known)) return known;
+            string file = Path.Combine(Application.streamingAssetsPath, "Edu/Locations", place + ".json");
+            LocationProfile profile = null;
+            if (File.Exists(file))
+            {
+                try { profile = LocationProfile.Parse(File.ReadAllText(file)); }
+                catch (FormatException e) { Debug.LogError("[Edu] the profile of " + place + ": " + e.Message); }
+            }
+            Places[place] = profile;
+            return profile;
+        }
+
+        /// <summary>
+        /// One concrete scenario: the template laid out on the place for the seed. Null, with the reason, when it does
+        /// not fit there.
+        /// </summary>
+        public static ActivityDefinition Scenario(ScenarioTemplate template, string place, int seed, out string problem)
+        {
+            problem = "";
+            LocationProfile profile = Place(place);
+            if (profile == null)
+            {
+                problem = "the place \"" + place + "\" has not been scanned";
+                return null;
+            }
+            try
+            {
+                Dictionary<string, object> built = ScenarioBuilder.Build(template, profile, seed);
+                problem = ScenarioBuilder.Validate(built, profile);
+                return problem.Length == 0 ? ActivityDefinition.Parse(Json.Write(built)) : null;
+            }
+            catch (InvalidOperationException e)
+            {
+                problem = e.Message;
+                return null;
+            }
+        }
 
         /// <summary>Every activity shipped with the program, by id. A file that does not pass its checks is reported and left out.</summary>
         public static IReadOnlyDictionary<string, ActivityDefinition> Activities
