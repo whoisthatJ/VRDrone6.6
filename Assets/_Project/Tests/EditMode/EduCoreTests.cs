@@ -544,6 +544,23 @@ namespace Ushqyr.Tests
                 Reports.Gradebook(j, key => key, "", new DateTime(2026, 11, 22)).Save(plain);
                 Assert.Greater(withDays.Length, plain.Length, "the attendance sheet is in the file");
 
+                // The room: seats have places, and two seats change places rather than share one.
+                Assert.AreEqual(0, store.SeatPlaces().Count);
+                store.PlaceSeat("PC-07", 1, 2);
+                store.PlaceSeat("PC-08", 3, 6);
+                store.PlaceSeat("PC-09", 1, 2);
+                Dictionary<string, KeyValuePair<int, int>> places = store.SeatPlaces();
+                Assert.AreEqual(new KeyValuePair<int, int>(1, 2), places["PC-09"]);
+                Assert.IsFalse(places.ContainsKey("PC-07"), "PC-09 had no place to give back: PC-07 is off the map");
+                store.PlaceSeat("PC-08", 1, 2);
+                places = store.SeatPlaces();
+                Assert.AreEqual(new KeyValuePair<int, int>(1, 2), places["PC-08"]);
+                Assert.AreEqual(new KeyValuePair<int, int>(3, 6), places["PC-09"], "they changed places");
+                store.PlaceSeat("PC-08", 0, 0);
+                Assert.IsFalse(store.SeatPlaces().ContainsKey("PC-08"));
+                Assert.Throws<ArgumentException>(() => store.PlaceSeat("PC-08", 9, 1));
+                Assert.Throws<ArgumentException>(() => store.PlaceSeat("PC-08", 0, 3));
+
                 // The teacher's password and the school's name.
                 Assert.IsFalse(store.HasTeacherPassword);
                 Assert.IsFalse(store.CheckTeacherPassword(""), "no password set: nothing opens the console");

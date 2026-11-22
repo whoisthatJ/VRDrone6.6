@@ -4872,6 +4872,34 @@ MonoBehaviour:
     m_Localized: 'Three things go wrong on this flight. At the far box the battery drops: come straight home. Over the pad the positioning is lost and a wind gets up: the drone no longer holds its place, so hold it there yourself with the right stick. Then a motor weakens: land at once and gently. Read the top of the screen and do not hurry more than you must.'
     m_Metadata:
       m_Items: []
+  - m_Id: 6991151058649088
+    m_Localized: 'View: the room'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6991151071232000
+    m_Localized: 'View: a list'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6991151071232001
+    m_Localized: the front of the room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6991151071232002
+    m_Localized: 'Row: not set'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6991151071232003
+    m_Localized: 'Row from the front: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6991151071232004
+    m_Localized: 'Place: not set'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6991151071232005
+    m_Localized: 'Place in the row: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

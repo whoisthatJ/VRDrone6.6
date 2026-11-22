@@ -337,3 +337,10 @@ Wind: as the exercise says	Жел: жаттығуда көрсетілгенде
 The school's logo is printed on the PDF reports.	Мектеп логотипі PDF есептерде басылады.	Логотип школы печатается на PDF-отчётах.
 For a logo on the PDF reports, put a picture named logo.png or logo.jpg into the class data folder.	PDF есептерде логотип болуы үшін сынып деректері қалтасына logo.png немесе logo.jpg атты суретті салыңыз.	Чтобы на PDF-отчётах был логотип, положите картинку с именем logo.png или logo.jpg в папку данных класса.
 Open the class data folder	Сынып деректері қалтасын ашу	Открыть папку данных класса
+View: the room	Көрініс: бөлме	Вид: класс
+View: a list	Көрініс: тізім	Вид: список
+the front of the room	бөлменің алдыңғы жағы	передняя часть класса
+Row: not set	Қатар: көрсетілмеген	Ряд: не задан
+Row from the front: {0}	Алдыңғы жақтан қатар: {0}	Ряд от доски: {0}
+Place: not set	Орын: көрсетілмеген	Место: не задано
+Place in the row: {0}	Қатардағы орын: {0}	Место в ряду: {0}

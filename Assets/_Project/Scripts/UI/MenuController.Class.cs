@@ -30,7 +30,7 @@ namespace Ushqyr.UI
 
         private readonly List<SeatTile> _tiles = new List<SeatTile>();
         private string _classSeat = "", _classTarget = "";
-        private bool _classLock;
+        private bool _classLock, _classRoom;
         private int _classWind;
         private static readonly int[] WindChoices = { 0, 3, 6, 9, 12 };
 
@@ -118,8 +118,15 @@ namespace Ushqyr.UI
             string code = room.Code.Length == 6 ? room.Code.Substring(0, 3) + " " + room.Code.Substring(3) : room.Code;
             UiKit.Label(p, L.F("Code: {0}", code), new Vector2(Margin, -120f), new Vector2(360f, 60f), 40f, TextAlignmentOptions.MidlineLeft, UiKit.AccentColor);
             UiKit.Label(p, L.F("Address: {0}", LocalAddresses() + " : " + room.Host.Port) + "      " + L.F("Seats: {0} of {1}", connected, seats.Count) + "      " +
-                           L.F("Results received: {0}", room.Stored), new Vector2(Margin + 370f, -120f), new Vector2(ContentWidth - 370f, 60f), 22f, TextAlignmentOptions.MidlineLeft,
+                           L.F("Results received: {0}", room.Stored), new Vector2(Margin + 370f, -120f), new Vector2(ContentWidth - 370f - 250f, 60f), 20f, TextAlignmentOptions.MidlineLeft,
                 UiKit.DimTextColor);
+            // The seats as a list, or where they stand in the room.
+            UiKit.Button(p, _classRoom ? L.T("View: the room") : L.T("View: a list"), new Vector2(Width - Margin - 240f, -120f), new Vector2(240f, 56f), () =>
+            {
+                _classRoom = !_classRoom;
+                _tPage = 0;
+                ShowTeacherClass();
+            }, 22f);
 
             float bw = (ContentWidth - 4f * 10f) / 5f, by = -190f;
             UiKit.Button(p, L.T("Start an exercise"), new Vector2(Margin, by), new Vector2(bw, 60f), () => { _classTarget = ""; ShowClassStart(); }, 22f);
@@ -141,8 +148,32 @@ namespace Ushqyr.UI
             if (_tArmed == -1) UiKit.SetButtonColor(close, new Color(0.42f, 0.2f, 0.16f, 1f));
 
             // The seats: six across, three down.
-            const int cols = 6, perPage = 18;
-            float tw = (ContentWidth - (cols - 1) * 10f) / cols, ph = tw * 9f / 16f, th = ph + 58f;
+            const int cols = EduStore.RoomColumns;
+            bool asRoom = _classRoom;
+            int perPage = asRoom ? EduStore.RoomRows * cols : 18;
+            float tw = (ContentWidth - (cols - 1) * 10f) / cols, ph = asRoom ? 76f : tw * 9f / 16f, th = asRoom ? 120f : ph + 58f;
+            // In the room view a seat stands at its own place; seats with no place yet fill the free places from the back.
+            var cell = new Dictionary<string, int>();
+            if (asRoom)
+            {
+                var taken = new HashSet<int>();
+                foreach (KeyValuePair<string, KeyValuePair<int, int>> place in store.SeatPlaces())
+                {
+                    int at = (place.Value.Key - 1) * cols + place.Value.Value - 1;
+                    cell[place.Key] = at;
+                    taken.Add(at);
+                }
+                int free = perPage - 1;
+                foreach (ClassSeatInfo seat in seats)
+                {
+                    if (cell.ContainsKey(seat.Name)) continue;
+                    while (free >= 0 && taken.Contains(free)) free--;
+                    if (free < 0) break;
+                    cell[seat.Name] = free;
+                    taken.Add(free);
+                }
+                UiKit.Label(p, L.T("the front of the room"), new Vector2(Margin, -246f), new Vector2(ContentWidth, 18f), 14f, TextAlignmentOptions.Midline, UiKit.DimTextColor);
+            }
             int pages = Mathf.Max(1, (seats.Count + perPage - 1) / perPage);
             _tPage = Mathf.Clamp(_tPage, 0, pages - 1);
             if (seats.Count == 0)
@@ -152,25 +183,27 @@ namespace Ushqyr.UI
             {
                 ClassSeatInfo seat = seats[i];
                 int k = i - _tPage * perPage;
-                var pos = new Vector2(Margin + (k % cols) * (tw + 10f), -262f - (k / cols) * (th + 8f));
+                if (asRoom && !cell.TryGetValue(seat.Name, out k)) continue;
+                var pos = new Vector2(Margin + (k % cols) * (tw + 10f), (asRoom ? -266f : -262f) - (k / cols) * (th + (asRoom ? 4f : 8f)));
                 Button tile = UiKit.Button(p, "", pos, new Vector2(tw, th), () => { _classSeat = seat.Name; _tText = ""; ShowClassSeat(); }, 20f);
                 UiKit.SetButtonColor(tile, new Color(0.1f, 0.11f, 0.14f, 1f));
-                RectTransform pictureBox = UiKit.Rect(tile.transform, "Picture", new Vector2(3f, -3f), new Vector2(tw - 6f, ph - 3f));
+                float pictureW = asRoom ? ph * 16f / 9f : tw - 6f;
+                RectTransform pictureBox = UiKit.Rect(tile.transform, "Picture", new Vector2((tw - pictureW) * 0.5f, -3f), new Vector2(pictureW, ph - 3f));
                 var raw = pictureBox.gameObject.AddComponent<RawImage>();
                 raw.raycastTarget = false;
                 raw.color = Color.black;
                 var t = new SeatTile
                 {
                     Seat = seat.Name, Picture = raw, Frame = (Image)tile.targetGraphic,
-                    Who = UiKit.Label(tile.transform, "", new Vector2(8f, -ph), new Vector2(tw - 16f, 28f), 19f, TextAlignmentOptions.MidlineLeft),
-                    State = UiKit.Label(tile.transform, "", new Vector2(8f, -ph - 27f), new Vector2(tw - 16f, 28f), 18f, TextAlignmentOptions.MidlineLeft),
+                    Who = UiKit.Label(tile.transform, "", new Vector2(8f, -ph), new Vector2(tw - 16f, asRoom ? 21f : 28f), asRoom ? 16f : 19f, TextAlignmentOptions.MidlineLeft),
+                    State = UiKit.Label(tile.transform, "", new Vector2(8f, -ph - (asRoom ? 20f : 27f)), new Vector2(tw - 16f, asRoom ? 21f : 28f), asRoom ? 15f : 18f, TextAlignmentOptions.MidlineLeft),
                 };
                 t.Who.raycastTarget = t.State.raycastTarget = false;
                 _tiles.Add(t);
             }
             RefreshTiles();
             TeacherNote(p);
-            TeacherPager(p, pages, ShowTeacherClass);
+            if (!asRoom) TeacherPager(p, pages, ShowTeacherClass);
             StartCoroutine(ClassWatch(p, seats.Count));
         }
 
@@ -307,6 +340,25 @@ namespace Ushqyr.UI
             RefreshTiles();
             tile.Frame.color = Color.black;
             UiKit.Label(p, seat.Name + "      " + seat.Address, new Vector2(Margin, -125f - ph - 94f), new Vector2(pw, 36f), 20f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
+            // Where this seat stands in the room (for the room view): the row from the front, and the place in the row.
+            EduStore classData = Students(out _);
+            if (classData != null)
+            {
+                classData.SeatPlaces().TryGetValue(seatName, out KeyValuePair<int, int> place);
+                int seatRow = place.Key, seatColumn = place.Value;
+                UiKit.Button(p, seatRow == 0 ? L.T("Row: not set") : L.F("Row from the front: {0}", seatRow), new Vector2(Margin, -125f - ph - 140f), new Vector2(pw / 2f - 5f, 56f), () =>
+                {
+                    int next = (seatRow + 1) % (EduStore.RoomRows + 1);
+                    classData.PlaceSeat(seatName, next, next == 0 ? 0 : Mathf.Max(1, seatColumn));
+                    ShowClassSeat();
+                }, 22f);
+                UiKit.Button(p, seatColumn == 0 ? L.T("Place: not set") : L.F("Place in the row: {0}", seatColumn), new Vector2(Margin + pw / 2f + 5f, -125f - ph - 140f), new Vector2(pw / 2f - 5f, 56f), () =>
+                {
+                    int next = seatColumn % EduStore.RoomColumns + 1;
+                    classData.PlaceSeat(seatName, Mathf.Max(1, seatRow), next);
+                    ShowClassSeat();
+                }, 22f);
+            }
 
             float x = Margin + pw + 30f, w = ContentWidth - pw - 30f, half = (w - 10f) / 2f, y = -125f;
             void Two(string a, Action doA, string b, Action doB)

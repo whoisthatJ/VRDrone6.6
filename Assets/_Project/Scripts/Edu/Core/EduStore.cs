@@ -378,6 +378,49 @@ namespace Ushqyr.Edu
             return n;
         }
 
+        // ------------------------------------------------------------ the room
+
+        /// <summary>The room is at most this many rows of this many places.</summary>
+        public const int RoomRows = 5, RoomColumns = 6;
+
+        /// <summary>
+        /// Puts a seat at a place in the room (row 1 is the front; 0, 0 takes it off the map). A seat already at that
+        /// place changes places with it.
+        /// </summary>
+        public void PlaceSeat(string seatName, int row, int column)
+        {
+            seatName = (seatName ?? "").Trim();
+            if (seatName.Length == 0) throw new ArgumentException("a seat needs a name");
+            if (row < 0 || row > RoomRows || column < 0 || column > RoomColumns || (row == 0) != (column == 0)) throw new ArgumentException("no such place in the room");
+            Dictionary<string, KeyValuePair<int, int>> places = SeatPlaces();
+            places.TryGetValue(seatName, out KeyValuePair<int, int> old);
+            _db.Sql.Execute("begin");
+            try
+            {
+                if (row > 0)
+                    foreach (KeyValuePair<string, KeyValuePair<int, int>> other in places)
+                        if (other.Key != seatName && other.Value.Key == row && other.Value.Value == column)
+                            _db.Sql.Execute("update seats set row = ?2, col = ?3 where name = ?1", other.Key, old.Key == 0 ? null : (object)(long)old.Key, old.Key == 0 ? null : (object)(long)old.Value);
+                _db.Sql.Execute("insert into seats(name, row, col) values(?1, ?2, ?3) on conflict(name) do update set row = excluded.row, col = excluded.col",
+                    seatName, row == 0 ? null : (object)(long)row, row == 0 ? null : (object)(long)column);
+                _db.Sql.Execute("commit");
+            }
+            catch
+            {
+                _db.Sql.Execute("rollback");
+                throw;
+            }
+        }
+
+        /// <summary>The seats that have a place in the room: name to (row, column).</summary>
+        public Dictionary<string, KeyValuePair<int, int>> SeatPlaces()
+        {
+            var places = new Dictionary<string, KeyValuePair<int, int>>();
+            foreach (object[] r in _db.Sql.Query("select name, row, col from seats where row is not null and col is not null"))
+                places[(string)r[0]] = new KeyValuePair<int, int>((int)(long)r[1], (int)(long)r[2]);
+            return places;
+        }
+
         // ------------------------------------------------------------ tournaments
 
         /// <summary>
