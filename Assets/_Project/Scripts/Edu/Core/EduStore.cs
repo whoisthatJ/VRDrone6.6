@@ -58,6 +58,10 @@ namespace Ushqyr.Edu
         /// <summary>The lesson plan it came from (its name), and its place in that plan; empty and 0 when given on its own.</summary>
         public string Lesson = "";
         public int Position;
+        /// <summary>The assist the teacher sets for it: "position", "altitude" or "off"; empty leaves the exercise's own.</summary>
+        public string Assist = "";
+        /// <summary>The steady wind the teacher sets for it, m/s; below 0 leaves the exercise's own weather.</summary>
+        public double Wind = -1;
     }
 
     /// <summary>A lesson plan: activities in the order they are to be done.</summary>
@@ -219,8 +223,12 @@ namespace Ushqyr.Edu
         /// people, it replaces the earlier one (the attempt count starts afresh). A copy of the activity is kept with
         /// it, so the class database says exactly what was assigned.
         /// </summary>
-        public long Assign(ActivityDefinition activity, long? groupId, long? userId, int attemptLimit = 0, string lesson = null, int position = 0)
+        public long Assign(ActivityDefinition activity, long? groupId, long? userId, int attemptLimit = 0, string lesson = null, int position = 0,
+            string assist = null, double wind = -1)
         {
+            assist = assist ?? "";
+            if (assist != "" && assist != "position" && assist != "altitude" && assist != "off") throw new ArgumentException("the assist is position, altitude, off, or left to the exercise");
+            if (wind > 25) throw new ArgumentException("the wind is at most 25 m/s");
             if (activity == null) throw new ArgumentNullException(nameof(activity));
             if (groupId != null && userId != null) throw new ArgumentException("an assignment is for a group or for one student, not both");
             if (attemptLimit < 0 || attemptLimit > 99) throw new ArgumentException("the attempt limit is 0 (no limit) to 99");
@@ -233,7 +241,7 @@ namespace Ushqyr.Edu
                 foreach (Assignment old in Assignments())
                     if (old.ActivityId == activity.Id && old.GroupId == groupId && old.UserId == userId)
                         _db.Sql.Execute("delete from assignments where id = ?1", old.Id);
-                var settings = new Dictionary<string, object> { ["attempts"] = (double)attemptLimit, ["lesson"] = lesson ?? "", ["position"] = (double)position };
+                var settings = new Dictionary<string, object> { ["attempts"] = (double)attemptLimit, ["lesson"] = lesson ?? "", ["position"] = (double)position, ["assist"] = assist, ["wind"] = wind < 0 ? -1.0 : wind };
                 _db.Sql.Execute("insert into assignments(activity_id, group_id, user_id, settings, created) values(?1, ?2, ?3, ?4, ?5)",
                     activity.Id, groupId, userId, Json.Write(settings), Now());
                 long id = LastId();
@@ -260,6 +268,8 @@ namespace Ushqyr.Edu
                 a.AttemptLimit = (int)Json.Num(s, "attempts", 0);
                 a.Lesson = Json.Str(s, "lesson", "");
                 a.Position = (int)Json.Num(s, "position", 0);
+                a.Assist = Json.Str(s, "assist", "");
+                a.Wind = Json.Num(s, "wind", -1);
             }
             return a;
         }

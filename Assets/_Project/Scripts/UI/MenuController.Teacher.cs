@@ -150,14 +150,31 @@ namespace Ushqyr.UI
         }
 
         /// <summary>"&lt;  value  &gt;" in a row of any width, under the tabs.</summary>
-        private static void Stepper(RectTransform p, float x, float width, string[] options, int index, Action<int> changed)
+        private static void Stepper(RectTransform p, float x, float width, string[] options, int index, Action<int> changed, float y = -125f)
         {
             int current = Mathf.Clamp(index, 0, options.Length - 1);
-            UiKit.Button(p, "<", new Vector2(x, -125f), new Vector2(70f, 60f), () => changed((current - 1 + options.Length) % options.Length));
-            RectTransform box = UiKit.Rect(p, "Value", new Vector2(x + 76f, -125f), new Vector2(width - 152f, 60f));
+            UiKit.Button(p, "<", new Vector2(x, y), new Vector2(70f, 60f), () => changed((current - 1 + options.Length) % options.Length));
+            RectTransform box = UiKit.Rect(p, "Value", new Vector2(x + 76f, y), new Vector2(width - 152f, 60f));
             UiKit.Image(box, new Color(1f, 1f, 1f, 0.05f));
             UiKit.Fit(UiKit.Label(box, options[current], new Vector2(10f, 0f), new Vector2(width - 172f, 60f), 28f, TextAlignmentOptions.Midline));
-            UiKit.Button(p, ">", new Vector2(x + width - 70f, -125f), new Vector2(70f, 60f), () => changed((current + 1) % options.Length));
+            UiKit.Button(p, ">", new Vector2(x + width - 70f, y), new Vector2(70f, 60f), () => changed((current + 1) % options.Length));
+        }
+
+        // What the teacher may set on top of an exercise: the assist, and a steady wind.
+        private static readonly string[] AssistCodes = { "", "position", "altitude", "off" };
+        private static readonly string[] AssistNames = { "Assist: as the exercise says", "Assist: position hold", "Assist: altitude hold", "Assist: off" };
+        private static readonly int[] SetWindChoices = { -1, 0, 3, 6, 9 };
+        private int _tAssist, _tWind;
+
+        /// <summary>The two choosers, in a row of their own.</summary>
+        private void ConditionSteppers(RectTransform p, float y, Action redraw)
+        {
+            var assists = new string[AssistNames.Length];
+            for (int i = 0; i < assists.Length; i++) assists[i] = L.T(AssistNames[i]);
+            Stepper(p, Margin, 760f, assists, _tAssist, i => { _tAssist = i; redraw(); }, y);
+            var winds = new string[SetWindChoices.Length];
+            for (int i = 0; i < winds.Length; i++) winds[i] = SetWindChoices[i] < 0 ? L.T("Wind: as the exercise says") : L.F("Wind: {0} m/s", SetWindChoices[i]);
+            Stepper(p, Margin + 790f, ContentWidth - 790f, winds, _tWind, i => { _tWind = i; redraw(); }, y);
         }
 
         private void TeacherNote(RectTransform p)
@@ -514,8 +531,11 @@ namespace Ushqyr.UI
                 RectTransform row = UiKit.Rect(p, "Task", new Vector2(Margin, y), new Vector2(ContentWidth, 70f));
                 UiKit.Image(row, new Color(1f, 1f, 1f, 0.05f));
                 UiKit.Label(row, (a.Lesson.Length > 0 ? a.Lesson + "  ·  " : "") + ExerciseName(a.ActivityId), new Vector2(20f, 0f), new Vector2(760f, 70f), 26f, TextAlignmentOptions.MidlineLeft);
-                UiKit.Label(row, a.AttemptLimit == 0 ? L.T("Attempts: no limit") : L.F("Attempts: {0}", a.AttemptLimit), new Vector2(790f, 0f), new Vector2(250f, 70f), 22f,
-                    TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
+                string terms = a.AttemptLimit == 0 ? L.T("Attempts: no limit") : L.F("Attempts: {0}", a.AttemptLimit);
+                int assistAt = Array.IndexOf(AssistCodes, a.Assist);
+                if (assistAt > 0) terms += "\n" + L.T(AssistNames[assistAt]);
+                if (a.Wind >= 0) terms += (assistAt > 0 ? "   " : "\n") + L.F("Wind: {0} m/s", a.Wind.ToString("0", CultureInfo.InvariantCulture));
+                UiKit.Label(row, terms, new Vector2(790f, 0f), new Vector2(250f, 70f), assistAt > 0 || a.Wind >= 0 ? 16f : 22f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
                 UiKit.Label(row, L.F("Passed by {0} of {1}", done, j.Rows.Count), new Vector2(1040f, 0f), new Vector2(230f, 70f), 22f, TextAlignmentOptions.MidlineLeft,
                     j.Rows.Count > 0 && done == j.Rows.Count ? new Color(0.4f, 0.95f, 0.5f) : UiKit.DimTextColor);
                 UiKit.Button(row, L.T("Take back"), new Vector2(ContentWidth - 200f, -6f), new Vector2(190f, 58f), () =>
@@ -540,16 +560,17 @@ namespace Ushqyr.UI
             for (int i = 0; i < blocks.Length; i++) blocks[i] = Course.Blocks[i] + ".  " + L.T(Course.BlockNames[i]);
             Stepper(p, Margin, 760f, blocks, _tBlock, i => { _tBlock = i; ShowTeacherGive(); });
             Stepper(p, Margin + 790f, ContentWidth - 790f, AttemptNames(), _tLimit, i => { _tLimit = i; ShowTeacherGive(); });
-            UiKit.Label(p, group != null ? L.F("Press an exercise to give it to the group {0}", group.Name) : L.T("Press an exercise to give it to everyone"), new Vector2(Margin, -200f),
-                new Vector2(ContentWidth, 50f), 26f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
+            ConditionSteppers(p, -195f, ShowTeacherGive);
+            UiKit.Label(p, group != null ? L.F("Press an exercise to give it to the group {0}", group.Name) : L.T("Press an exercise to give it to everyone"), new Vector2(Margin, -262f),
+                new Vector2(ContentWidth, 44f), 24f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
             var course = new Course(EduSession.Activities.Values);
-            float y = -260f;
+            float y = -312f;
             foreach (CourseEntry e in course.In(Course.Blocks[_tBlock]))
             {
                 ActivityDefinition activity = e.Activity;
                 UiKit.Button(p, activity.Number + ".  " + L.T(activity.Title), new Vector2(Margin, y), new Vector2(ContentWidth, 68f), () =>
                 {
-                    store.Assign(activity, group != null ? group.Id : (long?)null, null, AttemptChoices[_tLimit]);
+                    store.Assign(activity, group != null ? group.Id : (long?)null, null, AttemptChoices[_tLimit], null, 0, AssistCodes[_tAssist], SetWindChoices[_tWind]);
                     _tMessage = L.F("Given: {0}", activity.Number + ". " + L.T(activity.Title));
                     ShowTeacherTasks();
                 }, 28f);

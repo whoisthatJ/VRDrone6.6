@@ -4833,6 +4833,26 @@ MonoBehaviour:
     m_Key: not raced
     m_Metadata:
       m_Items: []
+  - m_Id: 6984740287283200
+    m_Key: 'Assist: as the exercise says'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6984740346003456
+    m_Key: 'Assist: position hold'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6984740346003457
+    m_Key: 'Assist: altitude hold'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6984740346003458
+    m_Key: 'Assist: off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6984740346003459
+    m_Key: 'Wind: as the exercise says'
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

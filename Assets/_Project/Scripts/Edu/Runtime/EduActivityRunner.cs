@@ -176,6 +176,9 @@ namespace Ushqyr.Edu
             _start.SetPositionAndRotation(at + Vector3.up * above, Quaternion.Euler(0f, heading, 0f));
             _vehicle.SpawnPoint = _start;
 
+            // What the teacher set for this assignment (assist, wind) goes on top of the exercise's own.
+            _assignment = _pendingAssignment != null && _pendingAssignment.ActivityId == Activity.Id ? _pendingAssignment : null;
+            _pendingAssignment = null;
             ApplyFlightSetup();
             _recorder = _vehicle.GetComponent<EduRecorder>();
             _objects = EduActivityObjects.Build(setup.Objects, _frame, transform, _vehicle.Collision.TrackGeometry, _made);
@@ -184,8 +187,6 @@ namespace Ushqyr.Edu
             L.Changed += Redraw;
             AttemptRecord stored = _pendingReplay;
             _pendingReplay = null;
-            _assignment = _pendingAssignment != null && _pendingAssignment.ActivityId == Activity.Id ? _pendingAssignment : null;
-            _pendingAssignment = null;
             if (stored != null && stored.ActivityId == Activity.Id && WatchStored(stored)) return;
             ShowBriefing();
         }
@@ -198,8 +199,9 @@ namespace Ushqyr.Edu
         {
             ActivitySetup setup = Activity.Setup;
             _free = EduFreeFlight.Attach(_vehicle, 0, true);
-            if (setup.Assist.Length > 0)
-                _free.Set(setup.Assist == "position" ? AssistMode.Position : setup.Assist == "altitude" ? AssistMode.AltitudeHold : AssistMode.Off, false);
+            string assist = _assignment != null && _assignment.Assist.Length > 0 ? _assignment.Assist : setup.Assist;
+            if (assist.Length > 0)
+                _free.Set(assist == "position" ? AssistMode.Position : assist == "altitude" ? AssistMode.AltitudeHold : AssistMode.Off, false);
             // The mode the exercise is flown in, whatever the pilot's switch says.
             if (setup.Mode.Length > 0)
                 Flight().ForcedMode = setup.Mode == "acro" ? FlightMode.Acro : setup.Mode == "horizon" ? FlightMode.Horizon : FlightMode.Angle;
@@ -360,7 +362,9 @@ namespace Ushqyr.Edu
             ActivitySetup setup = Activity.Setup;
             _weather = WeatherSettings.Calm;
             foreach (KeyValuePair<string, double> kv in setup.Weather) SetWeatherValue(kv.Key, (float)kv.Value);
-            if (setup.Weather.Count > 0) Flight().SetWeather(_weather, atOnce);
+            bool teacherWind = _assignment != null && _assignment.Wind >= 0;
+            if (teacherWind) _weather.Wind = (float)_assignment.Wind;
+            if (setup.Weather.Count > 0 || teacherWind) Flight().SetWeather(_weather, atOnce);
         }
 
         private void SetWeatherValue(string name, float value)
@@ -443,6 +447,9 @@ namespace Ushqyr.Edu
             _recorder.Event("end", endedBy);
             var flags = new Dictionary<string, object> { ["ended_by"] = endedBy };
             if (_free != null) flags["assist"] = _free.Assist.ToString();
+            // What the teacher changed for this attempt is kept with it: the grade was earned under those conditions.
+            if (_assignment != null && _assignment.Assist.Length > 0) flags["set_assist"] = _assignment.Assist;
+            if (_assignment != null && _assignment.Wind >= 0) flags["set_wind"] = _assignment.Wind;
             try
             {
                 Attempt = EduSession.Finish(_recorder, Activity, flags);

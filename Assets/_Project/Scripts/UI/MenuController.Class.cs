@@ -228,16 +228,18 @@ namespace Ushqyr.UI
                 ShowClassStart();
             }, 22f);
             if (_classLock) UiKit.SetButtonColor(lockButton, UiKit.SelectedColor);
-            UiKit.Label(p, _classTarget.Length > 0 ? L.F("Press an exercise to start it on the seat {0}", _classTarget) : L.T("Press an exercise to start it on every seat"), new Vector2(Margin, -200f),
-                new Vector2(ContentWidth, 50f), 26f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
+            ConditionSteppers(p, -195f, ShowClassStart);
+            UiKit.Label(p, _classTarget.Length > 0 ? L.F("Press an exercise to start it on the seat {0}", _classTarget) : L.T("Press an exercise to start it on every seat"), new Vector2(Margin, -262f),
+                new Vector2(ContentWidth, 44f), 24f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
             var course = new Course(EduSession.Activities.Values);
-            float y = -260f;
+            float y = -312f;
             foreach (CourseEntry e in course.In(Course.Blocks[_tBlock]))
             {
                 ActivityDefinition activity = e.Activity;
                 UiKit.Button(p, activity.Number + ".  " + L.T(activity.Title), new Vector2(Margin, y), new Vector2(ContentWidth, 68f), () =>
                 {
-                    int n = EduClassroom.Instance.StartOn(_classTarget.Length > 0 ? _classTarget : null, activity, AttemptChoices[_tLimit], _classLock);
+                    int n = EduClassroom.Instance.StartOn(_classTarget.Length > 0 ? _classTarget : null, activity, AttemptChoices[_tLimit], _classLock, AssistCodes[_tAssist],
+                        SetWindChoices[_tWind]);
                     _tMessage = L.F("Started on {0} seats: {1}", n, activity.Number + ". " + L.T(activity.Title));
                     if (_classTarget.Length > 0) ShowClassSeat();
                     else ShowTeacherClass();

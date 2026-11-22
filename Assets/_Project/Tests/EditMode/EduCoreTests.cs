@@ -597,6 +597,16 @@ namespace Ushqyr.Tests
                 store.Unassign(again);
                 Assert.AreEqual(0, store.AssignmentsOf(seventh).Count);
 
+                // The teacher's conditions travel with the assignment: an assist and a steady wind, or the exercise's own.
+                long windy = store.Assign(known["a01-controls"], eighth, null, 0, null, 0, "altitude", 6);
+                Assignment set = store.AssignmentsOf(eighth).Find(x => x.Id == windy);
+                Assert.AreEqual("altitude", set.Assist);
+                Assert.AreEqual(6, set.Wind, 1e-9);
+                Assert.AreEqual("", store.AssignmentsFor(aliya)[0].Assist, "nothing set: the exercise's own");
+                Assert.Less(store.AssignmentsFor(aliya)[0].Wind, 0);
+                Assert.Throws<ArgumentException>(() => store.Assign(known["a01-controls"], eighth, null, 0, null, 0, "autopilot"));
+                store.Unassign(windy);
+
                 // A lesson plan keeps its order; an activity no longer shipped is left out when it is given.
                 Assert.Throws<ArgumentException>(() => store.SaveLesson("", new[] { "a01-controls" }));
                 Assert.Throws<ArgumentException>(() => store.SaveLesson("Бос сабақ", new string[0]));

@@ -89,11 +89,11 @@ namespace Ushqyr.Edu
         }
 
         /// <summary>Starts an activity on every seat (or one): the activity itself travels with the command.</summary>
-        public int StartOn(string seat, ActivityDefinition activity, int attemptLimit = 0, bool locked = false)
+        public int StartOn(string seat, ActivityDefinition activity, int attemptLimit = 0, bool locked = false, string assist = "", double wind = -1)
         {
             var c = new Dictionary<string, object>
             {
-                ["do"] = "start", ["activity"] = Json.Write(activity.Raw), ["attempts"] = (double)attemptLimit, ["lock"] = locked,
+                ["do"] = "start", ["activity"] = Json.Write(activity.Raw), ["attempts"] = (double)attemptLimit, ["lock"] = locked, ["assist"] = assist ?? "", ["wind"] = wind,
             };
             if (string.IsNullOrEmpty(seat)) StartedOnAll = activity.Id;
             return Send(seat, c);
@@ -206,6 +206,7 @@ namespace Ushqyr.Edu
                     var t = new Dictionary<string, object>
                     {
                         ["activity"] = a.ActivityId, ["attempts"] = (double)a.AttemptLimit, ["lesson"] = a.Lesson, ["position"] = (double)a.Position, ["group"] = "", ["student"] = "",
+                        ["assist"] = a.Assist, ["wind"] = a.Wind,
                     };
                     if (a.GroupId != null)
                     {
@@ -501,8 +502,10 @@ namespace Ushqyr.Edu
                     {
                         ActivityDefinition activity = ActivityDefinition.Parse(Json.Str(c, "activity", ""));
                         int limit = (int)Json.Num(c, "attempts", 0);
-                        Assignment given = limit > 0
-                            ? new Assignment { ActivityId = activity.Id, AttemptLimit = limit, Created = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ") }
+                        string setAssist = Json.Str(c, "assist", "");
+                        double setWind = Json.Num(c, "wind", -1);
+                        Assignment given = limit > 0 || setAssist.Length > 0 || setWind >= 0
+                            ? new Assignment { ActivityId = activity.Id, AttemptLimit = limit, Assist = setAssist, Wind = setWind, Created = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ") }
                             : null;
                         SetPaused(false);
                         StartRequested?.Invoke(activity, given, Json.Flag(c, "lock"));
@@ -602,7 +605,9 @@ namespace Ushqyr.Edu
                     userId = u.Id;
                 }
                 int limit = Mathf.Clamp((int)Json.Num(t, "attempts", 0), 0, 99);
-                store.Assign(activity, groupId, userId, limit, Json.Str(t, "lesson", ""), (int)Json.Num(t, "position", 0));
+                string assist = Json.Str(t, "assist", "");
+                if (assist != "position" && assist != "altitude" && assist != "off") assist = "";
+                store.Assign(activity, groupId, userId, limit, Json.Str(t, "lesson", ""), (int)Json.Num(t, "position", 0), assist, Math.Min(25, Json.Num(t, "wind", -1)));
             }
         }
 
