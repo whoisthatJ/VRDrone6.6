@@ -33,6 +33,26 @@ namespace Ushqyr.Flight
             maxAngle: 25f, rate: 250f, yawRate: 150f,
             battery: new BatterySettings { Cells = 1, CapacityMah = 1100f, InternalResistance = 0.080f, MaxCurrent = 9f, IdleCurrent = 0.3f });
 
+        /// <summary>
+        /// The 40 cm drone ball of drone soccer (FAI F9A-A: at most 1.2 kg, 6S, 6" propellers): a quad inside a
+        /// protective sphere. The sphere adds weight far from the centre (slow to turn) and drag in every direction.
+        /// The numbers are those of a typical ball of this size, not of one product; the motors sit where 5" propellers
+        /// stay inside the sphere (2.5" in the small ball).
+        /// </summary>
+        public static QuadProfile Ball40 => Build("Drone ball 40 cm", 1.10f, 0.092f, 9.4f, new Vec3(0.0125f, 0.0165f, 0.0125f),
+            motorUp: 0.045f, motorDown: 0.060f, pitchSpeed: 30f, linearDrag: 0.20f, quadDrag: new Vec3(0.040f, 0.040f, 0.040f),
+            maxAngle: 55f, rate: 420f, yawRate: 260f,
+            battery: new BatterySettings { Cells = 6, CapacityMah = 1500f, InternalResistance = 0.020f, MaxCurrent = 90f, IdleCurrent = 0.8f });
+
+        /// <summary>The 20 cm drone ball (FAI F9A-B: at most 300 g, 4S, 3" propellers).</summary>
+        public static QuadProfile Ball20 => Build("Drone ball 20 cm", 0.28f, 0.045f, 2.4f, new Vec3(0.00105f, 0.00140f, 0.00105f),
+            motorUp: 0.030f, motorDown: 0.040f, pitchSpeed: 24f, linearDrag: 0.07f, quadDrag: new Vec3(0.011f, 0.011f, 0.011f),
+            maxAngle: 55f, rate: 480f, yawRate: 300f,
+            battery: new BatterySettings { Cells = 4, CapacityMah = 650f, InternalResistance = 0.035f, MaxCurrent = 40f, IdleCurrent = 0.5f });
+
+        /// <summary>The two drone balls of soccer.</summary>
+        public static QuadProfile[] Balls => new[] { Ball40, Ball20 };
+
         /// <summary>Every class, for tests and lists.</summary>
         public static QuadProfile[] All => new[] { Camera900, Camera250, Delivery, EduSmall };
 

@@ -41,7 +41,7 @@ namespace Ushqyr.Tests
         {
             var catalog = Quads;
             Assert.IsNotNull(catalog);
-            CollectionAssert.AreEquivalent(new[] { "race5", "freestyle5", "whoop65", "edu-camera900", "edu-camera250", "edu-delivery", "edu-small" },
+            CollectionAssert.AreEquivalent(new[] { "race5", "freestyle5", "whoop65", "edu-camera900", "edu-camera250", "edu-delivery", "edu-small", "edu-ball40", "edu-ball20" },
                 catalog.Quads.Select(q => q.Id).ToArray());
             // Every Education Suite drone in the catalogue has a model of its own.
             foreach (var q in catalog.Quads.Where(q => q.Id.StartsWith("edu-")))

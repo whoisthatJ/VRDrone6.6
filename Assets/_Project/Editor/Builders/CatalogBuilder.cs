@@ -74,6 +74,19 @@ namespace Ushqyr.EditorTools.Builders
                 Description = "A small drone with propeller guards, two cameras and distance sensors: the one that is programmed.",
                 VisualScale = 1f, CollisionRadius = 0.11f, CameraOffset = new Vector3(0f, 0.004f, 0.054f), MotorRpm = 20000f,
             });
+            // The drone balls of soccer (EDU_PLAN §6), by the FAI's two subclasses.
+            catalog.Quads.Add(new QuadCatalog.Entry
+            {
+                Id = "edu-ball40", DisplayName = "Drone ball 40 cm", Profile = Profile("EduBall40", EduDrones.Ball40),
+                Description = "The 40 cm drone ball of drone soccer (F9A-A): 1.1 kg, a quad inside a protective sphere.",
+                VisualScale = 1f, CollisionRadius = 0.20f, CameraOffset = new Vector3(0f, 0.012f, 0.060f), MotorRpm = 22000f,
+            });
+            catalog.Quads.Add(new QuadCatalog.Entry
+            {
+                Id = "edu-ball20", DisplayName = "Drone ball 20 cm", Profile = Profile("EduBall20", EduDrones.Ball20),
+                Description = "The 20 cm drone ball (F9A-B): 280 g, for a small field and for beginners.",
+                VisualScale = 1f, CollisionRadius = 0.10f, CameraOffset = new Vector3(0f, 0.006f, 0.030f), MotorRpm = 30000f,
+            });
             EditorUtility.SetDirty(catalog);
             return catalog;
         }

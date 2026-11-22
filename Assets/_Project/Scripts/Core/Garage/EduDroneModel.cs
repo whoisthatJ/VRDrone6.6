@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Ushqyr.Garage
 {
     /// <summary>What a drone of the Education Suite is, for its looks and its equipment.</summary>
-    public enum EduDroneKind { Camera900, Camera250, Delivery, EduSmall }
+    public enum EduDroneKind { Camera900, Camera250, Delivery, EduSmall, Ball40, Ball20 }
 
     /// <summary>
     /// The looks of the Education Suite's drones (EDU_PLAN F3), put together from simple shapes at run time, in metres:
@@ -26,6 +26,8 @@ namespace Ushqyr.Garage
             public Transform Payload;
             /// <summary>Half the widest span, propellers included (m): the size to use for collisions.</summary>
             public float Radius;
+            /// <summary>A drone ball's lights: the strip round the frame (the team's colour) and the rear light (the player's).</summary>
+            public Renderer[] TeamLights = new Renderer[0], RearLights = new Renderer[0];
         }
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
@@ -40,6 +42,8 @@ namespace Ushqyr.Garage
                 case "edu-camera250": kind = EduDroneKind.Camera250; return true;
                 case "edu-delivery": kind = EduDroneKind.Delivery; return true;
                 case "edu-small": kind = EduDroneKind.EduSmall; return true;
+                case "edu-ball40": kind = EduDroneKind.Ball40; return true;
+                case "edu-ball20": kind = EduDroneKind.Ball20; return true;
                 default: kind = default; return false;
             }
         }
@@ -55,6 +59,8 @@ namespace Ushqyr.Garage
                 case EduDroneKind.Camera900: Camera(b, res, 1f); break;
                 case EduDroneKind.Camera250: Camera(b, res, 0.6f); break;
                 case EduDroneKind.Delivery: Delivery(b, res); break;
+                case EduDroneKind.Ball40: Ball(b, res, 0.20f); break;
+                case EduDroneKind.Ball20: Ball(b, res, 0.10f); break;
                 default: Edu(b, res); break;
             }
             return res;
@@ -179,6 +185,55 @@ namespace Ushqyr.Garage
             b.Shape(PrimitiveType.Cube, "Box", res.Payload, Vector3.zero, new Vector3(0.18f, 0.16f, 0.18f), b.Mats.Plastic, mark);
             b.Shape(PrimitiveType.Cube, "Tape", res.Payload, Vector3.zero, new Vector3(0.184f, 0.03f, 0.184f), b.Mats.Plastic, new Color(0.9f, 0.9f, 0.85f));
             res.Lens = b.Empty("Lens point", null, new Vector3(0f, 0.0f, 0.16f));
+        }
+
+        /// <summary>True for the drone balls of soccer.</summary>
+        public static bool IsBall(EduDroneKind kind) => kind == EduDroneKind.Ball40 || kind == EduDroneKind.Ball20;
+
+        /// <summary>
+        /// A drone ball (FAI F9A): a quad inside a protective sphere of thin hoops, flat at the bottom so it stands, with
+        /// a strip of lights round the middle for the team and a light at the back for the player.
+        /// </summary>
+        private static void Ball(Builder b, Result res, float radius)
+        {
+            float k = radius / 0.20f;
+            var frame = new Color(0.10f, 0.10f, 0.11f);
+            var cage = new Color(0.86f, 0.87f, 0.90f);
+            b.Shape(PrimitiveType.Cube, "Body", null, Vector3.zero, new Vector3(0.05f, 0.03f, 0.11f) * k, b.Mats.Plastic, frame);
+            b.Shape(PrimitiveType.Cube, "Battery", null, new Vector3(0f, -0.028f, 0f) * k, new Vector3(0.04f, 0.028f, 0.085f) * k, b.Mats.Plastic, new Color(0.22f, 0.22f, 0.25f));
+            b.Rotors(res, 0.074f * k, 0.074f * k, 0.012f * k, 0.014f * k, 0.014f * k, 0.072f * k, frame, new Color(0.9f, 0.9f, 0.92f), false);
+
+            // The sphere: hoops through the top and bottom, and three level ones. Each hoop is a ring of short bars.
+            const int bars = 20;
+            float thick = Mathf.Max(0.004f, 0.007f * k);
+            void Hoop(string name, Vector3 centre, float r, Quaternion turn, Material material, Color colour, float width, System.Collections.Generic.List<Renderer> into)
+            {
+                Transform hoop = b.Empty(name, null, centre);
+                hoop.localRotation = turn;
+                float bar = 2f * r * Mathf.Sin(Mathf.PI / bars) * 1.04f;
+                for (int i = 0; i < bars; i++)
+                {
+                    float a = (i + 0.5f) / bars * Mathf.PI * 2f;
+                    Transform t = b.Shape(PrimitiveType.Cube, "Bar", hoop, new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r), new Vector3(bar, width, thick), material, colour,
+                        new Vector3(0f, a * Mathf.Rad2Deg, 0f));
+                    into?.Add(t.GetComponent<Renderer>());
+                }
+            }
+            for (int i = 0; i < 4; i++)
+                Hoop("Meridian " + i, Vector3.zero, radius - thick * 0.5f, Quaternion.Euler(0f, i * 45f, 90f), b.Mats.Plastic, cage, thick, null);
+            foreach (float lift in new[] { -0.6f, 0.6f })
+                Hoop("Parallel", new Vector3(0f, radius * lift, 0f), radius * Mathf.Sqrt(1f - lift * lift) - thick * 0.5f, Quaternion.identity, b.Mats.Plastic, cage, thick, null);
+            // The team's strip of lights round the middle, wider than the hoops.
+            var team = new System.Collections.Generic.List<Renderer>();
+            Hoop("Team lights", Vector3.zero, radius - thick * 0.2f, Quaternion.identity, b.Mats.Led, new Color(1f, 0.15f, 0.1f), thick * 2.4f, team);
+            res.TeamLights = team.ToArray();
+            // The flat part it stands on (at most 2 cm high by the rules).
+            b.Shape(PrimitiveType.Cylinder, "Base", null, new Vector3(0f, -radius + 0.006f * k, 0f), new Vector3(radius * 0.62f, 0.012f * k, radius * 0.62f), b.Mats.Plastic, cage);
+            // The player's light at the back: a short bar of lights.
+            Transform rear = b.Shape(PrimitiveType.Cube, "Rear light", null, new Vector3(0f, 0.012f * k, -0.062f * k), new Vector3(0.05f, 0.012f, 0.008f) * k, b.Mats.Led, new Color(0.2f, 1f, 0.3f));
+            res.RearLights = new[] { rear.GetComponent<Renderer>() };
+            res.Lens = b.Empty("Lens point", null, new Vector3(0f, 0.012f * k, 0.060f * k));
+            res.Radius = radius; // the sphere is what meets the world
         }
 
         private static void Edu(Builder b, Result res)

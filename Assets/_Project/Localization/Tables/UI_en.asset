@@ -6024,6 +6024,22 @@ MonoBehaviour:
     m_Localized: off
     m_Metadata:
       m_Items: []
+  - m_Id: 7110532493213696
+    m_Localized: Drone ball 40 cm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7110532648402944
+    m_Localized: 'The 40 cm drone ball of drone soccer (F9A-A): 1.1 kg, a quad inside a protective sphere.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7110532648402945
+    m_Localized: Drone ball 20 cm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7110532648402946
+    m_Localized: 'The 20 cm drone ball (F9A-B): 280 g, for a small field and for beginners.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

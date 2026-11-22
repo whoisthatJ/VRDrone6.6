@@ -61,6 +61,27 @@ namespace Ushqyr.Tests
             Assert.Throws<FormatException>(() => SoccerRules.Parse(text.Replace("\"format\": 1", "\"format\": 7")));
         }
 
+        [Test]
+        public void TheDroneBalls_AreWithinTheFaiLimits_AndCanFly()
+        {
+            SoccerRules r = Rules();
+            // The propellers the balls are taken to have (inches): within the class' limit, and inside the sphere.
+            var balls = new[] { (r.Class("f9a-a"), Ushqyr.Flight.EduDrones.Ball40, "edu-ball40", 5.0), (r.Class("f9a-b"), Ushqyr.Flight.EduDrones.Ball20, "edu-ball20", 2.5) };
+            foreach (var (k, ball, id, inches) in balls)
+            {
+                Assert.That(inches, Is.LessThanOrEqualTo(k.PropellerInches), id);
+                Assert.That(ball.Mass, Is.LessThanOrEqualTo(k.Weight), id + ": too heavy for its class");
+                Assert.That(ball.Mass, Is.GreaterThan(k.Weight * 0.7), id + ": a typical ball is near the limit");
+                Assert.That(ball.Battery.Cells, Is.LessThanOrEqualTo(k.Cells), id);
+                double propeller = inches * 0.0254 / 2;
+                Assert.That(Math.Sqrt(ball.ArmX * ball.ArmX + ball.ArmZ * ball.ArmZ) + propeller, Is.LessThan(k.BallRadius), id + ": the propellers reach outside the sphere");
+                float lift = Ushqyr.Flight.EduDrones.ThrustToWeight(ball);
+                Assert.That(lift, Is.InRange(2.5f, 5f), id + ": thrust over weight");
+                Assert.IsTrue(Ushqyr.Garage.EduDroneModel.TryKind(id, out Ushqyr.Garage.EduDroneKind kind) && Ushqyr.Garage.EduDroneModel.IsBall(kind));
+            }
+            Assert.IsFalse(Ushqyr.Garage.EduDroneModel.IsBall(Ushqyr.Garage.EduDroneKind.Delivery));
+        }
+
         // ------------------------------------------------------------ the goal decision
 
         /// <summary>Flies a ball along a line of points at a speed, read so many times a second; returns how many passes the watch counted.</summary>

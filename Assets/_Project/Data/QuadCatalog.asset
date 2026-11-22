@@ -69,3 +69,19 @@ MonoBehaviour:
     CollisionRadius: 0.11
     CameraOffset: {x: 0, y: 0.004, z: 0.054}
     MotorRpm: 20000
+  - Id: edu-ball40
+    DisplayName: Drone ball 40 cm
+    Description: 'The 40 cm drone ball of drone soccer (F9A-A): 1.1 kg, a quad inside a protective sphere.'
+    Profile: {fileID: 11400000, guid: 5f6b42d1992f9544d86ea71f989f8298, type: 2}
+    VisualScale: 1
+    CollisionRadius: 0.2
+    CameraOffset: {x: 0, y: 0.012, z: 0.06}
+    MotorRpm: 22000
+  - Id: edu-ball20
+    DisplayName: Drone ball 20 cm
+    Description: 'The 20 cm drone ball (F9A-B): 280 g, for a small field and for beginners.'
+    Profile: {fileID: 11400000, guid: c33cec05acf87324583c170f7e21ddb9, type: 2}
+    VisualScale: 1
+    CollisionRadius: 0.1
+    CameraOffset: {x: 0, y: 0.006, z: 0.03}
+    MotorRpm: 30000

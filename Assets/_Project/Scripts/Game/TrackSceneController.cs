@@ -447,6 +447,14 @@ namespace Ushqyr.Game
             if (edu && _appliedQuadId != quadKey) ApplyEduVisual(_eduKind);
             if (edu && _eduModel != null) collision.Radius = _eduModel.Radius;
             collision.CrashSpeed = s.Physics.CrashSpeed;
+            if (edu && Ushqyr.Garage.EduDroneModel.IsBall(_eduKind))
+            {
+                // A drone ball is made to be hit: it bounces and does not break.
+                collision.CrashSpeed = 1000f;
+                collision.Restitution = 0.55f;
+                collision.Friction = 0.35f;
+                collision.AngularDamping = 0.8f;
+            }
             vehicle.Configure(p, collision);
 
             float visualScale = entry.VisualScale;
