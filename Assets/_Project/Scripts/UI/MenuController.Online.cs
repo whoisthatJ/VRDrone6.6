@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Ushqyr.Core;
 using Ushqyr.Game;
+using Ushqyr.Edu;
 using Ushqyr.Net;
 using TMPro;
 using UnityEngine;
@@ -213,6 +214,11 @@ namespace Ushqyr.UI
 
         // ---------- lobby ----------
 
+        /// <summary>What the host's session plays: 0 a race, 1 soccer with the 40 cm balls, 2 with the 20 cm ones; and how many a side.</summary>
+        private static int _lobbyGame;
+        private static int _lobbySide = 3;
+        private static readonly string[] LobbyGames = { "Race", "Drone soccer, 40 cm balls", "Drone soccer, 20 cm balls" };
+
         private void ShowOnlineLobby()
         {
             var p = NewPage(L.T("ONLINE RACE"));
@@ -234,14 +240,30 @@ namespace Ushqyr.UI
             var list = OnlineTracks();
             string trackId = OnlineLobby.TrackId;
             int index = Mathf.Max(0, list.FindIndex(t => t.Id == trackId));
+            bool soccer = host && _lobbyGame > 0;
             if (host)
             {
-                var names = list.ConvertAll(t => L.T(t.DisplayName)).ToArray();
-                var row = UiKit.Rect(p, "Track row", new Vector2(Margin, -230f), new Vector2(ContentWidth, 60f));
-                UiKit.StepperRow(row, L.T("Track"), 0f, names, index, i => _ = OnlineLobby.SetTrackAsync(list[i].Id, list[i].DisplayName), ContentWidth);
-                var lapsRow = UiKit.Rect(p, "Laps row", new Vector2(Margin, -300f), new Vector2(ContentWidth, 60f));
-                var lapNames = new[] { L.T("Track default"), "1", "2", "3", "4", "5" };
-                UiKit.StepperRow(lapsRow, L.T("Laps"), 0f, lapNames, Mathf.Clamp(OnlineFlow.Laps, 0, 5), i => OnlineFlow.Laps = i, ContentWidth);
+                // The host's choice of game: a race on a track, or a match of drone soccer in the hall.
+                var gameRow = UiKit.Rect(p, "Game row", new Vector2(Margin, -230f), new Vector2(ContentWidth, 60f));
+                UiKit.StepperRow(gameRow, L.T("Game"), 0f, System.Array.ConvertAll(LobbyGames, g => L.T(g)), _lobbyGame, i => { _lobbyGame = i; ShowOnlineLobby(); }, ContentWidth);
+                var second = UiKit.Rect(p, "Second row", new Vector2(Margin, -300f), new Vector2(ContentWidth, 60f));
+                if (soccer)
+                {
+                    // Never fewer a side than the people in the session need.
+                    int people = net != null ? net.Pilots.Count : 1, least = Mathf.Clamp((people + 1) / 2, 1, 5);
+                    _lobbySide = Mathf.Clamp(_lobbySide, least, 5);
+                    var sides = new List<string>();
+                    for (int n = least; n <= 5; n++) sides.Add(L.F("{0} against {1}", n, n));
+                    UiKit.StepperRow(second, L.T("Teams"), 0f, sides.ToArray(), _lobbySide - least, i => _lobbySide = least + i, ContentWidth);
+                }
+                else
+                {
+                    var names = list.ConvertAll(t => L.T(t.DisplayName)).ToArray();
+                    UiKit.StepperRow(second, L.T("Track"), 0f, names, index, i => _ = OnlineLobby.SetTrackAsync(list[i].Id, list[i].DisplayName), ContentWidth);
+                    var lapsRow = UiKit.Rect(p, "Laps row", new Vector2(Margin, -370f), new Vector2(ContentWidth, 60f));
+                    var lapNames = new[] { L.T("Track default"), "1", "2", "3", "4", "5" };
+                    UiKit.StepperRow(lapsRow, L.T("Laps"), 0f, lapNames, Mathf.Clamp(OnlineFlow.Laps, 0, 5), i => OnlineFlow.Laps = i, ContentWidth);
+                }
             }
             else
             {
@@ -250,8 +272,8 @@ namespace Ushqyr.UI
             }
 
             // Pilots: the race network's roster (with quads), or the session's names while it connects.
-            UiKit.Label(p, L.F("Pilots  {0}/{1}", OnlineLobby.PlayerCount, OnlineLobby.MaxPlayers), new Vector2(Margin, -385f), new Vector2(ContentWidth, 60f), 34f, TextAlignmentOptions.MidlineLeft, UiKit.AccentColor);
-            float y = -445f;
+            UiKit.Label(p, L.F("Pilots  {0}/{1}", OnlineLobby.PlayerCount, OnlineLobby.MaxPlayers), new Vector2(Margin, -440f), new Vector2(ContentWidth, 60f), 34f, TextAlignmentOptions.MidlineLeft, UiKit.AccentColor);
+            float y = -500f;
             var rows = new List<string>();
             if (net != null && net.Pilots.Count > 0)
             {
@@ -261,7 +283,9 @@ namespace Ushqyr.UI
                 {
                     var build = RemotePilotView.Parse(pilot.BuildJson);
                     string me = pilot.ClientId == net.LocalClientId ? "  <color=#fa3>" + L.T("(you)") + "</color>" : "";
-                    rows.Add($"{pilot.Slot + 1}.  {pilot.Name}{me}   <color=#aab>{L.T(build.Name)}</color>");
+                    // In soccer the places of the session are the teams: red, blue, red, blue…
+                    string side = soccer ? (rows.Count % 2 == 0 ? "   <color=#ff4433>" + L.T("Red") : "   <color=#3a7dff>" + L.T("Blue")) + "</color>" : "   <color=#aab>" + L.T(build.Name) + "</color>";
+                    rows.Add($"{pilot.Slot + 1}.  {pilot.Name}{me}{side}");
                 }
             }
             else rows.AddRange(OnlineLobby.PlayerNames());
@@ -271,7 +295,7 @@ namespace Ushqyr.UI
                 y -= 46f;
             }
 
-            if (host)
+            if (host && !soccer)
             {
                 // The start and the timing: the game's own 3-2-1, or the FAI rules (one tone, and the host keeps the timing).
                 Button start = UiKit.Button(p, L.T("Start") + ":  " + (OnlineFlow.Fai ? L.T("FAI: one tone after 2-4 s") : L.T("Countdown 3-2-1")),
@@ -282,7 +306,17 @@ namespace Ushqyr.UI
                     }, 24f);
                 if (OnlineFlow.Fai) UiKit.SetButtonColor(start, UiKit.SelectedColor);
             }
-            if (host)
+            if (soccer)
+            {
+                UiKit.Label(p, L.T("Balls nobody flies are flown by this PC. The match is in the hall; this PC keeps the clock and decides."),
+                    new Vector2(Margin, -(Height - 310f)), new Vector2(ContentWidth - 560f, 70f), 22f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
+                UiKit.Button(p, L.T("START MATCH"), new Vector2(Width - Margin - 520f, -(Height - 220f)), new Vector2(520f, 100f), () =>
+                {
+                    CommitIfDirty();
+                    if (!SoccerLink.HostStart(SoccerActivities.Classes[_lobbyGame - 1], _lobbySide)) _onlineStatus.text = L.T("The match could not be started: the session is not connected yet.");
+                }, 44f);
+            }
+            else if (host)
                 UiKit.Button(p, L.T("START RACE"), new Vector2(Width - Margin - 520f, -(Height - 220f)), new Vector2(520f, 100f), () =>
                 {
                     CommitIfDirty();
@@ -290,7 +324,7 @@ namespace Ushqyr.UI
                     OnlineFlow.HostStart(OnlineLobby.TrackId);
                 }, 44f);
             else
-                UiKit.Label(p, L.T("Waiting for the host to start the race."), new Vector2(Margin, -(Height - 220f)), new Vector2(ContentWidth, 60f), 30f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
+                UiKit.Label(p, L.T("Waiting for the host to start."), new Vector2(Margin, -(Height - 220f)), new Vector2(ContentWidth, 60f), 30f, TextAlignmentOptions.MidlineLeft, UiKit.DimTextColor);
 
             var leave = BackButton(p, async () =>
             {

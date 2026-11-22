@@ -6164,6 +6164,30 @@ MonoBehaviour:
     m_Localized: 'Position and height holding are off in soccer: the rules forbid them. A match by the rules has three to five players a side; fewer is practice.'
     m_Metadata:
       m_Items: []
+  - m_Id: 7137624995921920
+    m_Localized: Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7137625063030784
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7137625063030785
+    m_Localized: START MATCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7137625063030786
+    m_Localized: Balls nobody flies are flown by this PC. The match is in the hall; this PC keeps the clock and decides.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7137625063030787
+    m_Localized: 'The match could not be started: the session is not connected yet.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7137625063030788
+    m_Localized: Waiting for the host to start.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

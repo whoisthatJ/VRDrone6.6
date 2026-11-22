@@ -33,6 +33,8 @@ namespace Ushqyr.Net
     public static class OnlineRules
     {
         public const int MaxPilots = 8;
+        /// <summary>Places in a session on a LAN: ten, for drone soccer five a side. A race still starts eight at most on its first two rows.</summary>
+        public const int MaxSeats = 10;
         /// <summary>Seconds from "everyone loaded" to GO (covers the 3-2-1 countdown and late packets).</summary>
         public const double StartLead = 4.0;
         /// <summary>The host starts anyway when someone takes longer than this to load.</summary>
@@ -44,7 +46,7 @@ namespace Ushqyr.Net
         /// </summary>
         public static Vector3 GridOffset(int slot)
         {
-            slot = Mathf.Clamp(slot, 0, MaxPilots - 1);
+            slot = Mathf.Clamp(slot, 0, MaxSeats - 1);
             float[] columns = { 0f, 1.5f, -1.5f, 3f };
             return new Vector3(columns[slot % 4], 0f, -2f * (slot / 4));
         }
@@ -54,9 +56,9 @@ namespace Ushqyr.Net
         {
             var used = new HashSet<int>();
             foreach (var p in pilots) used.Add(p.Slot);
-            for (int i = 0; i < MaxPilots; i++)
+            for (int i = 0; i < MaxSeats; i++)
                 if (!used.Contains(i)) return i;
-            return MaxPilots - 1;
+            return MaxSeats - 1;
         }
 
         /// <summary>Finishers by total time first, then everyone else by distance flown.</summary>

@@ -58,7 +58,7 @@ namespace Ushqyr.Net
         public static string Code => Direct ? DirectAddress : Current?.Code ?? "";
         public static string Name => Direct ? Core.L.T("LAN race") : Current?.Name ?? "";
         public static int PlayerCount => Direct ? (NetRace.Instance != null ? NetRace.Instance.Pilots.Count : 0) : Current?.PlayerCount ?? 0;
-        public static int MaxPlayers => Current?.MaxPlayers ?? OnlineRules.MaxPilots;
+        public static int MaxPlayers => Direct ? OnlineRules.MaxSeats : Current?.MaxPlayers ?? OnlineRules.MaxPilots;
         public static string LastError { get; private set; } = "";
 
         /// <summary>The session changed (players, track) — refresh the lobby page.</summary>

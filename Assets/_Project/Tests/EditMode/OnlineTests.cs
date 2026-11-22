@@ -93,7 +93,7 @@ namespace Ushqyr.Tests
         public void Grid_GivesEightDistinctSlots_FirstOneOnTheSpawn()
         {
             Assert.AreEqual(Vector3.zero, OnlineRules.GridOffset(0));
-            var offsets = Enumerable.Range(0, OnlineRules.MaxPilots).Select(OnlineRules.GridOffset).ToList();
+            var offsets = Enumerable.Range(0, OnlineRules.MaxSeats).Select(OnlineRules.GridOffset).ToList();
             for (int i = 0; i < offsets.Count; i++)
                 for (int j = i + 1; j < offsets.Count; j++)
                     Assert.Greater(Vector3.Distance(offsets[i], offsets[j]), 1.4f, $"slots {i} and {j} are apart");

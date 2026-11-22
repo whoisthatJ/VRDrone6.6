@@ -114,6 +114,12 @@ namespace Ushqyr.Game
                 _start = false;
                 runner.StartFlying();
             }
+            // The host has gone in the middle of a match: nobody keeps the clock any more. The match ends here with what was played.
+            if (EduSoccer.Wire == this && !_start && !NetRace.Active && runner != null && runner.Activity.Type == SoccerActivities.Type && runner.State == EduActivityRunner.Phase.Flying)
+            {
+                Debug.Log("[Soccer] the session has gone: the match ends");
+                runner.Finish("connection");
+            }
             // When the match is over, or the network has gone, the next match alone is played alone again.
             if (EduSoccer.Wire == this && !_start && (runner == null || runner.Activity.Type != SoccerActivities.Type || !NetRace.Active))
                 EduSoccer.Wire = null;
