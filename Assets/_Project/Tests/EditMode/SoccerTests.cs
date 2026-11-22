@@ -149,6 +149,39 @@ namespace Ushqyr.Tests
             Assert.AreEqual(0, Fly(new SoccerGoalWatch(big, fat, true), 6, 120, P(room, big.RingHeight, big.RingZ - 2), P(room, big.RingHeight, big.RingZ + 2)));
         }
 
+        [Test]
+        public void ASoccerMatch_IsAnActivity_WithItsTextsInTheSheets()
+        {
+            var have = new HashSet<string>();
+            foreach (string file in Directory.GetFiles("Assets/_Project/Localization/Text", "*.tsv"))
+                foreach (string line in File.ReadAllLines(file))
+                    if (!line.StartsWith("#") && line.Contains("\t")) have.Add(line.Split('\t')[0]);
+            var missing = new HashSet<string>();
+            foreach (string id in SoccerActivities.Classes)
+                for (int players = 1; players <= 5; players++)
+                {
+                    ActivityDefinition a = ActivityDefinition.Parse(Json.Write(SoccerActivities.Build(id, players)));
+                    Assert.AreEqual(SoccerActivities.Type, a.Type);
+                    Assert.AreEqual(SoccerActivities.IdOf(id, players), a.Id);
+                    Assert.IsTrue(SoccerActivities.TryParseId(a.Id, out string k, out int n) && k == id && n == players);
+                    // The rules forbid automatic holding of place and height (F9A.1).
+                    Assert.AreEqual("off", a.Setup.Assist);
+                    Assert.AreEqual(id == "f9a-a" ? "edu-ball40" : "edu-ball20", a.Setup.Drone);
+                    if (!have.Contains(a.Title)) missing.Add(a.Title);
+                    if (!have.Contains(a.Briefing)) missing.Add(a.Briefing);
+                    foreach (Criterion c in a.Criteria)
+                    {
+                        if (!have.Contains(c.Label)) missing.Add(c.Label);
+                        if (!string.IsNullOrEmpty(c.Tip) && !have.Contains(c.Tip)) missing.Add(c.Tip);
+                    }
+                }
+            Assert.AreEqual(0, missing.Count, string.Join("\n", missing));
+            Assert.IsFalse(SoccerActivities.TryParseId("soccer.f9a-c.3", out _, out _));
+            Assert.IsFalse(SoccerActivities.TryParseId("soccer.f9a-a.6", out _, out _));
+            Assert.IsFalse(SoccerActivities.TryParseId("p05.3", out _, out _));
+            Assert.Throws<ArgumentException>(() => SoccerActivities.Build("f9a-a", 0));
+        }
+
         // ------------------------------------------------------------ the match
 
         private static SoccerMatch Match(int perTeam = 3, string tieBreak = "none", SoccerReferee referee = SoccerReferee.Auto)

@@ -136,6 +136,12 @@ namespace Ushqyr.Edu
                 Built[id] = activity;
                 return true;
             }
+            if (SoccerActivities.TryParseId(id, out string soccerClass, out int perTeam))
+            {
+                activity = ActivityDefinition.Parse(Json.Write(SoccerActivities.Build(soccerClass, perTeam)));
+                Built[id] = activity;
+                return true;
+            }
             string[] parts = id.Split('.');
             if (parts.Length == 3 && int.TryParse(parts[2], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int seed))
                 foreach (ScenarioTemplate t in Scenarios)

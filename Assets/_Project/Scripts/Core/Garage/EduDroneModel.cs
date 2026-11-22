@@ -48,8 +48,12 @@ namespace Ushqyr.Garage
             }
         }
 
+        /// <summary>The materials the last model was built with: for more drones of the same scene (the other balls of a match).</summary>
+        public static QuadModelMaterials Materials { get; private set; }
+
         public static Result Build(EduDroneKind kind, QuadModelMaterials mats, Transform parent, int layer = 0)
         {
+            if (mats != null) Materials = mats;
             var res = new Result { Root = new GameObject("Drone: " + kind) { layer = layer } };
             Transform root = res.Root.transform;
             root.SetParent(parent, false);

@@ -6040,6 +6040,106 @@ MonoBehaviour:
     m_Localized: 'The 20 cm drone ball (F9A-B): 280 g, for a small field and for beginners.'
     m_Metadata:
       m_Items: []
+  - m_Id: 7113589767536640
+    m_Localized: Drone soccer, 40 cm balls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313856
+    m_Localized: Drone soccer, 20 cm balls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313857
+    m_Localized: Three sets of three minutes. Only the Striker scores, by flying the whole ball through the other team's ring from the front. After a goal the whole team goes back to its own half before it can score again. Stay on the ground until the signal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313858
+    m_Localized: Sets won by your team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313859
+    m_Localized: A set goes to the team with more goals. Keep one player near your own ring while the Striker attacks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313860
+    m_Localized: Goals of your team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313861
+    m_Localized: 'Line the ball up in front of the ring first, then fly straight through: the whole ball must pass inside the opening.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313862
+    m_Localized: Penalty shots you gave away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313863
+    m_Localized: Stay on the ground until the signal, go back to your own half after a goal, and do not sit in your own ring unless you are the Striker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313864
+    m_Localized: Arm your quads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313865
+    m_Localized: GOAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313866
+    m_Localized: GO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313867
+    m_Localized: Penalty shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313868
+    m_Localized: 'No goal: the team was not back in its half'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313869
+    m_Localized: Early start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313870
+    m_Localized: 'Your ball is down: out for this set'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313871
+    m_Localized: End of the set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313872
+    m_Localized: Back to your own half
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313873
+    m_Localized: Red
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313874
+    m_Localized: Blue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313875
+    m_Localized: Set {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313876
+    m_Localized: Break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313877
+    m_Localized: You are the Striker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313878
+    m_Localized: Wait for the signal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7113589784313879
+    m_Localized: Sets
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
