@@ -211,7 +211,7 @@ namespace Ushqyr.Edu
     /// seconds, angles in degrees. "In the air" means armed and more than 15 cm above the ground level given in the
     /// parameters ("ground", 0 by default).
     /// </summary>
-    public static class Metrics
+    public static partial class Metrics
     {
         private delegate double Fn(Dictionary<string, object> p, FlightRecording f);
 
@@ -238,6 +238,16 @@ namespace Ushqyr.Edu
             ["speed_in_band"] = SpeedInBand,
             ["outside_fence"] = OutsideFence,
             ["battery_left"] = (p, f) => f.Samples.Count > 0 ? f.Samples[f.Samples.Count - 1].Battery * 100.0 : 0,
+            // Scenarios (ScenarioMetrics.cs).
+            ["finds"] = Finds,
+            ["false_reports"] = FalseReports,
+            ["drops_near"] = DropsNear,
+            ["time_in_frame"] = TimeInFrame,
+            ["area_covered"] = AreaCovered,
+            ["inside_zones"] = InsideZones,
+            ["standoff_error"] = StandoffError,
+            ["line_covered"] = LineCovered,
+            ["checkpoints_on_time"] = CheckpointsOnTime,
         };
 
         public static bool Known(string metric) => metric != null && All.ContainsKey(metric);
@@ -251,12 +261,14 @@ namespace Ushqyr.Edu
                 case "duration":
                 case "hold_time":
                 case "outside_fence":
+                case "inside_zones":
                     return "{0} s";
                 case "position_error":
                 case "radius_error":
                 case "height_error":
                 case "landing_distance":
                 case "path_error":
+                case "standoff_error":
                     return "{0} m";
                 case "touchdown_speed":
                     return "{0} m/s";
@@ -266,6 +278,9 @@ namespace Ushqyr.Edu
                 case "battery_left":
                 case "height_in_band":
                 case "speed_in_band":
+                case "time_in_frame":
+                case "area_covered":
+                case "line_covered":
                     return "{0}%";
                 default:
                     return "{0}";

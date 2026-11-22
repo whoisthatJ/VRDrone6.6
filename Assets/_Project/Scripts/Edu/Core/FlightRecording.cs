@@ -67,7 +67,7 @@ namespace Ushqyr.Edu
         public void Event(float t, string type, string data = "") => Events.Add(new FlightEvent { T = t, Type = type, Data = data ?? "" });
 
         /// <summary>Events whose data begins with a place "x;y;z": they move with the flight when it is put into another frame.</summary>
-        private static readonly string[] PlacedEvents = { "photo", "drop", "payload_landed" };
+        private static readonly string[] PlacedEvents = { "photo", "mark", "drop", "payload_landed" };
 
         /// <summary>The frame this flight was flown in (the note "frame"), or the world itself when it has none.</summary>
         public FlightFrame Frame => Notes.TryGetValue("frame", out string text) && FlightFrame.TryParse(text, out FlightFrame f) ? f : FlightFrame.Identity;
@@ -130,7 +130,7 @@ namespace Ushqyr.Edu
                     parts[1] = y.ToString("0.00", inv);
                     parts[2] = z.ToString("0.00", inv);
                     // A heading right after the place (a photo's) turns with the frame too.
-                    if (e.Type == "photo" && parts.Length >= 4 && float.TryParse(parts[3], System.Globalization.NumberStyles.Float, inv, out float heading))
+                    if ((e.Type == "photo" || e.Type == "mark") && parts.Length >= 4 && float.TryParse(parts[3], System.Globalization.NumberStyles.Float, inv, out float heading))
                     {
                         heading += toWorld ? frame.HeadingDeg : -frame.HeadingDeg;
                         heading = ((heading % 360f) + 360f) % 360f;
