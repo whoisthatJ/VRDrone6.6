@@ -1385,3 +1385,42 @@ tried in a built copy (ED9); Blockly's own blocks have no Kazakh texts (D76). **
 pymavlink's LGPL-3.0 terms; QGroundControl installed on this PC for the ground-station checklist.
 
 523 tests pass.
+
+### 23 November 2026: ED8 started: the rules, the balls, a match against the computer
+
+- **The rules as data** (`Edu/Rules/soccer_f9a.json`, `SoccerRules`): every value of `Docs/reference/fai/f9a_values.md`
+  for both subclasses, with the edition named; a test holds the file to the page.
+- **The goal decision** (`SoccerGoalWatch`): the whole ball through the whole opening from the field's side, decided
+  from the ball's path. Thirty cases come out right (fifteen for each ball size): near misses, the wrong direction,
+  past the side, in and back out, a fast ball read thirty times a second.
+- **The match** (`SoccerMatch`): sets, the signal 3 to 5 s after "Arm your quads", only the Striker scores, home
+  before the next goal, early starts, penalty shots, warnings and cards, balls that are down, a new Striker only when
+  the old one cannot fly, coin, overtime and shoot-out. Calls are applied at once (Auto), proposed (Assisted) or left
+  to the referee (Manual).
+- **The drone balls** (`EduDrones.Ball40`, `Ball20`, catalogue `edu-ball40`, `edu-ball20`): flight profiles and a model
+  of hoops with the team's light strip; held to the FAI's limits by a test.
+- **A match on the field** (`EduSoccer`, activity `soccer.<class>.<players>`): the arena built from the rules file on
+  the nearest clear, level ground (it stands in the hall), computer players for every other ball, ball against ball
+  contacts, the scoreboard, and the result as an attempt. The hub has a Drone soccer page.
+
+Tried in the editor with every ball flown by the computer: full matches with both ball sizes to the result.
+
+- **D83. A match ends when a team has two sets; after three sets the team with more sets has it** (one set won and
+  two tied is a win; equal sets is a tied match, settled as announced). The rules say only "the team that wins two
+  sets".
+- **D84. A ball is "down" after ten seconds on the floor without moving** during play (the rules leave it to the
+  referee). A player who is not the Striker is "defending in its own ring" after 2.5 s in it, not counting the time
+  a ball of the other team holds it there.
+- **D85. The grade of a match is the team's**: sets won (40), goals (30), penalty shots the pilot's own fouls gave
+  away (30); 40 passes.
+- **D86. The balls' numbers are those of a typical ball of each size** (1.1 kg and 280 g, thrust about 3.5 times the
+  weight, 5" and 2.5" propellers inside the sphere), not of one product; a measured ball can replace them.
+- **D87. The penalty shot starts with the Striker on the centre point and one defender 1.2 m before its ring.** The
+  rules give the ten seconds and "one defender", not the places.
+
+**Not yet in ED8:** the match over the class link (up to 5 v 5) and the test of contacts between two programs; the
+referee's screen (Assisted and Manual, cards, views, replay of the last 15 s); the match protocol as PDF; the view
+from the players' area (the pilot now sees the ball from behind it); a ball that lies on its side cannot yet be
+turned over.
+
+533 tests pass.

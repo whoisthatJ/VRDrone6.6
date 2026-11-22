@@ -6137,6 +6137,30 @@ MonoBehaviour:
     m_Key: Sets
     m_Metadata:
       m_Items: []
+  - m_Id: 7123292417425408
+    m_Key: Drone soccer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7123292497117184
+    m_Key: 40 cm balls, field 14 by 7 m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7123292497117185
+    m_Key: 20 cm balls, field 6 by 3 m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7123292497117186
+    m_Key: 'A match against the computer by the FAI''s rules: choose the balls and how many play on each side. Your ball is the red team''s Striker.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7123292497117187
+    m_Key: '{0} against {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7123292497117188
+    m_Key: 'Position and height holding are off in soccer: the rules forbid them. A match by the rules has three to five players a side; fewer is practice.'
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

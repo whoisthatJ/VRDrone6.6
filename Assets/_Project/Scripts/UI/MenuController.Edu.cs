@@ -100,6 +100,7 @@ namespace Ushqyr.UI
             UiKit.Button(p, L.T("Racing course"), new Vector2(bx -= 250f, by), new Vector2(240f, 70f), ShowRacingCourse, 23f);
             UiKit.Button(p, L.T("Programming"), new Vector2(bx -= 270f, by), new Vector2(260f, 70f), ShowProgramming, 23f);
             UiKit.Button(p, L.T("Scenarios"), new Vector2(bx -= 200f, by), new Vector2(190f, 70f), ShowScenarios, 23f);
+            UiKit.Button(p, L.T("Drone soccer"), new Vector2(bx -= 250f, by), new Vector2(240f, 70f), ShowSoccer, 23f);
             // What the teacher has given this student (or everyone): a way straight to those exercises.
             if (store != null && user != 0)
             {
