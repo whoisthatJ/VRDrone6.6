@@ -14,7 +14,7 @@ namespace Ushqyr.Edu
     /// whenever the exercise changes.
     /// <para>Commands, in order: <c>takeoff</c> (height), <c>goto</c> ([x, y, z] in the activity's frame, with
     /// <c>heading</c> and <c>speed</c>), <c>heading</c> alone (turn on the spot), <c>orbit</c> ([x, z] with
-    /// <c>radius</c> and <c>speed</c>), <c>hold</c> (stop here), <c>hand</c> (x, y, z: flown there on the sticks, for when positioning is lost), <c>land</c>, <c>gimbal</c> (tilt), <c>zoom</c>, <c>photo</c>, <c>sticks</c>
+    /// <c>radius</c> and <c>speed</c>), <c>hold</c> (stop here), <c>hand</c> (x, y, z: flown there on the sticks, for when positioning is lost), <c>land</c>, <c>gimbal</c> (tilt), <c>zoom</c>, <c>photo</c>, <c>mark</c>, <c>thermal</c> (on or off), <c>sticks</c>
     /// ({throttle, yaw, pitch, roll}). Each waits for <c>wait</c> seconds, <c>until_step</c> N steps are done, or
     /// <c>until_landed</c> or <c>until_near</c> (within a metre of the point), and gives up after a minute.</para>
     /// </summary>
@@ -74,6 +74,8 @@ namespace Ushqyr.Edu
                     if (c.ContainsKey("gimbal")) gimbal.TiltDeg = (float)Json.Num(c, "gimbal", 0);
                     if (c.ContainsKey("zoom")) gimbal.Zoom = Mathf.Clamp((float)Json.Num(c, "zoom", 1), 1f, EduGimbal.MaxZoom);
                     if (Json.Flag(c, "photo")) gimbal.TakePhoto();
+                    if (Json.Flag(c, "mark")) gimbal.Mark();
+                    if (c.ContainsKey("thermal")) gimbal.SetThermal(Json.Flag(c, "thermal"));
                 }
 
                 byHand = c.ContainsKey("hand") && Json.Arr(c, "hand") is List<object> h && h.Count == 3 && h[0] is double && h[1] is double && h[2] is double;

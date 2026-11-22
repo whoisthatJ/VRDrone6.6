@@ -4909,6 +4909,14 @@ MonoBehaviour:
     m_Key: 'Right stick, held: right - fly again, forward - replay, left - leave'
     m_Metadata:
       m_Items: []
+  - m_Id: 7021034849697792
+    m_Key: 'Found: {0} of {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7021034954555392
+    m_Key: 'Nothing new here. Found: {0} of {1}'
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

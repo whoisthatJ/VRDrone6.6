@@ -290,7 +290,14 @@ namespace Ushqyr.Edu
             if (_flight != null) _flight.ClearFailures();
             // The recording of this attempt starts with where the camera gimbal points.
             EduGimbal gimbal = _vehicle.GetComponent<EduGimbal>();
-            if (gimbal != null) gimbal.NoteAgain();
+            if (gimbal != null)
+            {
+                gimbal.NoteAgain();
+                gimbal.Marked -= SayWhatWasFound;
+                gimbal.Marked += SayWhatWasFound;
+            }
+            _foundBefore = 0;
+            _found = null;
             ApplyWeather(true);
             _recorder.Begin(true);
             _recorder.Note("activity", Activity.Id);
@@ -309,10 +316,48 @@ namespace Ushqyr.Edu
             _promptBar = EduUi.Panel(prompt, "Progress", 0f, 58f, 0f, 6f, EduUi.Accent, false);
         }
 
-        /// <summary>A photo's place and heading as the activity's frame sees them.</summary>
+        private TextMeshProUGUI _found;
+        private float _foundUntil;
+        private int _foundBefore;
+
+        /// <summary>
+        /// After a mark (or a photo, in a scenario scored on photos): how many of the scenario's targets the pilot has
+        /// now, said on the screen for a few seconds. It is counted the way the grade will count it.
+        /// </summary>
+        private void SayWhatWasFound()
+        {
+            if (State != Phase.Flying || _recorder == null || _recorder.Recording == null) return;
+            int found = 0, of = 0;
+            var reports = new FlightRecording();
+            foreach (FlightEvent e in _recorder.Recording.Events)
+                if (e.Type == Metrics.MarkEvent || e.Type == PhotoEvent || e.Type == ThermalEvent) reports.Events.Add(LocalEvent(e));
+            foreach (Criterion c in Activity.Criteria)
+            {
+                if (c.Metric != FindsMetric) continue;
+                found += (int)Metrics.Measure(c.Metric, c.Params, reports);
+                List<object> targets = Json.Arr(c.Params, TargetsParam);
+                of += targets != null ? targets.Count : 0;
+            }
+            if (of == 0) return;
+            if (_found == null)
+            {
+                RectTransform box = EduUi.Panel(_canvas.transform, "Found", 0f, 0f, 620f, 56f, new Color(0.05f, 0.06f, 0.08f, 0.8f), false);
+                box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0.5f);
+                box.anchoredPosition = new Vector2(0f, -150f);
+                _found = EduUi.Text(box, "", 0f, 0f, 620f, 56f, 30f, EduUi.Accent, TextAlignmentOptions.Center);
+            }
+            _found.transform.parent.gameObject.SetActive(true);
+            _found.text = found > _foundBefore ? L.F("Found: {0} of {1}", found, of) : L.F("Nothing new here. Found: {0} of {1}", found, of);
+            _foundBefore = found;
+            _foundUntil = Time.unscaledTime + 2.5f;
+        }
+
+        private const string PhotoEvent = "photo", ThermalEvent = "thermal", FindsMetric = "finds", TargetsParam = "targets";
+
+        /// <summary>A photo's or a mark's place and heading as the activity's frame sees them.</summary>
         private FlightEvent LocalEvent(FlightEvent e)
         {
-            if (e.Type != "photo" || _frame.IsIdentity) return e;
+            if ((e.Type != "photo" && e.Type != Metrics.MarkEvent) || _frame.IsIdentity) return e;
             string[] parts = (e.Data ?? "").Split(';');
             CultureInfo inv = CultureInfo.InvariantCulture;
             if (parts.Length < 4 || !float.TryParse(parts[0], NumberStyles.Float, inv, out float x) || !float.TryParse(parts[1], NumberStyles.Float, inv, out float y)
@@ -415,6 +460,7 @@ namespace Ushqyr.Edu
             }
 
             _clock += Time.deltaTime;
+            if (_found != null && Time.unscaledTime > _foundUntil) _found.transform.parent.gameObject.SetActive(false);
             ActivitySetup setup = Activity.Setup;
             foreach (TimedChange change in setup.Timeline)
             {

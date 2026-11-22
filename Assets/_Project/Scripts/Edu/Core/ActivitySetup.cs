@@ -75,7 +75,14 @@ namespace Ushqyr.Edu
     /// <summary>Something placed for an activity: a box to hover in, a pad to land on, a pole, a flag, a gate, a target.</summary>
     public sealed class ActivityObject
     {
-        public static readonly string[] Types = { "box", "pad", "pole", "flag", "gate", "target", "marker", "heat" };
+        public static readonly string[] Types =
+        {
+            "box", "pad", "pole", "flag", "gate", "target", "marker", "heat",
+            // Scenarios (EDU_PLAN §7).
+            "person", "vehicle", "fire", "water", "zone", "checkpoint", "defect",
+        };
+        /// <summary>What a zone is for: where to search, where not to fly (a solid red volume), where it is not safe, the area of a survey.</summary>
+        public static readonly string[] ZoneKinds = { "search", "nofly", "danger", "survey" };
 
         public string Type, Id;
         /// <summary>Centre in the activity's frame; Y is height above the ground of the start point.</summary>
@@ -86,6 +93,18 @@ namespace Ushqyr.Edu
         public double HeadingDeg;
         /// <summary>A target's mouth lifted above the horizon (90 = it lies on its back, mouth up).</summary>
         public double TiltDeg;
+        /// <summary>A zone's kind (<see cref="ZoneKinds"/>); for a person "wave" or "lie"; empty otherwise.</summary>
+        public string Kind = "";
+        /// <summary>A zone that is a rectangle is <see cref="Size"/> wide and this deep; 0 for a round one.</summary>
+        public double Depth;
+        /// <summary>
+        /// A person or vehicle that moves: the points it goes through ([x, y, z] in the activity's frame, the first
+        /// is where it stands at the start), its speed in metres a second, and whether it turns back at the end.
+        /// For water, the speed is how fast it rises, in metres a minute, up to <see cref="Height"/> above its start.
+        /// </summary>
+        public readonly List<double[]> Path = new List<double[]>();
+        public double Speed;
+        public bool Loop;
     }
 
     /// <summary>A failure or a change of weather at a moment of the attempt.</summary>
@@ -180,7 +199,24 @@ namespace Ushqyr.Edu
                     Size = Json.Num(o, "size", 1), Height = Json.Num(o, "height", 1), HeadingDeg = Json.Num(o, "heading", 0), TiltDeg = Json.Num(o, "tilt", 0),
                 };
                 if (Array.IndexOf(ActivityObject.Types, obj.Type) < 0) throw new FormatException(where + ": object type \"" + obj.Type + "\" is not one of " + string.Join(", ", ActivityObject.Types));
-                if (obj.Size <= 0 || obj.Height <= 0 || obj.Size > 200 || obj.Height > 200) throw new FormatException(where + ": object " + obj.Type + " has a size or height outside 0 to 200 m");
+                obj.Kind = Json.Str(o, "kind", "");
+                obj.Depth = Json.Num(o, "depth", 0);
+                obj.Speed = Json.Num(o, "speed", 0);
+                obj.Loop = Json.Flag(o, "loop");
+                foreach (object point in Json.Arr(o, "path") ?? new List<object>())
+                {
+                    if (!(point is List<object> xyz) || xyz.Count != 3 || !(xyz[0] is double px) || !(xyz[1] is double py) || !(xyz[2] is double pz))
+                        throw new FormatException(where + ": object " + obj.Type + ": every point of a \"path\" is [x, y, z]");
+                    obj.Path.Add(new[] { px, py, pz });
+                }
+                if (obj.Type == "zone" && Array.IndexOf(ActivityObject.ZoneKinds, obj.Kind) < 0)
+                    throw new FormatException(where + ": a zone's \"kind\" must be one of " + string.Join(", ", ActivityObject.ZoneKinds));
+                if (obj.Depth < 0 || obj.Depth > 2000 || obj.Speed < 0 || obj.Speed > 40) throw new FormatException(where + ": object " + obj.Type + " has a depth or a speed out of range");
+                if (obj.Path.Count > 0 && obj.Type != "person" && obj.Type != "vehicle") throw new FormatException(where + ": only a person or a vehicle follows a \"path\"");
+                if (obj.Path.Count == 1 || (obj.Path.Count > 1 && obj.Speed <= 0)) throw new FormatException(where + ": a \"path\" needs two points or more and a \"speed\"");
+                // Zones and water are as large as the place; everything else is a thing in it.
+                double largest = obj.Type == "zone" || obj.Type == "water" ? 2000 : 200;
+                if (obj.Size <= 0 || obj.Height <= 0 || obj.Size > largest || obj.Height > 200) throw new FormatException(where + ": object " + obj.Type + " has a size or height outside 0 to " + largest + " m");
                 if (obj.Id.Length > 0 && !ids.Add(obj.Id)) throw new FormatException(where + ": two objects are called \"" + obj.Id + "\"");
                 s.Objects.Add(obj);
             }

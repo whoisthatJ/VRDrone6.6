@@ -11,7 +11,8 @@ namespace Ushqyr.Edu
     /// <summary>
     /// The stabilised camera of a camera drone (EDU_PLAN F3): the picture stays level while the drone leans, the
     /// camera tilts from straight down to a little above the horizon, zooms, takes photos and carries a light.
-    /// <para>Page Up / Page Down tilt, Home looks ahead again, Z and X zoom, P takes a photo, O switches the light.</para>
+    /// <para>Page Up / Page Down tilt, Home looks ahead again, Z and X zoom, P takes a photo, O switches the light, H the
+    /// thermal view, F marks a find.</para>
     /// A photo is an event of the flight (where from, which way, how far zoomed), so an exercise can be scored on
     /// what was photographed; it is also saved as a picture in the user's data folder.
     /// </summary>
@@ -92,6 +93,25 @@ namespace Ushqyr.Edu
             _light.enabled = on;
         }
 
+        public int Marks { get; private set; }
+        /// <summary>The pilot marked a find (the recording has it): for whoever shows what came of it.</summary>
+        public event System.Action Marked;
+
+        /// <summary>
+        /// "There is somebody here": the pilot marks what is in the middle of the picture. An event of the flight with
+        /// where the camera was and how it looked, like a photo's, so a scenario can be scored on what was found.
+        /// </summary>
+        public void Mark()
+        {
+            Marks++;
+            CultureInfo inv = CultureInfo.InvariantCulture;
+            Vector3 p = _camera != null ? _camera.transform.position : transform.position;
+            EduRecorder recorder = GetComponent<EduRecorder>();
+            if (recorder != null)
+                recorder.Event(Metrics.MarkEvent, string.Format(inv, "{0:0.00};{1:0.00};{2:0.00};{3:0.0};{4:0.0};{5:0.0}", p.x, p.y, p.z, transform.eulerAngles.y, TiltDeg, Zoom));
+            Marked?.Invoke();
+        }
+
         /// <summary>Takes a photo: an event of the flight, and a picture file. Returns the file's path.</summary>
         public string TakePhoto()
         {
@@ -137,6 +157,8 @@ namespace Ushqyr.Edu
                          + (pad != null ? (pad.rightShoulder.isPressed ? 1f : 0f) - (pad.leftShoulder.isPressed ? 1f : 0f) : 0f);
             Zoom = Mathf.Clamp(Zoom * Mathf.Exp(Mathf.Clamp(zoom, -1f, 1f) * 1.2f * Time.unscaledDeltaTime), 1f, MaxZoom);
             if ((kb != null && kb.pKey.wasPressedThisFrame) || (pad != null && pad.buttonWest.wasPressedThisFrame)) TakePhoto();
+            // F, or A on a gamepad: mark a find.
+            if (flying && ((kb != null && kb.fKey.wasPressedThisFrame) || (pad != null && pad.buttonSouth.wasPressedThisFrame))) Mark();
             if ((kb != null && kb.oKey.wasPressedThisFrame) || (pad != null && pad.leftStickButton.wasPressedThisFrame)) SetLight(!LightOn);
             if ((kb != null && kb.hKey.wasPressedThisFrame) || (pad != null && pad.rightStickButton.wasPressedThisFrame)) SetThermal(!EduThermal.On);
         }
