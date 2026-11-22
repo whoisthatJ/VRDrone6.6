@@ -1294,7 +1294,9 @@ started over the class link on a built seat and opened there.
   It can be started on the seats, and students open the ready ones themselves.
 - "Works on a second PC" for a teacher's scenario was checked as a second program on this PC (class link) and as
   the export and import code path in tests of the file format, not by carrying a file to another machine.
-- A teacher's own scenario has no reference flight ("Show me") and its checkpoints are scored on order, not on times.
+- No scenario has a "Show me" on its briefing: the ready ones carry the commands of a reference flight (the matrix
+  flies them) but no recording to show, and a teacher's own has neither. A teacher's checkpoints are scored on order,
+  not on times.
 - A failure timeline cannot be set in the editor (the wind, the night and the time can).
 - The perimeter patrol's schedule is tight where the route has to climb over something (72.5 on the Expo, seed 3):
   it passes, and wants a human flight before the tolerance is changed.

@@ -24,8 +24,6 @@ same layout on every PC, another number moves everything about.
 In flight: **Tab** shows the map (zones, checkpoints, pads, the start, the drone) and the checklist. Page Up and Page
 Down tilt the camera, Z and X zoom. On a gamepad: the cross tilts, the shoulders zoom, A marks, X photographs, B drops.
 
-Each scenario has a "Show me" flight on its briefing: the simulator's own autopilot flying it.
-
 ## Making your own
 
 **Teacher → Scenarios → New scenario.**
@@ -77,7 +75,7 @@ A `.grscenario` file is plain text. It holds no student data.
 
 ## What a scenario cannot do yet
 
-- A scenario of your own has no "Show me" flight.
+- Scenarios have no "Show me" flight on the briefing, neither the ready ones nor your own.
 - Scenarios cannot be given as a task in a lesson plan yet; start them on the seats, or let students open the ready
   ones from the hub.
 - Checkpoints in your own scenario are scored on their order, not on times.
