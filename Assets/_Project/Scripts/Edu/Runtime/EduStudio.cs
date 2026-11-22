@@ -73,7 +73,14 @@ namespace Ushqyr.Edu
         public bool Open => _http != null;
         /// <summary>The page's address on this PC, with the token that lets it in.</summary>
         public string Url => "http://127.0.0.1:" + Port + "/?token=" + _token;
-        public bool Running => _program != null;
+        public bool Running => _program != null || EduRouteFlight.Instance.Flying;
+
+        /// <summary>Flies a route on the task that is open, as the page's Run does on its Route tab.</summary>
+        public void RunRoute(RoutePlan plan)
+        {
+            OpenStudio();
+            lock (_lock) _toDo.Enqueue(() => FlyRoute(plan));
+        }
         public int Runs => _runs;
 
         // ---------- opening ----------
@@ -148,7 +155,81 @@ namespace Ushqyr.Edu
             "Flight", "Take off to", "Land", "Fly", "forward", "back", "left", "right", "up", "down", "Turn", "Hover for", "seconds", "Speed", "Go to x", "Print",
             "Range finder", "front", "Height", "Battery", "Heading", "m", "degrees", "m/s", "Logic", "Loops", "Maths", "Variables", "Functions", "Sensors",
             "Wait for the flight to end before running again.", "The program has ended.", "Python was not found on this PC.",
+            "Route", "Click the map to add a point; drag a point to move it. The wheel zooms.", "Wait", "Action", "fly on", "photo", "drop the load", "land here",
+            "Delete", "Clear", "Survey grid", "ahead", "across", "spacing", "Make", "Read from the drone", "The drone holds {0} points.", "The drone holds no route yet.",
+            "A red leg passes through a closed zone.", "After the last point the drone comes back to the start and lands.", "This task is not flown by a route.",
+            "Add at least one point.", "The route is being flown", "Length", "Fit", "Point {0}",
         };
+
+        // ---------- a route planned on the map ----------
+
+        private const string RouteHead = "# route\n";
+        private static readonly string[] RouteTexts = { "Open a programming task in the simulator first.", "This task is not flown by a route.", "Point {0}" };
+        private string _held = "null", _mapFile = "", _mapOf = "", _map = "null";
+
+        private static bool AllowsRoute(ActivityDefinition a)
+        {
+            Dictionary<string, object> program = Json.Obj(a.Raw, "program");
+            List<object> allowed = program != null ? Json.Arr(program, "allowed") : null;
+            return allowed != null && allowed.Contains(EduRouteFlight.Allowed);
+        }
+
+        private void SayReached(int point) => Say(L.F(RouteTexts[2], point));
+
+        /// <summary>Starts the attempt anew and gives the route to the drone. On the game's thread.</summary>
+        private void FlyRoute(RoutePlan plan)
+        {
+            EduActivityRunner runner = EduActivityRunner.Current;
+            if (runner == null || runner.Activity.Type != ProgramType)
+            {
+                _note = L.T(RouteTexts[0]);
+                return;
+            }
+            if (runner.Watching) return;
+            if (!AllowsRoute(runner.Activity))
+            {
+                _note = L.T(RouteTexts[1]);
+                return;
+            }
+            StopProgram();
+            EduRouteFlight route = EduRouteFlight.Instance;
+            route.StopRoute();
+            runner.TeacherRestart();
+            // The route is kept with the attempt, as a program is, for the teacher to read.
+            runner.Program = RouteHead + Json.Write(plan.ToJson());
+            _flown = runner;
+            lock (_lock)
+            {
+                _said.Clear();
+                _output.Length = 0;
+            }
+            _note = "";
+            _exitedAt = -1f;
+            route.Reached -= SayReached;
+            route.Reached += SayReached;
+            if (route.Fly(runner, plan)) _runs++;
+        }
+
+        /// <summary>The place's picture and what stands on it, for the page's map; made once for a task.</summary>
+        private void Map(ActivityDefinition a)
+        {
+            if (_mapOf == a.Id) return;
+            _mapOf = a.Id;
+            string place = a.Setup.Place ?? "";
+            string file = Path.Combine(Application.streamingAssetsPath, "Edu/Locations", Safe(place) + ".png");
+            LocationProfile profile = null;
+            try { profile = EduSession.Place(place); } catch (Exception) { /* a place with no survey: a map without a picture */ }
+            bool picture = profile != null && File.Exists(file);
+            var objects = new List<object>();
+            foreach (ActivityObject o in a.Setup.Objects)
+                objects.Add(new Dictionary<string, object> { ["type"] = o.Type ?? "", ["id"] = o.Id ?? "", ["kind"] = o.Kind ?? "", ["x"] = o.Z, ["y"] = o.X, ["size"] = o.Size, ["depth"] = o.Depth });
+            string map = Json.Write(new Dictionary<string, object> { ["half"] = picture ? profile.Half * profile.Step + profile.Step * 0.5 : 0.0, ["objects"] = objects });
+            lock (_lock)
+            {
+                _mapFile = picture ? file : "";
+                _map = map;
+            }
+        }
 
         private void Texts()
         {
@@ -207,6 +288,7 @@ namespace Ushqyr.Edu
             }
             if (runner.Watching) return;
             StopProgram();
+            EduRouteFlight.Instance.StopRoute();
             string file = ProgramFile(runner.Activity.Id, ".py");
             try
             {
@@ -349,7 +431,11 @@ namespace Ushqyr.Edu
         /// <summary>What the page shows, gathered on the game's thread.</summary>
         private string State(EduActivityRunner runner)
         {
-            var o = new Dictionary<string, object> { ["running"] = _program != null, ["note"] = _note, ["runs"] = (double)_runs };
+            EduRouteFlight route = EduRouteFlight.Instance;
+            var o = new Dictionary<string, object> { ["running"] = _program != null || route.Flying, ["route_flying"] = route.Flying, ["note"] = _note, ["runs"] = (double)_runs };
+            RoutePlan held = runner != null && route.Held != null ? route.Held : null;
+            string heldJson = held != null ? Json.Write(held.ToJson()) : "null";
+            lock (_lock) _held = heldJson;
             if (runner != null && runner.Activity.Type == ProgramType)
             {
                 ActivityDefinition a = runner.Activity;
@@ -360,7 +446,9 @@ namespace Ushqyr.Edu
                 {
                     ["id"] = a.Id, ["title"] = L.T(a.Title), ["briefing"] = L.T(a.Briefing), ["checks"] = lines,
                     ["values"] = (program != null ? Json.Obj(program, "values") : null) ?? new Dictionary<string, object>(),
+                    ["route"] = AllowsRoute(a),
                 };
+                Map(a);
                 o["phase"] = runner.State == EduActivityRunner.Phase.Flying ? "flying" : runner.State == EduActivityRunner.Phase.Result ? "result" : "briefing";
                 QuadVehicle v = runner.Vehicle;
                 if (v != null)
@@ -419,7 +507,7 @@ namespace Ushqyr.Edu
             string path = req.Url.AbsolutePath;
             // The page's own files carry no data and are asked for without the token (a script tag cannot send it);
             // everything that says or does something needs it.
-            bool isFile = path == "/studio.js" || path == "/studio.css" || path.StartsWith("/blockly/", StringComparison.Ordinal);
+            bool isFile = path == "/studio.js" || path == "/studio.css" || path == "/route.js" || path.StartsWith("/blockly/", StringComparison.Ordinal);
             string given = req.QueryString["token"] ?? req.Headers["X-Token"];
             if (!local || (!isFile && given != _token))
             {
@@ -464,6 +552,54 @@ namespace Ushqyr.Edu
                 case "/texts":
                     lock (_lock) Reply(ctx, 200, "application/json", _texts);
                     return;
+                case "/map":
+                {
+                    // What stands on the task's map; with ?picture, the place seen from above.
+                    string file, map;
+                    lock (_lock)
+                    {
+                        file = _mapFile;
+                        map = _map;
+                    }
+                    if (req.QueryString["picture"] == null) Reply(ctx, 200, "application/json", map);
+                    else if (file.Length > 0 && File.Exists(file)) ReplyBytes(ctx, 200, "image/png", File.ReadAllBytes(file));
+                    else Reply(ctx, 404, "text/plain", "not found");
+                    return;
+                }
+                case "/route":
+                {
+                    if (req.HttpMethod != "POST")
+                    {
+                        // The route last saved for the task, and the one the drone holds now.
+                        string id = req.QueryString["task"] ?? "", saved = "null", held;
+                        string file = id.Length > 0 ? ProgramFile(id, ".route") : "";
+                        if (file.Length > 0 && File.Exists(file))
+                        {
+                            try { saved = Json.Write(RoutePlan.Parse(Json.ParseObject(File.ReadAllText(file))).ToJson()); }
+                            catch (FormatException) { /* a file that is not a route: none saved */ }
+                        }
+                        lock (_lock) held = _held;
+                        Reply(ctx, 200, "application/json", "{\"saved\":" + saved + ",\"held\":" + held + "}");
+                        return;
+                    }
+                    Dictionary<string, object> o = Json.ParseObject(body);
+                    RoutePlan plan;
+                    try { plan = RoutePlan.Parse(o); }
+                    catch (FormatException e)
+                    {
+                        Reply(ctx, 200, "application/json", Json.Write(new Dictionary<string, object> { ["ok"] = false, ["problem"] = e.Message }));
+                        return;
+                    }
+                    string task = Json.Str(o, "task", "");
+                    if (task.Length > 0)
+                    {
+                        File.WriteAllText(ProgramFile(task, ".route"), Json.Write(plan.ToJson()), new UTF8Encoding(false));
+                        File.WriteAllText(ProgramFile(task, ".mode"), "route", new UTF8Encoding(false));
+                    }
+                    if (Json.Flag(o, "fly")) lock (_lock) _toDo.Enqueue(() => FlyRoute(plan));
+                    Reply(ctx, 200, "application/json", Json.Write(new Dictionary<string, object> { ["ok"] = true }));
+                    return;
+                }
                 case "/program":
                 {
                     // The student's own program for this task, as last saved or run.
@@ -506,6 +642,7 @@ namespace Ushqyr.Edu
                         _toDo.Enqueue(() =>
                         {
                             StopProgram();
+                            EduRouteFlight.Instance.StopRoute();
                             EduActivityRunner runner = EduActivityRunner.Current;
                             if (runner != null && runner == _flown && runner.State == EduActivityRunner.Phase.Flying) runner.Finish("stopped");
                         });

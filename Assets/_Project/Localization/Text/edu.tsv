@@ -518,3 +518,37 @@ Take-off commanded over MAVLink	Көтерілу MAVLink арқылы беріл
 MAV_CMD_NAV_TAKEOFF (22) is accepted only in GUIDED mode with the motors armed.	MAV_CMD_NAV_TAKEOFF (22) тек GUIDED режимінде, қозғалтқыштар қосулы болғанда қабылданады.	MAV_CMD_NAV_TAKEOFF (22) принимается только в режиме GUIDED при включённых моторах.
 Positions commanded over MAVLink	Нүктелер MAVLink арқылы берілді	Точки поданы по MAVLink
 SET_POSITION_TARGET_GLOBAL_INT with latitude and longitude in degrees times ten million, and the height above home.	SET_POSITION_TARGET_GLOBAL_INT: ендік пен бойлық градусты он миллионға көбейткен түрде, биіктік үйден жоғары есептеледі.	SET_POSITION_TARGET_GLOBAL_INT: широта и долгота в градусах, умноженных на десять миллионов, и высота над домом.
+Route round the closed zone	Жабық аймақты айналып өтетін маршрут	Маршрут вокруг закрытой зоны
+Five checkpoints stand round a closed zone (red). Open the Route tab in Studio, put points on the map so that the drone passes within 2.5 m of every checkpoint in any order without entering the red circle, and fly the route. The way home after the last point counts too.	Жабық аймақтың (қызыл) айналасында бес бақылау нүктесі тұр. Studio ішінде «Маршрут» қойындысын ашып, дрон қызыл шеңберге кірмей, әр бақылау нүктесінен 2,5 м қашықтықта кез келген ретпен өтетіндей етіп картаға нүктелер қойыңыз да, маршрутты ұшыңыз. Соңғы нүктеден кейінгі үйге қайту жолы да есепке алынады.	Вокруг закрытой зоны (красной) стоят пять контрольных точек. Откройте в Studio вкладку «Маршрут», расставьте точки на карте так, чтобы дрон прошёл не дальше 2,5 м от каждой контрольной точки в любом порядке, не заходя в красный круг, и выполните полёт. Путь домой после последней точки тоже считается.
+Checkpoint 1	1-бақылау нүктесі	Контрольная точка 1
+Checkpoint 2	2-бақылау нүктесі	Контрольная точка 2
+Checkpoint 3	3-бақылау нүктесі	Контрольная точка 3
+Checkpoint 4	4-бақылау нүктесі	Контрольная точка 4
+Checkpoint 5	5-бақылау нүктесі	Контрольная точка 5
+Put a point of the route on the checkpoint itself: the drone flies through the points, not near them.	Маршрут нүктесін бақылау нүктесінің дәл үстіне қойыңыз: дрон нүктелердің жанынан емес, дәл үстінен ұшады.	Ставьте точку маршрута прямо на контрольную точку: дрон летит через точки, а не рядом с ними.
+Time inside the closed zone	Жабық аймақ ішіндегі уақыт	Время в закрытой зоне
+A leg that is drawn red passes through the closed zone. Put a point beside the zone to go round it, or visit the checkpoints in another order.	Қызыл түспен сызылған бөлік жабық аймақ арқылы өтеді. Аймақты айналып өту үшін оның жанына нүкте қойыңыз немесе бақылау нүктелерін басқа ретпен өтіңіз.	Отрезок, нарисованный красным, проходит через закрытую зону. Поставьте точку сбоку от зоны, чтобы обойти её, или пройдите контрольные точки в другом порядке.
+Route	Маршрут	Маршрут
+Click the map to add a point; drag a point to move it. The wheel zooms.	Нүкте қосу үшін картаны басыңыз; нүктені жылжыту үшін оны сүйреңіз. Дөңгелек масштабты өзгертеді.	Щёлкните по карте, чтобы добавить точку; перетащите точку, чтобы передвинуть её. Колесо меняет масштаб.
+Wait	Күту	Ожидание
+Action	Әрекет	Действие
+fly on	әрі қарай ұшу	лететь дальше
+photo	фото	фото
+drop the load	жүкті тастау	сбросить груз
+land here	осында қону	сесть здесь
+Clear	Тазалау	Очистить
+Survey grid	Түсірілім торы	Сетка съёмки
+ahead	алға	вперёд
+across	көлденең	поперёк
+spacing	қадам	шаг
+Read from the drone	Дроннан оқу	Считать с дрона
+The drone holds {0} points.	Дронда {0} нүкте бар.	В дроне точек: {0}.
+The drone holds no route yet.	Дронда әзірге маршрут жоқ.	В дроне пока нет маршрута.
+A red leg passes through a closed zone.	Қызыл бөлік жабық аймақ арқылы өтеді.	Красный отрезок проходит через закрытую зону.
+After the last point the drone comes back to the start and lands.	Соңғы нүктеден кейін дрон бастапқы орынға оралып, қонады.	После последней точки дрон возвращается на старт и садится.
+This task is not flown by a route.	Бұл тапсырма маршрутпен ұшылмайды.	Это задание не выполняется по маршруту.
+Add at least one point.	Кемінде бір нүкте қосыңыз.	Добавьте хотя бы одну точку.
+The route is being flown	Маршрут ұшылып жатыр	Маршрут выполняется
+Length	Ұзындығы	Длина
+Fit	Сыйғызу	Вписать
+Point {0}	{0}-нүкте	Точка {0}

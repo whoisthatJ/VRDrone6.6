@@ -5860,6 +5860,142 @@ MonoBehaviour:
     m_Localized: SET_POSITION_TARGET_GLOBAL_INT with latitude and longitude in degrees times ten million, and the height above home.
     m_Metadata:
       m_Items: []
+  - m_Id: 7098223947415552
+    m_Localized: Route round the closed zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467456
+    m_Localized: Five checkpoints stand round a closed zone (red). Open the Route tab in Studio, put points on the map so that the drone passes within 2.5 m of every checkpoint in any order without entering the red circle, and fly the route. The way home after the last point counts too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467457
+    m_Localized: Checkpoint 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467458
+    m_Localized: Checkpoint 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467459
+    m_Localized: Checkpoint 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467460
+    m_Localized: Checkpoint 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467461
+    m_Localized: Checkpoint 5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467462
+    m_Localized: 'Put a point of the route on the checkpoint itself: the drone flies through the points, not near them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467463
+    m_Localized: Time inside the closed zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467464
+    m_Localized: A leg that is drawn red passes through the closed zone. Put a point beside the zone to go round it, or visit the checkpoints in another order.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467465
+    m_Localized: Route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467466
+    m_Localized: Click the map to add a point; drag a point to move it. The wheel zooms.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467467
+    m_Localized: Wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467468
+    m_Localized: Action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467469
+    m_Localized: fly on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467470
+    m_Localized: photo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467471
+    m_Localized: drop the load
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467472
+    m_Localized: land here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467473
+    m_Localized: Clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467474
+    m_Localized: Survey grid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467475
+    m_Localized: ahead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467476
+    m_Localized: across
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467477
+    m_Localized: spacing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467478
+    m_Localized: Read from the drone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467479
+    m_Localized: The drone holds {0} points.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467480
+    m_Localized: The drone holds no route yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467481
+    m_Localized: A red leg passes through a closed zone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467482
+    m_Localized: After the last point the drone comes back to the start and lands.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467483
+    m_Localized: This task is not flown by a route.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467484
+    m_Localized: Add at least one point.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467485
+    m_Localized: The route is being flown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467486
+    m_Localized: Length
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467487
+    m_Localized: Fit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7098224056467488
+    m_Localized: Point {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

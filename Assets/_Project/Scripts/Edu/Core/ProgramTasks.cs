@@ -14,7 +14,7 @@ namespace Ushqyr.Edu
     public static class ProgramTasks
     {
         /// <summary>The numbers of the tasks that exist (the plan has ten).</summary>
-        public static readonly int[] Numbers = { 1, 2, 3, 4, 6, 7, 8, 9, 10 };
+        public static readonly int[] Numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 
         public const string UsesLoop = "uses_loop", ReportedBattery = "reported_battery";
 
@@ -37,6 +37,47 @@ namespace Ushqyr.Edu
             if (parameters != null) line["params"] = parameters;
             if (required) line["required"] = true;
             return line;
+        }
+
+        private static readonly string[] CheckpointLabels = { "Checkpoint 1", "Checkpoint 2", "Checkpoint 3", "Checkpoint 4", "Checkpoint 5" };
+
+        /// <summary>
+        /// A route through the checkpoints of the route task: in the order of their numbers (which cuts through the
+        /// closed zone), or the way round the zone that begins at the checkpoint nearest to the start.
+        /// </summary>
+        public static RoutePlan RouteFor(ActivityDefinition task, bool byNumber, out List<double[]> closed)
+        {
+            var points = new List<double[]>();
+            closed = new List<double[]>();
+            foreach (ActivityObject o in task.Setup.Objects)
+            {
+                if (o.Type == "checkpoint") points.Add(new[] { o.Z, o.X });
+                else if (o.Type == "zone" && o.Kind == "nofly") closed.Add(new[] { o.Z, o.X, o.Size / 2 });
+            }
+            RoutePlan best = null;
+            if (!byNumber && closed.Count > 0 && points.Count > 0)
+            {
+                double cx = closed[0][0], cy = closed[0][1];
+                points.Sort((a, b) => Math.Atan2(a[1] - cy, a[0] - cx).CompareTo(Math.Atan2(b[1] - cy, b[0] - cx)));
+                int nearest = 0;
+                for (int i = 1; i < points.Count; i++)
+                    if (points[i][0] * points[i][0] + points[i][1] * points[i][1] < points[nearest][0] * points[nearest][0] + points[nearest][1] * points[nearest][1]) nearest = i;
+                // Round one way or the other: the way that also comes home clear of the zone.
+                foreach (int step in new[] { 1, -1 })
+                {
+                    var plan = new RoutePlan();
+                    for (int i = 0; i < points.Count; i++)
+                    {
+                        double[] p = points[((nearest + step * i) % points.Count + points.Count) % points.Count];
+                        plan.Points.Add(new RoutePoint { X = p[0], Y = p[1], Z = 5 });
+                    }
+                    if (best == null || (best.LegsThrough(closed).Count > 0 && plan.LegsThrough(closed).Count == 0)) best = plan;
+                }
+                return best;
+            }
+            best = new RoutePlan();
+            foreach (double[] p in points) best.Points.Add(new RoutePoint { X = p[0], Y = p[1], Z = 5 });
+            return best;
         }
 
         private static Dictionary<string, object> Zone(double x, double z, double radius) => new Dictionary<string, object> { ["x"] = R1(x), ["z"] = R1(z), ["radius"] = radius };
@@ -112,6 +153,32 @@ namespace Ushqyr.Edu
                         "Over each marker: read it, turn to the heading it gives with drone.face(), fly the distance, read again.", true));
                     rubric.Add(Check("treasure", "landing_distance", "Landing on the treasure", 40, 0.5, 1.5, new Dictionary<string, object> { ["x"] = R1(x), ["z"] = R1(z) },
                         "The last marker is called 'treasure': when the reader says so, land.", true));
+                    limit = 300;
+                    break;
+                }
+                case 5:
+                {
+                    // A closed circle ahead and five checkpoints round it, numbered so that flying them from 1 to 5 cuts
+                    // through it. The route is planned on the map; no program is written.
+                    double zone = 6 + random.Below(4), ahead = zone + 14 + random.Below(5), ring = zone + 6, turn = random.Between(0, 72);
+                    title = "Route round the closed zone";
+                    briefing = "Five checkpoints stand round a closed zone (red). Open the Route tab in Studio, put points on the map so that the drone passes within 2.5 m of every checkpoint in any order without entering the red circle, and fly the route. The way home after the last point counts too.";
+                    allowed.Clear();
+                    allowed.Add("route");
+                    objects.Add(new Dictionary<string, object> { ["type"] = "zone", ["id"] = "closed", ["x"] = 0.0, ["y"] = 0.0, ["z"] = R1(ahead), ["kind"] = "nofly", ["size"] = zone * 2, ["height"] = 30.0 });
+                    int[] star = { 0, 2, 4, 1, 3 };
+                    for (int n = 0; n < 5; n++)
+                    {
+                        double angle = (turn + 72 * star[n]) * Math.PI / 180;
+                        double x = R1(ring * Math.Sin(angle)), z = R1(ahead + ring * Math.Cos(angle));
+                        string id = "cp" + (n + 1).ToString(CultureInfo.InvariantCulture);
+                        objects.Add(new Dictionary<string, object> { ["type"] = "checkpoint", ["id"] = id, ["x"] = x, ["y"] = 0.0, ["z"] = z, ["size"] = 3.0, ["height"] = 12.0 });
+                        rubric.Add(Check(id, "zone_reached", CheckpointLabels[n], 10, 1, 0, Zone(x, z, 2.5), "Put a point of the route on the checkpoint itself: the drone flies through the points, not near them."));
+                    }
+                    rubric.Add(Check("closed", "inside_zones", "Time inside the closed zone", 25, 0, 3,
+                        new Dictionary<string, object> { ["zones"] = new List<object> { new List<object> { 0.0, R1(ahead), zone } } },
+                        "A leg that is drawn red passes through the closed zone. Put a point beside the zone to go round it, or visit the checkpoints in another order.", true));
+                    rubric.Add(Landing(0, 0));
                     limit = 300;
                     break;
                 }

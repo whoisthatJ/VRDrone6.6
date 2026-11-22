@@ -12,6 +12,14 @@ let mode = 'blocks';              // which tab the program is written on
 let task = '';                    // the task the page is showing
 let outputAt = 0;
 let lastRuns = -1;
+let routeAllowed = false;         // the task is flown by a route planned on the map
+let flash = '', flashUntil = 0;   // a word from the page itself, shown for a few seconds
+
+function say(text) {
+  flash = text;
+  flashUntil = Date.now() + 4000;
+  $('note').textContent = text;
+}
 
 const HEAD = 'from gaterush import Drone\n\ndrone = Drone()\n';
 
@@ -118,10 +126,15 @@ function show(which) {
   mode = which;
   $('tab-blocks').classList.toggle('on', which === 'blocks');
   $('tab-python').classList.toggle('on', which === 'python');
+  $('tab-route').classList.toggle('on', which === 'route');
   $('blocks').hidden = which !== 'blocks';
   $('code').hidden = which !== 'python';
+  $('route').hidden = which !== 'route';
   $('h-made').hidden = $('made').hidden = which !== 'blocks';
-  if (which === 'blocks') {
+  if (which === 'route') {
+    Route.draw();
+    routeChanged();
+  } else if (which === 'blocks') {
     Blockly.svgResize(workspace);
     $('made').textContent = generated();
   } else if (!$('code').value.trim()) {
@@ -141,19 +154,109 @@ async function loadProgram() {
     } catch (e) { /* a program from an older Studio: start anew */ }
   }
   if (!loaded) firstProgram();
-  show(saved.mode === 'python' ? 'python' : 'blocks');
+  // The route saved for the task, and the map it is planned on.
+  try {
+    const route = await (await fetch(q('/route?task=' + encodeURIComponent(task)))).json();
+    Route.set(route.saved ? route.saved.points : []);
+    const map = await (await fetch(q('/map'))).json();
+    Route.setMap(map, null);
+    if (map && map.half > 0) {
+      const image = new Image();
+      image.onload = () => Route.setMap(map, image);
+      image.src = q('/map?picture=1&task=' + encodeURIComponent(task));
+    }
+  } catch (e) { /* no map: the route is planned on a plain grid */ }
+  show(routeAllowed && (saved.mode === 'route' || !saved.mode) ? 'route' : saved.mode === 'python' ? 'python' : 'blocks');
 }
 
 function send(path) {
+  if (mode === 'route') {
+    return fetch(q('/route'), { method: 'POST', body: JSON.stringify({ task, points: Route.points, fly: path === '/run' }) });
+  }
   return fetch(q(path), { method: 'POST', body: JSON.stringify({ python: program(), blocks: blocksState(), mode, task }) });
+}
+
+// ---------- the Route tab's own controls ----------
+
+const FIELDS = { 'p-x': 'x', 'p-y': 'y', 'p-z': 'z', 'p-speed': 'speed', 'p-hold': 'hold' };
+
+function routeChanged() {
+  const points = Route.points, at = Route.selected;
+  $('route-list').replaceChildren(...points.map((p, i) => {
+    const b = document.createElement('button');
+    b.textContent = String(i + 1);
+    b.className = i === at ? 'on' : '';
+    b.onclick = () => { Route.selected = i; routeChanged(); };
+    return b;
+  }));
+  const p = points[at];
+  $('point').hidden = !p;
+  if (p) {
+    $('point-name').textContent = t('Point {0}').replace('{0}', at + 1);
+    for (const [id, field] of Object.entries(FIELDS))
+      if (document.activeElement !== $(id)) $(id).value = p[field];
+    $('p-action').value = p.action;
+    $('p-action').querySelector('option[value="land"]').disabled = at !== points.length - 1;
+  }
+  const crosses = Route.crosses();
+  const home = points.length && points[points.length - 1].action !== 'land' ? '   ' + t('After the last point the drone comes back to the start and lands.') : '';
+  $('route-info').className = crosses ? 'warn' : '';
+  $('route-info').textContent = crosses ? t('A red leg passes through a closed zone.')
+    : points.length ? t('Length') + ': ' + Math.round(Route.length()) + ' ' + t('m') + home : '';
+}
+
+function startRoute() {
+  $('tab-route').textContent = t('Route');
+  $('route-help').textContent = t('Click the map to add a point; drag a point to move it. The wheel zooms.');
+  $('route-fit').textContent = t('Fit');
+  $('route-clear').textContent = t('Clear');
+  $('route-read').textContent = t('Read from the drone');
+  $('l-survey').textContent = t('Survey grid') + ':';
+  $('l-ahead').textContent = t('ahead');
+  $('l-across').textContent = t('across');
+  $('l-spacing').textContent = t('spacing');
+  $('survey-make').textContent = t('Make');
+  $('l-height').textContent = t('Height');
+  $('l-speed').textContent = t('Speed');
+  $('l-hold').textContent = t('Wait');
+  $('l-action').textContent = t('Action');
+  $('p-delete').textContent = t('Delete');
+  $('p-action').replaceChildren(...[['', 'fly on'], ['photo', 'photo'], ['drop', 'drop the load'], ['land', 'land here']].map(([value, words]) => {
+    const o = document.createElement('option');
+    o.value = value;
+    o.textContent = t(words);
+    return o;
+  }));
+  Route.attach($('map'), routeChanged);
+  for (const [id, field] of Object.entries(FIELDS)) {
+    $(id).addEventListener('input', () => Route.edit(Route.selected, field, $(id).value));
+    $(id).addEventListener('blur', routeChanged);       // what was typed, as the route keeps it
+  }
+  $('p-action').onchange = () => Route.edit(Route.selected, 'action', $('p-action').value);
+  $('p-delete').onclick = () => Route.remove(Route.selected);
+  $('route-fit').onclick = () => { Route.fit(); Route.draw(); };
+  $('route-clear').onclick = () => Route.clear();
+  $('survey-make').onclick = () => Route.survey(+$('survey-ahead').value, +$('survey-across').value, +$('survey-spacing').value);
+  $('route-read').onclick = async () => {
+    const route = await (await fetch(q('/route?task=' + encodeURIComponent(task)))).json();
+    if (!route.held) {
+      say(t('The drone holds no route yet.'));
+      return;
+    }
+    Route.set(route.held.points);
+    say(t('The drone holds {0} points.').replace('{0}', route.held.points.length));
+  };
 }
 
 function renderState(s) {
   const running = !!s.running, flying = s.phase === 'flying';
   $('run').disabled = running || !s.task;
   $('stop').disabled = !running && !flying;
-  $('note').textContent = s.note || (running ? t('The program is running') : !s.task ? t('Open a programming task in the simulator first.') : '');
+  $('note').textContent = s.note || (Date.now() < flashUntil ? flash : s.route_flying ? t('The route is being flown') : running ? t('The program is running')
+    : !s.task ? t('Open a programming task in the simulator first.') : '');
   if (s.task) {
+    routeAllowed = !!s.task.route;
+    $('tab-route').hidden = !routeAllowed;
     $('title').textContent = s.task.title;
     const values = Object.entries(s.task.values || {}).map(([k, v]) => "drone.task['" + k + "'] = " + v).join('\n');
     $('briefing').textContent = s.task.briefing + (values ? '\n\n' + values : '');
@@ -178,10 +281,12 @@ function renderState(s) {
     $('result').textContent = s.result ? t('Score') + ': ' + s.result.score + '   ' + (s.result.passed ? t('Passed') : t('Not passed yet')) : '';
     $('result').className = s.result ? (s.result.passed ? 'passed' : 'failed') : '';
   }
-  if (s.runs !== lastRuns) {           // a new run: the output starts again
+  const fresh = s.runs !== lastRuns;
+  if (fresh) {                         // a new run: the output starts again
     lastRuns = s.runs;
     $('out').textContent = '';
   }
+  Route.setDrone(s.drone, flying, fresh);
   if (s.output) {
     $('out').textContent += s.output;
     $('out').scrollTop = $('out').scrollHeight;
@@ -227,9 +332,18 @@ async function start() {
   window.addEventListener('resize', () => Blockly.svgResize(workspace));
   $('tab-blocks').onclick = () => show('blocks');
   $('tab-python').onclick = () => show('python');
-  $('run').onclick = () => { outputAt = 0; send('/run'); };
+  $('tab-route').onclick = () => show('route');
+  startRoute();
+  $('run').onclick = () => {
+    if (mode === 'route' && !Route.points.length) {
+      say(t('Add at least one point.'));
+      return;
+    }
+    outputAt = 0;
+    send('/run');
+  };
   $('stop').onclick = () => fetch(q('/stop'), { method: 'POST' });
-  $('save').onclick = async () => { await send('/save'); $('note').textContent = t('Saved'); };
+  $('save').onclick = async () => { await send('/save'); say(t('Saved')); };
   // Tab writes four spaces in the Python editor, as Python wants.
   $('code').addEventListener('keydown', e => {
     if (e.key !== 'Tab') return;

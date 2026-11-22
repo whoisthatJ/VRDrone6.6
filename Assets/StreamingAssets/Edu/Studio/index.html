@@ -11,6 +11,7 @@
   <span class="tabs">
     <button id="tab-blocks" class="tab on"></button>
     <button id="tab-python" class="tab"></button>
+    <button id="tab-route" class="tab" hidden></button>
   </span>
   <span class="grow"></span>
   <span id="note"></span>
@@ -22,6 +23,35 @@
   <section id="work">
     <div id="blocks"></div>
     <textarea id="code" spellcheck="false" hidden></textarea>
+    <div id="route" hidden>
+      <canvas id="map"></canvas>
+      <div id="plan">
+        <div id="route-help"></div>
+        <div class="bar">
+          <button id="route-fit"></button>
+          <button id="route-clear"></button>
+          <button id="route-read"></button>
+          <span class="grow"></span>
+          <span id="l-survey"></span>
+          <label><span id="l-ahead"></span> <input id="survey-ahead" type="number" value="20" min="1" max="150" step="1"></label>
+          <label><span id="l-across"></span> <input id="survey-across" type="number" value="10" min="0" max="150" step="1"></label>
+          <label><span id="l-spacing"></span> <input id="survey-spacing" type="number" value="5" min="1" max="50" step="0.5"></label>
+          <button id="survey-make"></button>
+        </div>
+        <div id="route-list"></div>
+        <div class="bar" id="point">
+          <strong id="point-name"></strong>
+          <label>x <input id="p-x" type="number" step="0.5"></label>
+          <label>y <input id="p-y" type="number" step="0.5"></label>
+          <label><span id="l-height"></span> <input id="p-z" type="number" step="0.5" min="1" max="60"></label>
+          <label><span id="l-speed"></span> <input id="p-speed" type="number" step="0.5" min="0" max="10"></label>
+          <label><span id="l-hold"></span> <input id="p-hold" type="number" step="1" min="0" max="60"></label>
+          <label><span id="l-action"></span> <select id="p-action"></select></label>
+          <button id="p-delete"></button>
+        </div>
+        <div id="route-info"></div>
+      </div>
+    </div>
   </section>
   <aside>
     <h2 id="h-task"></h2>
@@ -39,6 +69,7 @@
 <script src="blockly/blockly_compressed.js"></script>
 <script src="blockly/blocks_compressed.js"></script>
 <script src="blockly/python_compressed.js"></script>
+<script src="route.js"></script>
 <script src="studio.js"></script>
 </body>
 </html>
