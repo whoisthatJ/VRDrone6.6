@@ -31,6 +31,91 @@ namespace Ushqyr.Edu
         public Vector3? RestedAt { get; private set; }
         public float Mass => _mass;
 
+        /// <summary>The longest line the winch can pay out, metres, and how fast it runs, metres a second.</summary>
+        public const float MaxCable = 12f, WinchSpeed = 1.2f;
+        /// <summary>Line paid out, metres: 0 with the box up against the drone.</summary>
+        public float Cable { get; private set; }
+        /// <summary>The box hangs on the line and has come to rest on something: the drone no longer carries its weight.</summary>
+        public bool SetDown { get; private set; }
+
+        private Vector3 _boxHome;
+        private Quaternion _boxHomeTurn;
+        private bool _homeKnown, _carrying;
+        private LineRenderer _line;
+        private float _winchNoted;
+
+        /// <summary>Runs the winch: metres a second, positive lowers the box, negative raises it.</summary>
+        public void Winch(float metresPerSecond, float dt)
+        {
+            if (!enabled || !Attached) return;
+            Cable = Mathf.Clamp(Cable + Mathf.Clamp(metresPerSecond, -WinchSpeed, WinchSpeed) * dt, 0f, MaxCable);
+        }
+
+        /// <summary>The drone carries the box's weight, or (set down on the line) does not.</summary>
+        private void Carry(bool carrying)
+        {
+            if (_carrying == carrying) return;
+            _carrying = carrying;
+            _vehicle.Configure(carrying ? EduDrones.WithPayload(_empty, _mass) : _empty, _vehicle.Collision);
+        }
+
+        private void LateUpdate()
+        {
+            if (!enabled || !Attached || _box == null) return;
+            if (!_homeKnown)
+            {
+                _boxHome = _box.localPosition;
+                _boxHomeTurn = _box.localRotation;
+                _homeKnown = true;
+            }
+            if (Cable < 0.01f)
+            {
+                _box.localPosition = _boxHome;
+                _box.localRotation = _boxHomeTurn;
+                SetDown = false;
+                Carry(true);
+                if (_line != null) _line.enabled = false;
+                return;
+            }
+            // The box hangs straight down on the line (no swing is modelled), level, turned as the drone is turned.
+            Vector3 hook = _box.parent != null ? _box.parent.TransformPoint(_boxHome) : transform.position;
+            Vector3 at = hook + Vector3.down * Cable;
+            bool resting = false;
+            if (Physics.Raycast(hook, Vector3.down, out RaycastHit hit, Cable + 0.2f, ~(1 << 2), QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform))
+            {
+                float lowest = hit.point.y + 0.09f; // half the box
+                if (at.y <= lowest)
+                {
+                    at.y = lowest;
+                    resting = true;
+                }
+            }
+            _box.SetPositionAndRotation(at, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
+            SetDown = resting;
+            Carry(!resting);
+            if (_line == null)
+            {
+                _line = new GameObject("Winch Line").AddComponent<LineRenderer>();
+                _line.transform.SetParent(transform, false);
+                _line.useWorldSpace = true;
+                _line.positionCount = 2;
+                _line.startWidth = _line.endWidth = 0.012f;
+                _line.material = new Material(Shader.Find("Sprites/Default"));
+                _line.startColor = _line.endColor = new Color(0.1f, 0.1f, 0.1f, 1f);
+                _line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            _line.enabled = true;
+            _line.SetPosition(0, hook);
+            _line.SetPosition(1, at);
+            // Kept in the recording when the line length has changed by half a metre.
+            if (Mathf.Abs(Cable - _winchNoted) >= 0.5f)
+            {
+                _winchNoted = Cable;
+                EduRecorder recorder = GetComponent<EduRecorder>();
+                if (recorder != null) recorder.Event("winch", Cable.ToString("0.0", CultureInfo.InvariantCulture));
+            }
+        }
+
         /// <summary>Hangs a box of <paramref name="kilograms"/> on the drone; <paramref name="box"/> is the box of the model.</summary>
         public static EduPayload Attach(QuadVehicle vehicle, Transform box, float kilograms = 1f)
         {
@@ -76,7 +161,17 @@ namespace Ushqyr.Edu
             _body = null;
             RestedAt = null;
             if (_box != null) _box.gameObject.SetActive(true);
-            if (!Attached) _vehicle.Configure(EduDrones.WithPayload(_empty, _mass), _vehicle.Collision);
+            Cable = 0f;
+            _winchNoted = 0f;
+            SetDown = false;
+            if (_homeKnown && _box != null)
+            {
+                _box.localPosition = _boxHome;
+                _box.localRotation = _boxHomeTurn;
+            }
+            if (_line != null) _line.enabled = false;
+            if (!Attached || !_carrying) _vehicle.Configure(EduDrones.WithPayload(_empty, _mass), _vehicle.Collision);
+            _carrying = true;
             Attached = true;
         }
 
@@ -91,6 +186,10 @@ namespace Ushqyr.Edu
                 return false;
             }
             Attached = false;
+            bool wasSetDown = SetDown;
+            _carrying = false;
+            SetDown = false;
+            if (_line != null) _line.enabled = false;
             _vehicle.Configure(_empty, _vehicle.Collision);
 
             Vector3 at = _box != null ? _box.position : transform.position + Vector3.down * 0.17f;
@@ -115,8 +214,15 @@ namespace Ushqyr.Edu
             _body.linearDamping = 0.05f;
             _body.angularDamping = 0.5f;
             _body.collisionDetectionMode = CollisionDetectionMode.Continuous;
+            // Let go from the hook, it falls with the drone's own speed; set down on the line first, it simply stays.
             ref readonly QuadState s = ref _vehicle.State;
-            _body.linearVelocity = new Vector3(s.Velocity.x, s.Velocity.y, s.Velocity.z);
+            _body.linearVelocity = wasSetDown ? Vector3.zero : new Vector3(s.Velocity.x, s.Velocity.y, s.Velocity.z);
+            Cable = 0f;
+            if (_homeKnown && _box != null)
+            {
+                _box.localPosition = _boxHome;
+                _box.localRotation = _boxHomeTurn;
+            }
             _still = 0f;
             _reported = false;
             if (recorder != null) recorder.Event("drop", Where(at));
@@ -129,6 +235,9 @@ namespace Ushqyr.Edu
         {
             Keyboard kb = Keyboard.current;
             if (kb != null && EduReplayViewer.Current == null && kb.bKey.wasPressedThisFrame) Drop();
+            // The winch: N lowers the box on its line, M raises it.
+            if (kb != null && EduReplayViewer.Current == null)
+                Winch(((kb.nKey.isPressed ? 1f : 0f) - (kb.mKey.isPressed ? 1f : 0f)) * WinchSpeed, Time.deltaTime);
 
             if (_body == null || _reported) return;
             // At rest: slow for half a second (a box can sit on a slope without ever "sleeping").

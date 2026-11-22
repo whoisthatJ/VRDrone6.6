@@ -75,7 +75,7 @@ namespace Ushqyr.Edu
     /// <summary>Something placed for an activity: a box to hover in, a pad to land on, a pole, a flag, a gate, a target.</summary>
     public sealed class ActivityObject
     {
-        public static readonly string[] Types = { "box", "pad", "pole", "flag", "gate", "target", "marker" };
+        public static readonly string[] Types = { "box", "pad", "pole", "flag", "gate", "target", "marker", "heat" };
 
         public string Type, Id;
         /// <summary>Centre in the activity's frame; Y is height above the ground of the start point.</summary>

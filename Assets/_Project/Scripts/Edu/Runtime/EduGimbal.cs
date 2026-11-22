@@ -63,6 +63,17 @@ namespace Ushqyr.Edu
             if (gimbal._camera != null) gimbal._camera.Invalidate();
         }
 
+        /// <summary>The thermal view of the camera: warm things glow in a dark picture. Noted in the recording.</summary>
+        public void SetThermal(bool on)
+        {
+            if (EduThermal.On == on) return;
+            EduThermal.Set(on);
+            EduRecorder recorder = GetComponent<EduRecorder>();
+            if (recorder != null) recorder.Event("thermal", on ? "on" : "off");
+        }
+
+        private void OnDisable() => EduThermal.Set(false);
+
         public void SetLight(bool on)
         {
             if (_light == null)
@@ -118,6 +129,7 @@ namespace Ushqyr.Edu
             Zoom = Mathf.Clamp(Zoom * Mathf.Exp(zoom * 1.2f * Time.unscaledDeltaTime), 1f, MaxZoom);
             if (kb.pKey.wasPressedThisFrame) TakePhoto();
             if (kb.oKey.wasPressedThisFrame) SetLight(!LightOn);
+            if (kb.hKey.wasPressedThisFrame) SetThermal(!EduThermal.On);
         }
 
         private float _notedTilt = float.NaN, _notedZoom = 1f, _notedAt;

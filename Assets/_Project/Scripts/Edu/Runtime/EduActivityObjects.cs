@@ -73,6 +73,15 @@ namespace Ushqyr.Edu
                             Shape(PrimitiveType.Cube, holder, new Vector3(0f, -post * 0.5f, 0f), new Vector3(size + 2f * post, post, post), paint, Solid, true, solidLayer);
                         break;
                     }
+                    case "heat":
+                    {
+                        // Something warm and hard to see: dull in the ordinary picture, glowing in the thermal view.
+                        // "height" is its temperature in degrees (37 when not given).
+                        Transform body = Shape(PrimitiveType.Capsule, holder, new Vector3(0f, size * 0.25f, 0f), new Vector3(size * 0.5f, size * 0.5f, size), paint,
+                            new Color(0.2f, 0.22f, 0.16f), false, 0, new Vector3(90f, 0f, 0f));
+                        body.gameObject.AddComponent<EduHeatSource>().Temperature = height > 1f ? height : 37f;
+                        break;
+                    }
                     case "target":
                         // A bucket on a stand: the camera must look into its mouth, which faces along the object's heading.
                         if (o.TiltDeg < 45 && o.Y > 0.3)
