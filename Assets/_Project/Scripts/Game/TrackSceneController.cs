@@ -373,7 +373,9 @@ namespace Ushqyr.Game
         {
             s = ForActivity(s);
             ApplyQuad(s);
-            if (race != null) race.FaiStart = s.Race.FaiStart;
+            // The start rule of a race between PCs is the host's, whatever this PC's own setting says: a setting
+            // changed in the middle of such a race (a controller plugged in is enough) must not change it.
+            if (race != null) race.FaiStart = Ushqyr.Net.NetRace.InRace ? Ushqyr.Net.NetRace.Instance.FaiStart : s.Race.FaiStart;
 
             if (fpvCamera != null)
             {
