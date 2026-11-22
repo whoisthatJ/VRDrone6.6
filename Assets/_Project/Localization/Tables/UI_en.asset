@@ -5420,6 +5420,14 @@ MonoBehaviour:
     m_Localized: Water
     m_Metadata:
       m_Items: []
+  - m_Id: 7060142556971008
+    m_Localized: 'Tab: map and checklist'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7060142653440000
+    m_Localized: Checklist
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

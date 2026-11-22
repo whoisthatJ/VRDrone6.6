@@ -313,6 +313,14 @@ namespace Ushqyr.Edu
             strip.anchoredPosition = new Vector2(0f, -150f);
             _panel = strip;
             _timer = EduUi.Text(strip, "", 0f, 0f, 760f, 40f, 22f, Color.white, TextAlignmentOptions.Center);
+            // A scenario has a map and a checklist for the pilot.
+            if (_map != null) Destroy(_map.gameObject);
+            _map = null;
+            if (Activity.Type == ScenarioType)
+            {
+                _map = EduPilotMap.Create(this, _canvas.transform);
+                EduUi.Text(strip, L.T("Tab: map and checklist"), 0f, 40f, 760f, 26f, 17f, EduUi.Dim, TextAlignmentOptions.Center);
+            }
             if (_steps == null) return;
             // What to do now, large, with a bar that fills while a step's condition holds.
             RectTransform prompt = EduUi.Panel(strip, "Prompt", -170f, 48f, 1100f, 64f, new Color(0.05f, 0.06f, 0.08f, 0.8f), false);
@@ -643,8 +651,13 @@ namespace Ushqyr.Edu
             return _panel;
         }
 
+        private EduPilotMap _map;
+        private const string ScenarioType = "scenario";
+
         private void ClearPanel()
         {
+            if (_map != null) Destroy(_map.gameObject);
+            _map = null;
             if (_panel != null) Destroy(_panel.gameObject);
             _panel = null;
             _timer = null;
