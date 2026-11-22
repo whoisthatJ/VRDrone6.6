@@ -35,6 +35,13 @@ namespace Ushqyr.Core
 
         public static GraphicsPrefs ForPreset(string preset) => preset switch
         {
+            // A school PC with graphics built into the processor (EDU_PLAN §10): 720p, the smallest textures, no
+            // shadows, no ambient occlusion, no post-processing, no grass, sixty pictures a second at most.
+            GraphicsQuality.SchoolPreset => new GraphicsPrefs
+            {
+                Preset = GraphicsQuality.SchoolPreset, RenderScale = 1f, AntiAliasing = 0, Shadows = 0, Ssao = false, Vegetation = 0f, PostProcessing = false,
+                ResolutionWidth = 1280, ResolutionHeight = 720, VSync = false, FrameCap = 60,
+            },
             "Low" => new GraphicsPrefs { Preset = "Low", RenderScale = 0.85f, AntiAliasing = 1, Shadows = 0, Ssao = false, Vegetation = 0.25f },
             "Medium" => new GraphicsPrefs { Preset = "Medium", RenderScale = 1f, AntiAliasing = 1, Shadows = 1, Ssao = false, Vegetation = 0.5f },
             "Ultra" => new GraphicsPrefs { Preset = "Ultra", RenderScale = 1f, AntiAliasing = 3, Shadows = 3, Ssao = true, Vegetation = 1f },
@@ -58,6 +65,8 @@ namespace Ushqyr.Core
         {
             var p = ForPreset(preset);
             p.DisplayMode = DisplayMode;
+            // The school preset brings its own resolution and frame limit: they are what makes it light.
+            if (preset == GraphicsQuality.SchoolPreset) return p;
             p.ResolutionWidth = ResolutionWidth;
             p.ResolutionHeight = ResolutionHeight;
             p.VSync = VSync;
@@ -74,7 +83,21 @@ namespace Ushqyr.Core
     /// </summary>
     public static class GraphicsQuality
     {
-        public static readonly string[] Presets = { "Low", "Medium", "High", "Ultra" };
+        public const string SchoolPreset = "School PC";
+        public static readonly string[] Presets = { SchoolPreset, "Low", "Medium", "High", "Ultra" };
+
+        /// <summary>
+        /// True for graphics built into the processor, where the school preset is the one to start on: Intel's UHD,
+        /// HD and Iris, AMD's Radeon Graphics without a model number, or anything with under 1.5 GB of its own memory.
+        /// </summary>
+        public static bool IsIntegrated(string deviceName, int memoryMb)
+        {
+            string name = (deviceName ?? "").ToLowerInvariant();
+            if (name.Contains("intel") && !name.Contains("arc")) return true;
+            if (name.Contains("radeon(tm) graphics") || name.Contains("radeon graphics") || name.Contains("vega")) return true;
+            if (name.Contains("microsoft basic")) return true;
+            return memoryMb > 0 && memoryMb < 1500;
+        }
 
         private struct ShadowLevel
         {
@@ -101,10 +124,17 @@ namespace Ushqyr.Core
         {
             var settings = SaveSystem.Settings;
             settings.Graphics ??= new GraphicsPrefs();
+            // -quality "School PC" (or Low, Medium…): the installer's or an administrator's choice for this start.
+            string asked = null;
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++) if (string.Equals(args[i], "-quality", StringComparison.OrdinalIgnoreCase)) asked = args[i + 1];
+            if (asked != null && Array.IndexOf(Presets, asked) >= 0) settings.Graphics = settings.Graphics.WithPreset(asked);
             if (string.IsNullOrEmpty(settings.Graphics.Preset))
             {
-                settings.Graphics = settings.Graphics.WithPreset(DefaultPreset);
-                Debug.Log($"[Ushqyr] Graphics preset {DefaultPreset} (default) on {SystemInfo.graphicsDeviceName} ({SystemInfo.graphicsMemorySize} MB)");
+                // The first start: the school preset where the graphics are built into the processor.
+                string first = IsIntegrated(SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize) ? SchoolPreset : DefaultPreset;
+                settings.Graphics = settings.Graphics.WithPreset(first);
+                Debug.Log($"[Ushqyr] Graphics preset {first} (first start) on {SystemInfo.graphicsDeviceName} ({SystemInfo.graphicsMemorySize} MB)");
             }
             Apply(settings.Graphics);
             ScreenDisplay.Apply(settings.Graphics);
@@ -121,8 +151,11 @@ namespace Ushqyr.Core
         {
             prefs.Clamp();
             Current = prefs;
-            int level = Array.IndexOf(QualitySettings.names, string.IsNullOrEmpty(prefs.Preset) ? "High" : prefs.Preset);
+            bool school = prefs.Preset == SchoolPreset;
+            int level = Array.IndexOf(QualitySettings.names, string.IsNullOrEmpty(prefs.Preset) ? "High" : school ? "Low" : prefs.Preset);
             if (level >= 0 && level != QualitySettings.GetQualityLevel()) QualitySettings.SetQualityLevel(level, true);
+            // The school preset is the Low level with the smallest textures (a quarter of the size each way).
+            QualitySettings.globalTextureMipmapLimit = school ? 2 : 0;
             QualitySettings.vSyncCount = prefs.VSync ? 1 : 0;
             Application.targetFrameRate = !prefs.VSync && prefs.FrameCap > 0 ? prefs.FrameCap : -1;
 

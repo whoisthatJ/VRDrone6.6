@@ -80,5 +80,37 @@ namespace Ushqyr.Tests
             Assert.AreEqual(ScreenDisplay.Windowed, bad.DisplayMode);
             Assert.AreEqual(0, bad.ResolutionWidth);
         }
+    
+        [Test]
+        public void TheSchoolPreset_IsTheLightest_AndIsWhereBuiltInGraphicsStart()
+        {
+            var school = GraphicsPrefs.ForPreset(GraphicsQuality.SchoolPreset);
+            var low = GraphicsPrefs.ForPreset("Low");
+            Assert.AreEqual(GraphicsQuality.SchoolPreset, GraphicsQuality.Presets[0]);
+            Assert.AreEqual(1280, school.ResolutionWidth);
+            Assert.AreEqual(720, school.ResolutionHeight);
+            Assert.AreEqual(0, school.Shadows);
+            Assert.IsFalse(school.Ssao);
+            Assert.IsFalse(school.PostProcessing);
+            Assert.AreEqual(0, school.AntiAliasing);
+            Assert.AreEqual(0f, school.Vegetation);
+            Assert.AreEqual(60, school.FrameCap);
+            Assert.LessOrEqual(school.Vegetation, low.Vegetation);
+            school.Clamp();
+            Assert.AreEqual(GraphicsQuality.SchoolPreset, school.Preset, "a preset the settings keep");
+            // Choosing it sets the resolution; leaving it for another keeps what the player had.
+            var player = new GraphicsPrefs { ResolutionWidth = 1920, ResolutionHeight = 1080, DisplayMode = 2 };
+            Assert.AreEqual(1280, player.WithPreset(GraphicsQuality.SchoolPreset).ResolutionWidth);
+            Assert.AreEqual(2, player.WithPreset(GraphicsQuality.SchoolPreset).DisplayMode);
+            Assert.AreEqual(1920, player.WithPreset("Medium").ResolutionWidth);
+
+            Assert.IsTrue(GraphicsQuality.IsIntegrated("Intel(R) UHD Graphics 630", 1024));
+            Assert.IsTrue(GraphicsQuality.IsIntegrated("Intel(R) Iris(R) Xe Graphics", 8000));
+            Assert.IsTrue(GraphicsQuality.IsIntegrated("AMD Radeon(TM) Graphics", 512));
+            Assert.IsTrue(GraphicsQuality.IsIntegrated("Microsoft Basic Render Driver", 0));
+            Assert.IsFalse(GraphicsQuality.IsIntegrated("NVIDIA GeForce GTX 1650 Ti", 4096));
+            Assert.IsFalse(GraphicsQuality.IsIntegrated("AMD Radeon RX 6600", 8192));
+            Assert.IsFalse(GraphicsQuality.IsIntegrated("Intel(R) Arc(TM) A750 Graphics", 8192));
+        }
     }
 }
