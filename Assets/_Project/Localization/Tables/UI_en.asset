@@ -4900,6 +4900,10 @@ MonoBehaviour:
     m_Localized: 'Place in the row: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 6996635513782272
+    m_Localized: 'A: automatic cameras    Tab: next pilot    Backspace: the leader    O: the start'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

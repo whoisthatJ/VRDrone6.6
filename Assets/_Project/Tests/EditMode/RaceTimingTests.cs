@@ -199,5 +199,83 @@ namespace Ushqyr.Tests
             Assert.IsTrue(r.Over);
             Assert.IsFalse(r.Results().Find(e => e.Pilot == "B").DidNotFly, "B flew, and stopped");
         }
+
+        [Test]
+        public void TheBigScreen_ShowsTheStart_ThenTheFight_ChangesTheShot_AndTheFinishFromTheFinishGate()
+        {
+            var b = new RaceBroadcast();
+            var all = new[] { true, true, true };
+            const double finish = 13; // three laps of four gates, and the holeshot
+
+            // On the grid: the view over the start.
+            b.Tick(0, new[] { 0.0, 0.0, 0.0 }, all, finish);
+            Assert.AreEqual(BroadcastShot.Overview, b.Shot);
+            Assert.AreEqual(-1, b.Subject);
+
+            // Away: pilot 0 leads alone, 1 and 2 fight behind; the picture follows the chaser of the fight.
+            b.Tick(1, new[] { 2.0, 1.2, 1.0 }, all, finish);
+            Assert.AreEqual(2, b.Subject);
+            Assert.AreEqual(BroadcastShot.Chase, b.Shot);
+            int cuts = b.Cuts;
+
+            // A shot is held: nothing changes for four seconds, whatever happens.
+            b.Tick(3, new[] { 3.0, 1.9, 1.3 }, all, finish);
+            Assert.AreEqual(cuts, b.Cuts);
+            Assert.AreEqual(2, b.Subject);
+
+            // The fight is over, pilot 1 has caught the leader: the picture goes to that fight, from a gate ahead.
+            b.Tick(5.5, new[] { 3.4, 3.3, 1.6 }, all, finish);
+            Assert.AreEqual(2, b.Subject, "the picture stays with a pilot for six seconds");
+            b.Tick(7.5, new[] { 3.4, 3.3, 1.6 }, all, finish);
+            Assert.AreEqual(1, b.Subject);
+            Assert.AreEqual(BroadcastShot.Trackside, b.Shot);
+            Assert.AreEqual(4, b.Gate, "at 3.3 the gate ahead is the fourth of the race");
+            Assert.AreEqual(3, RaceBroadcast.GateIndex(b.Gate, 4));
+
+            // Through that gate, and four seconds held: the next shot is the pilot's own view.
+            b.Tick(12, new[] { 4.5, 4.2, 2.0 }, all, finish);
+            Assert.AreEqual(BroadcastShot.Onboard, b.Shot);
+            Assert.AreEqual(1, b.Subject);
+
+            // Nobody near anybody: the leader, and the shot still changes, at the latest after nine seconds.
+            b.Tick(18.5, new[] { 6.0, 5.0, 2.5 }, all, finish);
+            Assert.AreEqual(0, b.Subject);
+            Assert.AreEqual(BroadcastShot.Chase, b.Shot);
+            cuts = b.Cuts;
+            b.Tick(22, new[] { 8.0, 6.5, 3.0 }, all, finish);
+            Assert.AreEqual(cuts, b.Cuts);
+            b.Tick(27.6, new[] { 8.4, 6.8, 3.2 }, all, finish);
+            Assert.AreEqual(cuts + 1, b.Cuts);
+            Assert.AreEqual(0, b.Subject);
+            Assert.AreNotEqual(BroadcastShot.Chase, b.Shot);
+
+            // The run to the finish: the leader from the finish gate, at once, and held until the leader is home.
+            b.Tick(28, new[] { 11.6, 9.0, 4.0 }, all, finish);
+            Assert.IsTrue(b.Finish);
+            Assert.AreEqual(0, b.Subject);
+            Assert.AreEqual(BroadcastShot.Trackside, b.Shot);
+            Assert.AreEqual(0, RaceBroadcast.GateIndex(b.Gate, 4), "the finish is gate 0");
+            cuts = b.Cuts;
+            b.Tick(40, new[] { 12.9, 10.0, 4.5 }, all, finish);
+            Assert.AreEqual(cuts, b.Cuts);
+
+            // The leader is home: the picture goes to those still flying; when nobody is, back to the start.
+            b.Tick(41, new[] { 13.0, 10.2, 4.6 }, new[] { false, true, true }, finish);
+            Assert.AreEqual(1, b.Subject);
+            Assert.IsFalse(b.Finish);
+            b.Tick(60, new[] { 13.0, 13.0, 4.6 }, new[] { false, false, false }, finish);
+            Assert.AreEqual(BroadcastShot.Overview, b.Shot);
+
+            // One pilot alone is shown from all three places in turn.
+            var one = new RaceBroadcast();
+            var seen = new HashSet<BroadcastShot>();
+            for (int s = 0; s < 40; s++)
+            {
+                one.Tick(s, new[] { 0.5 + s * 0.1 }, new[] { true }, 100);
+                Assert.AreEqual(0, one.Subject);
+                seen.Add(one.Shot);
+            }
+            Assert.AreEqual(3, seen.Count);
+        }
     }
 }

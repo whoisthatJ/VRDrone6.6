@@ -73,7 +73,7 @@ namespace Ushqyr.Game
                 _vehicle.HoldAtSpawn = true;
                 foreach (Renderer r in _vehicle.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
                 foreach (AudioSource a in _vehicle.GetComponentsInChildren<AudioSource>(true)) a.mute = true;
-                gameObject.AddComponent<DirectorCamera>().Configure(this, track.Spawn);
+                gameObject.AddComponent<DirectorCamera>().Configure(this, track.Spawn, track.Gates, laps);
             }
 
             _remoteRoot = new GameObject("Online Pilots").transform;
