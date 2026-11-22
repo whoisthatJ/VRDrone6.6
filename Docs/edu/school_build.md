@@ -66,3 +66,19 @@ Diagnostics on (Unity's default). Whether the Team Kit should also be silent is 
   the address a pilot types (or, later, the teacher's PC).
 - **UnityWebRequest modules:** used to read files shipped with the program on some platforms; no address on the internet
   is in the code (searched: only file-format names and the PC's own address 127.0.0.1).
+
+## The full school build, measured (23 November 2026)
+`BuildSchoolWindows` was run on the whole program for the first time: 715 MB, no errors, and the check after the build
+found no Unity services library in it. Three copies of it then played a match of drone soccer over the session
+network on one PC (a host and two seats), and the network endpoints of the three processes were listed three times,
+half a minute apart (`Get-NetTCPConnection`, `Get-NetUDPEndpoint`):
+
+| Build | TCP connections of the three copies | UDP |
+|---|---|---|
+| The ordinary build (with the services packages), the same match | 9: three each, to addresses on the internet | the session's port and two more |
+| The school build | **0** | the session's port (7777 on the host) and one for each seat |
+
+This is a list of what the processes held open at those moments, not a recording of everything they sent for a whole
+lesson; that check with a network monitor belongs to the pilot (`classroom_pilot.md`).
+
+The installer (`Tools\Installer\UshqyrEdu.iss`) packs this build.

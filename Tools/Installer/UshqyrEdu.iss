@@ -1,7 +1,8 @@
 ; Ushqyr Education Suite: the school installer (Inno Setup 6). EDU_PLAN §10.
 ;
 ; Build:   "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" Tools\Installer\UshqyrEdu.iss
-;          add /DBuildDir=..\..\Builds\EduTrial2 to pack another build, /DAppVersion=1.6 for another version number.
+;          It packs the school build (Builds\School\Windows, made by BuildScript.BuildSchoolWindows);
+;          add /DBuildDir=<folder> to pack another build, /DAppVersion=1.6 for another version number.
 ; Result:  Builds\Installer\Ushqyr_Edu_Setup_<version>.exe
 ;
 ; For school IT, without any questions:
@@ -22,7 +23,8 @@
 #define AppPublisher "Multimedia Lab, SDU University"
 #define AppExe "Ushqyr.exe"
 #ifndef BuildDir
-  #define BuildDir "..\..\Builds\Windows_Fullscreen"
+  ; The school build: nothing in it can reach the internet (Docs/edu/school_build.md).
+  #define BuildDir "..\..\Builds\School\Windows"
 #endif
 #define ThirdParty "..\..\ThirdParty\edu"
 #define RuleName "Ushqyr simulator"

@@ -1488,3 +1488,64 @@ by the time since it arrived. It was worse (the clock of a seat is some 35 ms of
 (every trial was flown by the computer); the bots' defending is weak (sets end 5:19).
 
 535 tests pass.
+
+### 23 November 2026, before morning: ED9 (platform) as far as it goes without the customer, and ED10 prepared
+
+**The licence** (`Licence`, `EduLicence`, `Tools/Licence`, `Docs/edu/licence.md`): request file, signed licence, the
+check (edited, another PC, expired, clock turned back, up to two changed parts forgiven), modules closed by it, a whole
+room in one go through the class link, and the vendor's two tools. Tried in the editor with a throwaway key.
+**The real key pair was not made**: the plan says to ask first. Until its public half is built in, every build says
+"This build asks for no licence" and is open.
+
+**The school build** was made in full for the first time: 715 MB, no services library in it; three copies playing
+soccer held **no TCP connection at all**, where the ordinary build held three each to the internet
+(`Docs/edu/school_build.md`). Everything of ED6 to ED9 compiles without the internet packages.
+
+**The installer** (`Tools/Installer/UshqyrEdu.iss`, `Docs/edu/installation.md`): the school build, Python without
+OpenCV, ffmpeg; a firewall rule for the program on private and domain networks; silent switches; a licence placed with
+`/LICENCE`; uninstall asks about the data. It compiles. **It was not run**: installing changes this PC (program
+files, a firewall rule), which is the owner's to do.
+
+**School PCs**: the "School PC" preset, chosen by itself on graphics built into a processor; F10 shows pictures a
+second. **Not measured on such graphics** (the Windows setting that would send the program there is the owner's).
+
+**Languages**: 1 629 texts, none empty in Kazakh or Russian; one track name is the same in all three on purpose.
+Kazakh has had no native review.
+
+**ED10** needs a classroom. `Docs/edu/classroom_pilot.md` is the plan for the lesson, what to write down, and the
+fault list to close.
+
+- **D91. A PC without a licence, in a build that asks for one, keeps free flight and plain races; the Education
+  Suite's modules are closed.** No trial period and no grace period are built: both are questions for the customer.
+- **D92. The licence is kept with the Windows user's data** (and one beside the program is read too, for
+  installers). The latest time seen is kept there as well.
+- **D93. The installer packs the school build**, never the ordinary one.
+- **D94. Up to two of seven identifiers may change** before a licence is refused.
+
+**ED9 against its "done when":**
+- Clean PC, no internet: install, activate, run every module: **not done** (no clean PC; the pieces exist).
+- Refused on another PC, refused when edited, clock turned back detected: done in tests and with files from the
+  vendor's tool; not on two real PCs.
+- Every screen complete in three languages: every text has all three; nobody has looked at every screen in each.
+- Uninstall leaves nothing but chosen data: written into the installer, **not run**.
+
+## 16. Waiting for the customer (gathered 23 November 2026)
+Nothing below blocks the code that is written; each blocks a "done when".
+
+| # | What | Why it waits |
+|---|---|---|
+| 1 | **Make the licence key pair** and say where the private key lives (`Docs/edu/licence.md`) | The plan's rule; whoever holds the key can issue licences |
+| 2 | Trial period? Grace period after a hardware change? Should "updates until" stop newer builds? | Product decisions |
+| 3 | **A new build** with the version bumped, and the installer from the school build | "Not now" was the last word on builds |
+| 4 | Run the installer on a PC that may be changed (best: a clean school PC), and uninstall it | Changes Windows: program files, a firewall rule |
+| 5 | A code-signing certificate; EXE or MSI | Money; without it Windows warns on every install |
+| 6 | A room of PCs: ten players and a referee at soccer, the contacts on a real network, the pilot lesson (ED10) | One PC here |
+| 7 | One PC with built-in graphics, or the Windows setting that sends the program to this PC's Intel graphics | The owner's setting |
+| 8 | QGroundControl installed, for the ground-station checklist of ED7 | A download |
+| 9 | pymavlink's LGPL-3.0 and ffmpeg's LGPL terms confirmed by whoever is responsible for licensing | Legal |
+| 10 | A Kazakh speaker to read the screens; about 400 Blockly texts to translate | A person |
+| 11 | Look at: a soccer protocol PDF, the XLSX reports in Excel or LibreOffice, a soccer match flown by hand, the scenario editor at night indoors | Eyes and hands |
+| 12 | Push the local commits | Pushes are asked for |
+| 13 | Is a match over at two sets won, and is "one set won, two tied" a win? (D83) Where do the penalty shooter and defender start? (D87) | The FAI text does not say |
+
+539 tests pass.
