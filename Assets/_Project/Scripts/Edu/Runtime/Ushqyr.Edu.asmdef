@@ -3,6 +3,7 @@
     "rootNamespace": "Ushqyr.Edu",
     "references": [
         "Ushqyr.Edu.Core",
+        "Ushqyr.Bench",
         "Ushqyr.Flight",
         "Ushqyr.Vehicle",
         "Ushqyr.Input",
