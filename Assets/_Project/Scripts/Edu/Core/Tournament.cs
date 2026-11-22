@@ -99,8 +99,6 @@ namespace Ushqyr.Edu
             if (settings.Laps < 1 || settings.Laps > 20) throw new ArgumentException("1 to 20 laps");
             if (settings.GroupSize < 2 || settings.GroupSize > 8) throw new ArgumentException("2 to 8 pilots in a race");
             if (settings.QualificationOption != 1 && settings.QualificationOption != 2) throw new ArgumentException("the qualification option is 1 or 2");
-            // FAI Annex A's double elimination bracket (64 pilots, sixty races) is not built.
-            if (settings.Format == "fai" && settings.DoubleElimination && pilots.Count > 32) throw new ArgumentException("double elimination is for up to 32 pilots");
             var t = new Tournament { Name = name ?? "", Settings = settings };
             t.Pilots.AddRange(pilots);
             bool points = settings.Format == "points";
@@ -299,6 +297,50 @@ namespace Ushqyr.Edu
                 Add("R12", "elimination", 4, "R7:2", "R7:1", "R8:1", "R8:2");
                 Add("R13", "elimination", 5, "R12:4", "R11:2", "R11:1", "R12:3");
                 Add(final, "final", 6, "R13:2", "R12:2", "R12:1", "R13:1");
+                return;
+            }
+            if (Settings.DoubleElimination && qualified > 32)
+            {
+                // Annex A, A.3 (64 pilots): sixty-one races and the final, each race as the page prints it.
+                for (int k = 0; k < 8; k++) Add("R" + (17 + k), "elimination", 2, "R" + (2 * k + 1) + ":2", "R" + (2 * k + 1) + ":1", "R" + (2 * k + 2) + ":1", "R" + (2 * k + 2) + ":2");
+                    Add("R25", "elimination", 2, "R1:4", "R2:3", "R3:3", "R4:4");
+                    Add("R26", "elimination", 2, "R5:4", "R6:3", "R7:3", "R8:4");
+                    Add("R27", "elimination", 2, "R2:4", "R1:3", "R4:3", "R3:4");
+                    Add("R28", "elimination", 2, "R6:4", "R5:3", "R8:3", "R7:4");
+                    Add("R29", "elimination", 2, "R9:4", "R10:3", "R11:3", "R12:4");
+                    Add("R30", "elimination", 2, "R13:4", "R14:3", "R15:3", "R16:4");
+                    Add("R31", "elimination", 2, "R10:4", "R9:3", "R12:3", "R11:4");
+                    Add("R32", "elimination", 2, "R14:4", "R13:3", "R16:3", "R15:4");
+                    Add("R33", "elimination", 3, "R17:3", "R31:2", "R32:1", "R18:4");
+                    Add("R34", "elimination", 3, "R19:3", "R29:2", "R30:1", "R20:4");
+                    Add("R35", "elimination", 3, "R18:3", "R32:2", "R31:1", "R17:4");
+                    Add("R36", "elimination", 3, "R20:3", "R30:2", "R29:1", "R19:4");
+                    Add("R37", "elimination", 3, "R21:3", "R26:2", "R25:1", "R22:4");
+                    Add("R38", "elimination", 3, "R23:3", "R28:2", "R27:1", "R24:4");
+                    Add("R39", "elimination", 3, "R22:3", "R25:2", "R26:1", "R21:4");
+                    Add("R40", "elimination", 3, "R24:3", "R27:2", "R28:1", "R23:4");
+                    Add("R41", "elimination", 4, "R35:2", "R33:1", "R34:1", "R36:2");
+                    Add("R42", "elimination", 4, "R33:2", "R35:1", "R36:1", "R34:2");
+                    Add("R43", "elimination", 4, "R39:2", "R37:1", "R38:1", "R40:2");
+                    Add("R44", "elimination", 4, "R37:2", "R39:1", "R40:1", "R38:2");
+                    Add("R45", "elimination", 4, "R17:2", "R17:1", "R18:1", "R18:2");
+                    Add("R46", "elimination", 4, "R19:2", "R19:1", "R20:1", "R20:2");
+                    Add("R47", "elimination", 4, "R21:2", "R21:1", "R22:1", "R22:2");
+                    Add("R48", "elimination", 4, "R23:2", "R23:1", "R24:1", "R24:2");
+                    Add("R49", "elimination", 5, "R45:3", "R43:2", "R44:1", "R46:4");
+                    Add("R50", "elimination", 5, "R47:3", "R41:2", "R42:1", "R48:4");
+                    Add("R51", "elimination", 5, "R46:3", "R44:2", "R43:1", "R45:4");
+                    Add("R52", "elimination", 5, "R48:3", "R42:2", "R41:1", "R47:4");
+                    Add("R53", "elimination", 6, "R51:2", "R49:1", "R50:1", "R52:2");
+                    Add("R54", "elimination", 6, "R49:2", "R51:1", "R52:1", "R50:2");
+                    Add("R55", "elimination", 6, "R45:2", "R45:1", "R46:1", "R46:2");
+                    Add("R56", "elimination", 6, "R47:2", "R47:1", "R48:1", "R48:2");
+                    Add("R57", "elimination", 7, "R55:3", "R53:1", "R54:2", "R56:4");
+                    Add("R58", "elimination", 7, "R56:3", "R54:1", "R53:2", "R55:4");
+                    Add("R59", "elimination", 8, "R57:2", "R57:1", "R58:1", "R58:2");
+                    Add("R60", "elimination", 8, "R55:2", "R55:1", "R56:1", "R56:2");
+                    Add("R61", "elimination", 9, "R60:3", "R59:1", "R59:2", "R60:4");
+                Add(final, "final", 10, "R61:2", "R60:2", "R60:1", "R61:1");
                 return;
             }
             if (Settings.DoubleElimination)
@@ -651,7 +693,19 @@ namespace Ushqyr.Edu
                     });
                     foreach (string p in order) Take(p);
                 }
-                if (Settings.DoubleElimination && Heat("R29") != null)
+                if (Settings.DoubleElimination && Heat("R61") != null)
+                {
+                    // Annex A, A.4.
+                    foreach (string p in PlacedIn(3, 4, "R61")) Take(p);
+                    foreach (string p in PlacedIn(3, 4, "R59")) Take(p);
+                    TakeByRanking(PlacedIn(3, 4, "R57", "R58"));
+                    TakeByRanking(PlacedIn(3, 4, "R53", "R54"));
+                    TakeByRanking(PlacedIn(3, 4, "R49", "R50", "R51", "R52"));
+                    TakeByRanking(PlacedIn(3, 4, "R41", "R42", "R43", "R44"));
+                    TakeByRanking(PlacedIn(3, 4, "R33", "R34", "R35", "R36", "R37", "R38", "R39", "R40"));
+                    TakeByRanking(PlacedIn(3, 4, "R25", "R26", "R27", "R28", "R29", "R30", "R31", "R32"));
+                }
+                else if (Settings.DoubleElimination && Heat("R29") != null)
                 {
                     // Annex B, B.4.
                     foreach (string p in PlacedIn(3, 4, "R29")) Take(p);

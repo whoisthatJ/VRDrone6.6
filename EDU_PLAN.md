@@ -1179,3 +1179,58 @@ passes), for whoever is flying.
 finished under the FAI start's time limit as they are (fewer laps, or they stay out of tournaments). "Spline Test
 Loop" is still called that. A race flown over the LAN is not kept as an attempt (the tournament keeps it).
 499 tests pass.
+
+### 22 November 2026, later: the gaps in what was built
+
+The customer asked for the gaps in ED3 to ED5 to be closed before ED6. What was done, each piece with its own commit:
+
+| Gap | Now |
+|---|---|
+| An assignment could not set the assist or the wind | The teacher sets both on a task, and when starting an exercise on the seats; they are applied on the seat and kept with the attempt |
+| No school logo on the papers | A PNG or JPEG put in the class data folder is printed on the PDF reports, the race sheets and the certificate |
+| The camera gimbal was not in the recording | Tilt and zoom are recorded and the replay's onboard view follows them; the six camera exercises were re-flown |
+| The emergency exercise had no loss of positioning | c18 has the drill; its reference is flown by hand-like stick commands and scores 93.7 |
+| The seats were only a list | A room view: each seat has a row and a place, set on the seat's page |
+| Brackets stopped at 16 | FAI Annex B (32, with and without double elimination) and Annex A (64, both) are built race by race from the pages; 17 to 31 and 33 to 63 pilots use the larger bracket with empty places |
+| No thermal view, no winch | Key H on a camera drone: the picture goes dark and grey and marked heat sources glow ("heat" is a new exercise object with a temperature). Keys N and M on the delivery drone: the box goes down on a line of up to 12 m, and its weight comes off the drone when it is set down |
+| The big screen had no automatic cameras | The race director's view directs itself: the closest fight before a lonely leader, from behind, from a gate ahead and from the pilot's seat in turn, the run to the finish from the finish gate, a caption with the pilot's place and name. Tab, Backspace and O take the cameras by hand, A gives them back |
+| The teacher could not watch one flight live | While a seat's page is open that seat sends a 480-pixel picture ten times a second and the pilot's sticks, shown over the picture; it goes back to the small picture by itself five seconds after the page is left |
+| Exercise screens needed a keyboard or gamepad buttons | The right stick pushed one way and held half a second works the briefing and the result (right: go, forward: demonstration or replay, left: leave), so a radio is enough |
+| Camera and load were keys only | On a gamepad in flight: cross up and down tilt, shoulders zoom, X photo, stick buttons light and thermal view, B drop, cross right and left winch |
+
+- **D62. The thermal view shows only what an exercise marks as warm.** It is a picture for finding people, engines
+  and fires, not a measurement of temperature: sunlit ground does not glow. Good enough for search exercises; a
+  physical thermal model is not planned.
+- **D63. The winch has no swing.** The box hangs straight down under the drone. The weight coming off the drone when
+  the box rests is modelled, because that is what the pilot feels.
+- **D64. The big screen is directed from the pilots' progress alone** (`RaceBroadcast`, a class with tests and no
+  engine in it): a shot is held 4 to 9 seconds, the picture stays with a pilot at least 6. It is the race director's
+  view on the teacher's PC; there is no separate spectator program.
+- **D65. Watching a seat live is the student's own picture, larger and faster, with the sticks.** The free camera of
+  section 9 is not in the live view: it would need the teacher's PC to load the seat's place and fly a copy of the
+  drone there. The free camera is in the replay of the same flight, which the teacher has as soon as it ends.
+- **D66. The right-stick gestures need the stick let back to the middle first,** so a stick still held over from the
+  flight chooses nothing, and a corner is no choice.
+
+**Checked between programs on the one PC** (the editor and built copies):
+
+- Fog in a built copy: the teacher set 60 m and 15 m visibility on a flying seat and the seat's own picture shows it.
+- A false start: a built copy hosted an FAI race, the editor joined as a pilot who left before the tone and flew the
+  first gate. **This found a fault**: applying the settings (a controller being plugged in is enough) put the PC's
+  own "Start" setting back on the race, so that PC no longer saw its false start. Fixed: a race between PCs keeps the
+  host's start rule. After the fix the host disqualified the pilot and both programs showed it.
+- The big screen: three autopilot copies raced with the editor directing; the cameras changed 35 times in a
+  two-and-a-half-minute race and the finish was shown from the finish gate.
+- Live watch: 192 pixels at 3 a second became 480 at 10 with the page open, and went back after it was left.
+
+**Not done, and why:**
+
+- **A whole three-lap race between programs was not flown.** The test autopilot is too slow and gets stuck (one lap
+  of the stadium in the three minutes; stuck at gate 7 of the hangar), so every three-lap try ended on the FAI time
+  limit. Lap counting into the second lap and the time limit ending the race did work between programs. Three laps
+  need people at the sticks.
+- The radio itself was not in anyone's hands: the stick gestures were tried with scripted sticks.
+- Still waiting for the customer: the installer, opening the XLSX files in Excel or LibreOffice, QGroundControl, the
+  Kazakh review, where the licence key will live.
+
+503 tests pass.

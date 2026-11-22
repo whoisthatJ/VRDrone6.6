@@ -230,7 +230,34 @@ namespace Ushqyr.Tests
             FlyAll(t);
             Assert.IsTrue(t.Finished);
             Assert.AreEqual(string.Join(",", Names(64)), string.Join(",", t.Classification()));
-            Assert.Throws<ArgumentException>(() => Tournament.Create("x", Names(40), new TournamentSettings { DoubleElimination = true }), "the 64-pilot double elimination is not built");
+
+            // 64 with double elimination (A.3): race by race, and A.4 gives the qualification order.
+            t = Tournament.Create("x", Names(64), new TournamentSettings { QualificationRounds = 1, DoubleElimination = true, Seed = 2 });
+            FlyAll(t);
+            Assert.IsTrue(t.Finished);
+            expected = new Dictionary<string, string>
+            {
+                ["R17"] = "P32,P01,P16,P17", ["R25"] = "P64,P33,P41,P51", ["R55"] = "P08,P01,P04,P06", ["R56"] = "P05,P03,P02,P07", ["R60"] = "P04,P01,P02,P03",
+            };
+            foreach (KeyValuePair<string, string> race in expected) Assert.AreEqual(race.Value, Line(t.Heat(race.Key)), race.Key);
+            Assert.AreEqual(16 + 61 + 1, t.Heats.Count, "sixteen qualifying races, sixty-one races of the bracket and the final");
+            foreach (RaceHeat h in t.Heats) Assert.AreEqual(4, h.Pilots.Count, h.Id + " is a race of four");
+            // Nobody flies after losing twice, and nobody misses a race they have earned: every pilot's races are counted.
+            var races = new Dictionary<string, int>();
+            foreach (RaceHeat h in t.Heats)
+                if (h.Stage != "qualification")
+                    foreach (string pilot in h.Pilots) races[pilot] = races.TryGetValue(pilot, out int n) ? n + 1 : 1;
+            Assert.AreEqual(64, races.Count);
+            Assert.AreEqual(2, races["P64"], "last in the first race, last again in race 25");
+            Assert.AreEqual(6, races["P01"], "the winner's side: races 1, 17, 45, 55, 60 and the final");
+            Assert.AreEqual(string.Join(",", Names(64)), string.Join(",", t.Classification()));
+
+            // Forty pilots with double elimination use the 64 bracket with the missing places empty.
+            t = Tournament.Create("x", Names(40), new TournamentSettings { QualificationRounds = 1, DoubleElimination = true });
+            FlyAll(t);
+            Assert.IsTrue(t.Finished);
+            Assert.AreEqual(40, t.Classification().Count);
+            Assert.AreEqual("P01,P02,P03,P04", string.Join(",", t.Classification().GetRange(0, 4)));
 
             // Twenty pilots use the 32 bracket with the missing places empty.
             t = Tournament.Create("x", Names(20), new TournamentSettings { QualificationRounds = 1 });

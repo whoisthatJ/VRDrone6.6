@@ -4,7 +4,8 @@
 1 June 2026** (`CIAM-F9-Drones-2026-06-01.pdf` in this folder; drone racing is pages 14 to 27, the brackets are
 Annexes A to C on pages 42 to 51). Read on 22 November 2026. F9U is an **official class**. The brackets of Annex C
 (16 pilots) and Annex B (32 pilots) were read from the pages themselves, and so were the first round and the bracket
-without double elimination of Annex A (64 pilots). Annex A's double elimination bracket (A.3) was **not** read.
+without double elimination of Annex A (64 pilots), and Annex A's double elimination bracket (A.3, page 45) and its
+classification (A.4, page 46).
 
 The racing rules file of the simulator takes its values from this page.
 
@@ -142,6 +143,51 @@ the qualification ranking.
 neighbouring races, races 25 to 28 the two best of each pair of those, then the semi-finals, the final and the small
 final. (The upper half of A.2 was read; the lower half was taken to mirror it.)
 
+**With double elimination (A.3)**, each race as the page prints it, top to bottom ("3rd of 17" is the pilot placed
+third in race 17):
+
+| Races | Take |
+|---|---|
+| 17 to 24 | 2nd and 1st of one first-round race, 1st and 2nd of the next (17: races 1 and 2 ... 24: races 15 and 16) |
+| 25 | 4th of 1, 3rd of 2, 3rd of 3, 4th of 4 |
+| 26 | 4th of 5, 3rd of 6, 3rd of 7, 4th of 8 |
+| 27 | 4th of 2, 3rd of 1, 3rd of 4, 4th of 3 |
+| 28 | 4th of 6, 3rd of 5, 3rd of 8, 4th of 7 |
+| 29 | 4th of 9, 3rd of 10, 3rd of 11, 4th of 12 |
+| 30 | 4th of 13, 3rd of 14, 3rd of 15, 4th of 16 |
+| 31 | 4th of 10, 3rd of 9, 3rd of 12, 4th of 11 |
+| 32 | 4th of 14, 3rd of 13, 3rd of 16, 4th of 15 |
+| 33 | 3rd of 17, 2nd of 31, 1st of 32, 4th of 18 |
+| 34 | 3rd of 19, 2nd of 29, 1st of 30, 4th of 20 |
+| 35 | 3rd of 18, 2nd of 32, 1st of 31, 4th of 17 |
+| 36 | 3rd of 20, 2nd of 30, 1st of 29, 4th of 19 |
+| 37 | 3rd of 21, 2nd of 26, 1st of 25, 4th of 22 |
+| 38 | 3rd of 23, 2nd of 28, 1st of 27, 4th of 24 |
+| 39 | 3rd of 22, 2nd of 25, 1st of 26, 4th of 21 |
+| 40 | 3rd of 24, 2nd of 27, 1st of 28, 4th of 23 |
+| 41 | 2nd of 35, 1st of 33, 1st of 34, 2nd of 36 |
+| 42 | 2nd of 33, 1st of 35, 1st of 36, 2nd of 34 |
+| 43 | 2nd of 39, 1st of 37, 1st of 38, 2nd of 40 |
+| 44 | 2nd of 37, 1st of 39, 1st of 40, 2nd of 38 |
+| 45 to 48 | 2nd and 1st of 17, 1st and 2nd of 18 (45) ... of 23 and 24 (48) |
+| 49 | 3rd of 45, 2nd of 43, 1st of 44, 4th of 46 |
+| 50 | 3rd of 47, 2nd of 41, 1st of 42, 4th of 48 |
+| 51 | 3rd of 46, 2nd of 44, 1st of 43, 4th of 45 |
+| 52 | 3rd of 48, 2nd of 42, 1st of 41, 4th of 47 |
+| 53 | 2nd of 51, 1st of 49, 1st of 50, 2nd of 52 |
+| 54 | 2nd of 49, 1st of 51, 1st of 52, 2nd of 50 |
+| 55, 56 | 2nd and 1st of 45, 1st and 2nd of 46 (55); of 47 and 48 (56) |
+| 57 | 3rd of 55, 1st of 53, 2nd of 54, 4th of 56 |
+| 58 | 3rd of 56, 1st of 54, 2nd of 53, 4th of 55 |
+| 59 | 2nd of 57, 1st of 57, 1st of 58, 2nd of 58 |
+| 60 | 2nd of 55, 1st of 55, 1st of 56, 2nd of 56 |
+| 61 | 3rd of 60, 1st of 59, 2nd of 59, 4th of 60 |
+| Final | 2nd of 61, 2nd of 60, 1st of 60, 1st of 61 |
+
+Places (A.4): 1 to 4 from the final; 5 and 6 the 3rd and 4th of race 61; 7 and 8 of race 59; 9 to 12 of races 57 and
+58; 13 to 16 of races 53 and 54; 17 to 24 of races 49 to 52; 25 to 32 of races 41 to 44; 33 to 48 of races 33 to 40;
+49 to 64 of races 25 to 32; within each group in the order of the qualification ranking.
+
 ## The final (F9U.6.5)
 - One race unless the organiser announced otherwise.
 - **Successive finals:** the final is over as soon as one finalist has won **two** final races; that pilot wins the
@@ -157,4 +203,4 @@ equal to their place, and the final placing is by the sum of the points over all
 - **Eight pilots or fewer in an elimination:** the FAI scenarios start at 16. With 5 to 8 pilots the simulator starts
   at the semi-finals (semi 1: places 1, 4, 5, 8; semi 2: places 2, 3, 6, 7), with 4 or fewer at the final.
 - "Races of up to 8 with the top half advancing" (`EDU_PLAN.md` §5) is a preset of ours, not an FAI format.
-- 64 pilots with double elimination: not built (Annex A, A.3 was not read); the simulator refuses that choice.
+- Between 33 and 63 pilots the 64 bracket is used with the missing places empty (as 17 to 31 use the 32 bracket).
