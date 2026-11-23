@@ -1589,5 +1589,12 @@ uninstalled).** Silent, for the one Windows user, all three parts, the desktop i
 hand, `/REMOVEDATA` (it would have removed this PC's own data and licence), a PC that never had the simulator.
 No Ushqyr is installed on this PC now; `Ushqyr_Setup_1.0.exe` puts 1.0 back.
 
+**macOS build, version 1.6 (23 November 2026, asked for by the customer).** `Builds/macOS/Ushqyr.app` (769 MB,
+Intel and Apple Silicon) and `Builds/macOS/Ushqyr_macOS_1.6.zip` (483 MB, the program's executable bit set). It is the
+**ordinary** build: the internet services are in it (there is no school build for macOS). The licence key is in it,
+so the Suite's modules ask for a licence on a Mac too. **Not tried at all:** there is no Mac here. Unknown on a Mac:
+whether it starts, the licence (a Mac gives four identifiers at most, the Windows registry ones are empty),
+Python for students' programs and ffmpeg (neither is packed for macOS), the class link. It is not signed or notarised.
+
 - **D95. One key for every customer and every build.** Another developer's PC, and every school PC, needs a licence
   issued with it; a second copy of the key is the customer's to make.
