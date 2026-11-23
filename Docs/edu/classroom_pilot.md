@@ -53,5 +53,6 @@ each line is fixed and tried again, or the customer has said it can stay.
 - The school preset has not been measured on graphics built into a processor.
 - Nobody has flown a soccer match by hand; the computer's defenders are weak.
 - QGroundControl has not been tried against the simulator's MAVLink.
-- The installer has been compiled, not run on a clean PC; it is not signed.
+- The installer has been run for one user on the developer's PC only (not as an administrator, not with the
+  firewall rule, not on a clean PC); it is not signed.
 - Kazakh has had no native review; Blockly's own blocks are in Russian under Kazakh.

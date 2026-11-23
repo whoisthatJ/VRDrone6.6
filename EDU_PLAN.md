@@ -1542,7 +1542,7 @@ Nothing below blocks the code that is written; each blocks a "done when".
 | 1 | ~~Make the licence key pair~~ **Done 23 November 2026** (below). Still the customer's: copy the private key to a second place (a USB stick, a password manager) | One copy on one disk is one failure from no more licences |
 | 2 | Trial period? Grace period after a hardware change? Should "updates until" stop newer builds? | Product decisions |
 | 3 | ~~A new build with the version bumped, and the installer from the school build~~ **Done 23 November 2026** (below): version 1.6 | |
-| 4 | Run the installer on a PC that may be changed (best: a clean school PC), and uninstall it | Changes Windows: program files, a firewall rule |
+| 4 | The installer on a clean school PC, as an administrator, with the firewall rule (tried on the developer's PC for one user, below) | Changes Windows for all users |
 | 5 | A code-signing certificate; EXE or MSI | Money; without it Windows warns on every install |
 | 6 | A room of PCs: ten players and a referee at soccer, the contacts on a real network, the pilot lesson (ED10) | One PC here |
 | 7 | One PC with built-in graphics, or the Windows setting that sends the program to this PC's Intel graphics | The owner's setting |
@@ -1566,13 +1566,28 @@ was asked for), and a second PC.
 
 **Version 1.6: the school build and its installer (23 November 2026, asked for by the customer).**
 `Builds/School/Windows` (715 MB, the school check passed) and `Builds/Installer/Ushqyr_Edu_Setup_1.6.exe` (433 MB,
-SHA-256 `21812388B968F8584D440E63C7E3273A5D69B32C0D6E2ECD6E4CEA4DBBD34DAB`). The licence key's public half is in it.
+SHA-256 `8DA2E6989437C8D3C7B17E030CDFB0EA40D8C03D201DC75E1D4E44A4F6FF74CC` after the fix below). The licence key's public half is in it.
 Tried with the built copy as a seat of a class opened in the editor, on this PC: with no licence the seat reports
 "Missing" and a teacher's start of A2 leaves it in the menu; with this PC's licence it reports "Valid" and goes to the
 briefing; it held loopback connections only. Found on the way and fixed: a seat reported "asks for no licence" until
 something first checked a module; the status now checks itself on first reading. **Not done:** the installer was
 compiled, not run (it changes Windows); the ordinary (internet) Windows build and the macOS build were not rebuilt and
 are still 1.5; the licence page of the built copy was not looked at on screen.
+
+**The installer run on the developer's PC (23 November 2026, the customer's choice: over the installed 1.0, then
+uninstalled).** Silent, for the one Windows user, all three parts, the desktop icon, `/LICENCE=`:
+- Install over 1.0: 65 s, exit 0, 968 MB, version 1.6 in "Add or remove programs", the licence copied beside the
+  program, Python 3.11.9 with numpy and pymavlink and no OpenCV, ffmpeg starts, both shortcuts there.
+- The installed copy ran with **no network connection** and no error in its log.
+- **Fault found and fixed:** installed over the ordinary 1.0, the folder kept 1.0's nineteen Unity services
+  libraries, two websocket libraries and the services configuration (not loaded, but there). The installer now
+  removes the old program folders first (`[InstallDelete]`); run again, none were left.
+- Silent uninstall: exit 0; the program folder (with the compiled Python files made meanwhile), the registry entry
+  and both shortcuts gone; the data folder, the licence, the settings and the class data kept.
+
+**Not tried:** an administrator's install for all users, the firewall rule and its removal, the wizard's pages by
+hand, `/REMOVEDATA` (it would have removed this PC's own data and licence), a PC that never had the simulator.
+No Ushqyr is installed on this PC now; `Ushqyr_Setup_1.0.exe` puts 1.0 back.
 
 - **D95. One key for every customer and every build.** Another developer's PC, and every school PC, needs a licence
   issued with it; a second copy of the key is the customer's to make.

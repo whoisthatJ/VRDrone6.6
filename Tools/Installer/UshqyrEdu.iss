@@ -86,6 +86,13 @@ Name: "video"; Description: "{cm:CompVideo}"; Types: full
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "firewall"; Description: "{cm:TaskFirewall}"; Check: IsAdminInstallMode
 
+[InstallDelete]
+; An older copy's program files go first: installed over the ordinary build, its internet libraries would otherwise
+; stay in the folder (they are not loaded, but the school build must not have them). No user data lives here.
+Type: filesandordirs; Name: "{app}\Ushqyr_Data"
+Type: filesandordirs; Name: "{app}\MonoBleedingEdge"
+Type: filesandordirs; Name: "{app}\D3D12"
+
 [Files]
 ; The whole player except Unity's debug-symbols folders (not for shipping).
 Source: "{#BuildDir}\*"; DestDir: "{app}"; Components: seat; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "Ushqyr_BackUpThisFolder_ButDontShipItWithYourGame,Ushqyr_BurstDebugInformation_DoNotShip"

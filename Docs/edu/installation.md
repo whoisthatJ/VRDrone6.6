@@ -49,7 +49,8 @@ apply: set the school's network to private, or the seats will not find the teach
 - The language is chosen on the first screen: Kazakh, Russian or English.
 
 ## Updating
-Run the newer installer over the old one (the same switches). Class data and the licence stay.
+Run the newer installer over the old one (the same switches). Class data and the licence stay. The old program
+files are removed first, so nothing of an earlier (also an ordinary, internet) version is left in the folder.
 
 ## Removing
 "Add or remove programs" → Ushqyr, or silently: `"C:\Program Files\Ushqyr\unins000.exe" /VERYSILENT`. The
@@ -60,4 +61,5 @@ given. With the data removed, nothing of the simulator is left on the PC.
 - The installer is not signed: Windows shows "unknown publisher" (a code-signing certificate is the customer's to buy).
 - The installer's own pages are in Russian and English, not Kazakh (Inno Setup has no Kazakh translation of its own).
 - An update file smaller than the whole installer, and pushing updates from the teacher's PC.
-- It has been compiled, not run on a clean PC: that check needs a PC that may be changed.
+- It has been run on one PC, silently, for one user, over an older version, and uninstalled. Not yet: a clean PC,
+  an administrator's install for all users, and the firewall rule.
