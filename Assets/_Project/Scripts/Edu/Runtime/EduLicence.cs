@@ -18,9 +18,22 @@ namespace Ushqyr.Edu
         private static Dictionary<string, string> _here;
         private static bool _checked;
 
-        public static LicenceStatus Status { get; private set; } = LicenceStatus.NotEnforced;
+        private static LicenceStatus _status = LicenceStatus.NotEnforced;
+        private static Licence _current;
+
+        /// <summary>What the check of this PC's licence came to. The first reading does the check.</summary>
+        public static LicenceStatus Status
+        {
+            get { if (!_checked) Refresh(); return _status; }
+            private set => _status = value;
+        }
+
         /// <summary>The licence that is installed and good; null otherwise.</summary>
-        public static Licence Current { get; private set; }
+        public static Licence Current
+        {
+            get { if (!_checked) Refresh(); return _current; }
+            private set => _current = value;
+        }
 
         /// <summary>Where this PC keeps its licence: with the Windows user's own data, not with a class's data.</summary>
         public static string Folder => Path.Combine(Application.persistentDataPath, "licence");

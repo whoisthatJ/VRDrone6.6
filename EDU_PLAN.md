@@ -1541,7 +1541,7 @@ Nothing below blocks the code that is written; each blocks a "done when".
 |---|---|---|
 | 1 | ~~Make the licence key pair~~ **Done 23 November 2026** (below). Still the customer's: copy the private key to a second place (a USB stick, a password manager) | One copy on one disk is one failure from no more licences |
 | 2 | Trial period? Grace period after a hardware change? Should "updates until" stop newer builds? | Product decisions |
-| 3 | **A new build** with the version bumped, and the installer from the school build | "Not now" was the last word on builds |
+| 3 | ~~A new build with the version bumped, and the installer from the school build~~ **Done 23 November 2026** (below): version 1.6 | |
 | 4 | Run the installer on a PC that may be changed (best: a clean school PC), and uninstall it | Changes Windows: program files, a firewall rule |
 | 5 | A code-signing certificate; EXE or MSI | Money; without it Windows warns on every install |
 | 6 | A room of PCs: ten players and a referee at soccer, the contacts on a real network, the pilot lesson (ED10) | One PC here |
@@ -1563,6 +1563,16 @@ Tried in the editor with the real key: no licence gives "Missing"; a request sav
 licence signed with the trial's throwaway key, are both refused ("changed, or not issued by the vendor"). A licence
 for this PC is kept beside the key (`dev-pc.ushqyr-licence`). Not tried: a built copy with the real key (no new build
 was asked for), and a second PC.
+
+**Version 1.6: the school build and its installer (23 November 2026, asked for by the customer).**
+`Builds/School/Windows` (715 MB, the school check passed) and `Builds/Installer/Ushqyr_Edu_Setup_1.6.exe` (433 MB,
+SHA-256 `21812388B968F8584D440E63C7E3273A5D69B32C0D6E2ECD6E4CEA4DBBD34DAB`). The licence key's public half is in it.
+Tried with the built copy as a seat of a class opened in the editor, on this PC: with no licence the seat reports
+"Missing" and a teacher's start of A2 leaves it in the menu; with this PC's licence it reports "Valid" and goes to the
+briefing; it held loopback connections only. Found on the way and fixed: a seat reported "asks for no licence" until
+something first checked a module; the status now checks itself on first reading. **Not done:** the installer was
+compiled, not run (it changes Windows); the ordinary (internet) Windows build and the macOS build were not rebuilt and
+are still 1.5; the licence page of the built copy was not looked at on screen.
 
 - **D95. One key for every customer and every build.** Another developer's PC, and every school PC, needs a licence
   issued with it; a second copy of the key is the customer's to make.

@@ -6,7 +6,7 @@
 ; Result:  Builds\Installer\Ushqyr_Edu_Setup_<version>.exe
 ;
 ; For school IT, without any questions:
-;   Ushqyr_Edu_Setup_1.5.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS
+;   Ushqyr_Edu_Setup_1.6.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS
 ;        /COMPONENTS="seat,programming,video" /TASKS="firewall,desktopicon" /LICENCE="D:\room12.ushqyr-licences"
 ;   /LICENCE=<file>   a licence (or a room's bundle) put beside the program; each PC takes its own from it.
 ;   /LOG=<file>       what the installer did.

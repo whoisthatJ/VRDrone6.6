@@ -3,7 +3,7 @@
 For whoever looks after the school's PCs. Nothing here needs the internet.
 
 ## What is installed
-One installer, `Ushqyr_Edu_Setup_<version>.exe` (about 450 MB), with three parts:
+One installer, `Ushqyr_Edu_Setup_<version>.exe` (about 430 MB), with three parts:
 
 | Part | What it is | Size |
 |---|---|---|
@@ -21,7 +21,7 @@ simulator through the Windows firewall" (offered to administrators only).
 
 ## Without questions (a whole room)
 ```
-Ushqyr_Edu_Setup_1.5.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS ^
+Ushqyr_Edu_Setup_1.6.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS ^
     /COMPONENTS="seat,programming,video" /TASKS="firewall,desktopicon" ^
     /LICENCE="\\server\share\room12.ushqyr-licences" /LOG="C:\Temp\ushqyr-install.log"
 ```
