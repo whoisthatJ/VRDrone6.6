@@ -8,7 +8,7 @@ room.
 | # | What | Who | Done |
 |---|---|---|---|
 | 1 | A build with the version bumped, and the installer made from it (`Tools\Installer\UshqyrEdu.iss`) | developer | |
-| 2 | The licence key pair made and its public half built in (`Docs/edu/licence.md`); or, for the pilot only, a build without a key ("asks for no licence") | customer | |
+| 2 | The licence key pair made and its public half built in (`Docs/edu/licence.md`) | customer | 23 Nov 2026 |
 | 3 | One school PC looked at beforehand: its graphics, its Windows version, whether the network is "private" | school IT | |
 | 4 | The installer run silently on every PC of the room, from a share or a USB stick (`Docs/edu/installation.md`) | school IT | |
 | 5 | Requests gathered, licences issued and given out (if 2 was done) | teacher, customer | |

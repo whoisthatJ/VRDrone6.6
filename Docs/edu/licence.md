@@ -18,8 +18,12 @@ A workstation's licence is a small text file signed by the vendor. The simulator
 - **Once:** make the key pair, on the vendor's own PC:
   `pwsh Tools\Licence\New-LicenceKey.ps1 -PrivateKey <a place outside the repository> -PublicCs Assets\_Project\Scripts\Edu\Core\LicencePublicKey.cs`
   and build. From that build on the simulator asks for a licence. The tool refuses to write the private key inside
-  the repository. **This has not been done yet: the key pair is the customer's to make and to keep.** Until then
-  every build says "This build asks for no licence" and everything is open.
+  the repository. **Done on 23 November 2026:** the private key is kept on the vendor's PC, outside the repository,
+  and its public half is in `LicencePublicKey.cs`. Every build made since, and the editor, asks for a licence; builds
+  made before say "This build asks for no licence" and stay open. Keep a second copy of the private key somewhere
+  safe: without it no new licence can be issued. Never run the tool again with `-Force` unless every licence already
+  issued is meant to stop working in new builds.
+- **A developer's PC** needs a licence too: save a request from the editor's licence page and issue one for it.
 - **For each request:**
   `pwsh Tools\Licence\Issue-Licence.ps1 -Key <private key> -Request room.ushqyr-requests -Customer "School 12" -UpdatesUntil 2028-09-01 -Out room.ushqyr-licences`
   with `-Modules training,racing,soccer,scenarios,programming,teacher` (all when left out) and `-ValidUntil yyyy-MM-dd`

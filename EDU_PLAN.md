@@ -1539,7 +1539,7 @@ Nothing below blocks the code that is written; each blocks a "done when".
 
 | # | What | Why it waits |
 |---|---|---|
-| 1 | **Make the licence key pair** and say where the private key lives (`Docs/edu/licence.md`) | The plan's rule; whoever holds the key can issue licences |
+| 1 | ~~Make the licence key pair~~ **Done 23 November 2026** (below). Still the customer's: copy the private key to a second place (a USB stick, a password manager) | One copy on one disk is one failure from no more licences |
 | 2 | Trial period? Grace period after a hardware change? Should "updates until" stop newer builds? | Product decisions |
 | 3 | **A new build** with the version bumped, and the installer from the school build | "Not now" was the last word on builds |
 | 4 | Run the installer on a PC that may be changed (best: a clean school PC), and uninstall it | Changes Windows: program files, a firewall rule |
@@ -1554,3 +1554,15 @@ Nothing below blocks the code that is written; each blocks a "done when".
 | 13 | Is a match over at two sets won, and is "one set won, two tied" a win? (D83) Where do the penalty shooter and defender start? (D87) | The FAI text does not say |
 
 539 tests pass.
+
+**The licence key pair is made (23 November 2026).** The customer chose the place: the private key is
+`C:\Users\LEGOIN\UshqyrKeys\ushqyr-licence.pem` on the developer's PC, outside the repository (RSA 3072). Its public
+half is in `LicencePublicKey.cs`, so **every build and the editor now ask for a licence** for the Suite's modules.
+Tried in the editor with the real key: no licence gives "Missing"; a request saved, a licence issued by
+`Issue-Licence.ps1` and installed gives "Valid" with every module open; the same licence with one word changed, and a
+licence signed with the trial's throwaway key, are both refused ("changed, or not issued by the vendor"). A licence
+for this PC is kept beside the key (`dev-pc.ushqyr-licence`). Not tried: a built copy with the real key (no new build
+was asked for), and a second PC.
+
+- **D95. One key for every customer and every build.** Another developer's PC, and every school PC, needs a licence
+  issued with it; a second copy of the key is the customer's to make.
