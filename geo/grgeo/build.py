@@ -62,6 +62,11 @@ def layers_of(loc, overrides_dir=None):
         with open(fetch.overture_path(loc), encoding='utf-8') as f:
             overture = json.load(f)['features']
     blds, bcounts = buildings.build(raw, overture, cfg, ov, proj, skipped, radius=radius)
+    # landmarks that L0 found on the map carry their name; whether each is modelled faithfully is decided in the rights register
+    slugs = {l['map_id']: ''.join(ch if ch.isalnum() else '_' for ch in l.get('en', '').lower()).strip('_') for l in loc.landmarks if l.get('map_id')}
+    for b in blds:
+        if not b['landmark'] and b['id'] in slugs:
+            b['landmark'] = slugs[b['id']]
     st = streets.build(raw, cfg, skipped)
     feats = features.build(raw, st, cfg, skipped)
 

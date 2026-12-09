@@ -92,10 +92,11 @@ class Heights:
         fr, fc = (self.half - y) / self.step - 0.5, (x + self.half) / self.step - 0.5
         v = _bilinear(self.work, fr, fc)
         if self.far is not None:
-            out = (np.abs(x) > self.half) | (np.abs(y) > self.half)
-            if np.any(out):
+            # the ground estimate hands over to the wide model across the last 200 m of its grid, so there is no step
+            w = np.clip(np.minimum(self.half - np.abs(x), self.half - np.abs(y)) / 200.0, 0.0, 1.0)
+            if np.any(w < 1.0):
                 f = _bilinear(self.far, (self.far_half - y) / self.far_step - 0.5, (x + self.far_half) / self.far_step - 0.5)
-                v = np.where(out, f, v)
+                v = w * v + (1.0 - w) * f
         return float(v[0]) if scalar else v
 
     def raster(self, x0, y0, x1, y1, step):
@@ -243,32 +244,45 @@ def fit_roads(heights, streets, rails=()):
     by_id = {r['id']: r for r in roads}
     under = [LineString([(p[0], p[1]) for p in r['centre']]) for r in roads if r['level'] == 0 and r['class'] not in ('footway', 'path', 'steps', 'cycleway')]
     under += [LineString(t['path']) for t in rails if not t['tags'].get('bridge') and len(t['path']) >= 2]
+    # Bridge ways that touch are one structure: they are raised together, by what the worst crossing needs.
+    bridges = [r for r in roads if r['bridge'] and r['level'] >= 1]
+    group_of = {r['id']: i for i, r in enumerate(bridges)}
+    nodes_of = {r['id']: {node for _, node in on_road[r['id']][1]} for r in bridges}
+    changed = True
+    while changed:
+        changed = False
+        for a_ in bridges:
+            for b_ in bridges:
+                if group_of[a_['id']] < group_of[b_['id']] and nodes_of[a_['id']] & nodes_of[b_['id']]:
+                    group_of[b_['id']] = group_of[a_['id']]
+                    changed = True
+    adj = {}
+    for e in streets.graph['edges']:
+        if by_id[e['road']]['level'] == 0:
+            adj.setdefault(e['from'], []).append((e['to'], e['length']))
+            adj.setdefault(e['to'], []).append((e['from'], e['length']))
+    lift = {r['id']: np.zeros(len(r['centre'])) for r in roads}
     raised = []
-    for b in roads:
-        if not b['bridge'] or b['level'] < 1:
-            continue
-        line = LineString([(p[0], p[1]) for p in b['centre']])
+    for g in sorted(set(group_of.values())):
+        members = [r for r in bridges if group_of[r['id']] == g]
         need = 0.0
-        for u in under:
-            x = line.intersection(u)
-            if x.is_empty:
-                continue
-            for pt in getattr(x, 'geoms', [x]):
-                if pt.geom_type != 'Point':
+        for b in members:
+            line = LineString([(p[0], p[1]) for p in b['centre']])
+            for u in under:
+                x = line.intersection(u)
+                if x.is_empty:
                     continue
-                s = line.project(pt)
-                deck = b['centre'][0][2] + (b['centre'][-1][2] - b['centre'][0][2]) * s / max(line.length, 1e-6)
-                need = max(need, CLEARANCE_M - (deck - float(heights.sample(pt.x, pt.y))))
+                for pt in getattr(x, 'geoms', [x]):
+                    if pt.geom_type != 'Point':
+                        continue
+                    s = line.project(pt)
+                    deck = b['centre'][0][2] + (b['centre'][-1][2] - b['centre'][0][2]) * s / max(line.length, 1e-6)
+                    need = max(need, CLEARANCE_M - (deck - float(heights.sample(pt.x, pt.y))))
         if need <= 0.01:
             continue
         ramp = need / RAMP_GRADE
-        # distance along the streets from the bridge's ends
-        adj = {}
-        for e in streets.graph['edges']:
-            if by_id[e['road']]['level'] == 0:
-                adj.setdefault(e['from'], []).append((e['to'], e['length']))
-                adj.setdefault(e['to'], []).append((e['from'], e['length']))
-        dist = {m[1]: 0.0 for m in on_road[b['id']][1]}
+        # distance along the streets from the structure's ends
+        dist = {node: 0.0 for b in members for node in nodes_of[b['id']]}
         heap = [(0.0, k) for k in sorted(dist)]
         heapq.heapify(heap)
         while heap:
@@ -279,23 +293,22 @@ def fit_roads(heights, streets, rails=()):
                 if d + length < dist.get(other, 1e18):
                     dist[other] = d + length
                     heapq.heappush(heap, (d + length, other))
+        ids = {b['id'] for b in members}
         for r in roads:
-            if r['id'] == b['id']:
-                for p in r['centre']:
-                    p[2] += need
-                continue
-            if r['level'] != 0:
+            if r['id'] in ids:
+                lift[r['id']] = np.maximum(lift[r['id']], need)
                 continue
             s, marks = on_road[r['id']]
             marks = [(c, dist[node]) for c, node in marks if node in dist]
-            if not marks:
+            if not marks or (r['level'] != 0 and not r['bridge']):
                 continue
-            for p, c in zip(r['centre'], s):
-                d = min(dn + abs(c - cn) for cn, dn in marks)
-                if d < ramp:
-                    t = 1.0 - d / ramp
-                    p[2] += need * t * t * (3.0 - 2.0 * t)
-        raised.append({'id': b['id'], 'raised_m': round(need, 2), 'ramp_m': round(ramp, 1)})
+            d = np.min([dn + np.abs(np.array(s) - cn) for cn, dn in marks], axis=0)
+            t = np.clip(1.0 - d / ramp, 0.0, 1.0)
+            lift[r['id']] = np.maximum(lift[r['id']], need * t * t * (3.0 - 2.0 * t))
+        raised.append({'id': sorted(ids)[0], 'ways': len(ids), 'raised_m': round(need, 2), 'ramp_m': round(ramp, 1)})
+    for r in roads:
+        for p, v in zip(r['centre'], lift[r['id']]):
+            p[2] += float(v)
     heights.stats['bridges_raised'] = raised
     worst = 0.0
     for r in roads:

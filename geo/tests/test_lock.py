@@ -21,7 +21,7 @@ def test_record_is_sorted_and_stable(tmp_path, monkeypatch):
     assert open(one, 'rb').read() == open(two, 'rb').read()
     f = lock.files_of('osm', one)[0]
     assert f['bytes'] == 3 and len(f['sha256']) == 64 and f['path'] == 'a.bin'
-    assert 'openstreetmap.org/copyright' in lock.read(one)['sources'][1]['credit']
+    assert 'openstreetmap.org/copyright' in [s for s in lock.read(one)['sources'] if s['id'] == 'osm'][0]['credit']
 
 
 def test_recording_twice_replaces(tmp_path, monkeypatch):

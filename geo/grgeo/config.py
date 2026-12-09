@@ -28,6 +28,7 @@ class Location:
     source: str = ''               # path of an .osm file for the test towns, else ''
     dem: str = ''                  # path of a .npy elevation fixture for the test towns, else ''
     settings: dict = field(default_factory=dict)
+    landmarks: list = field(default_factory=list)   # as resolved in L0: {en, ru, tier, match, map_id, ...}
 
     @property
     def projection(self):
@@ -65,5 +66,5 @@ def load(path=None):
             names=l.get('name', {}),
             source=os.path.join(base, l['source']) if l.get('source') else '',
             dem=os.path.join(base, l['dem']) if l.get('dem') else '',
-            settings=l.get('settings', {}))
+            settings=l.get('settings', {}), landmarks=l.get('landmarks', []) or [])
     return out

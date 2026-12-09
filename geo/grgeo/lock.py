@@ -13,15 +13,19 @@ PATH = os.path.join(config.GEO, 'sources.lock.json')
 # Licence and credit of each source, as read from the licences themselves (Docs/DATA_LICENSES.md).
 SOURCES = {
     'osm': {'name': 'OpenStreetMap, Geofabrik extract of Kazakhstan', 'licence': 'ODbL 1.0',
-            'credit': '© OpenStreetMap contributors. Open Database License: https://www.openstreetmap.org/copyright'},
+            'credit': 'Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0. https://www.openstreetmap.org/copyright'},
     'copernicus-dem-30m': {'name': 'Copernicus DEM GLO-30', 'licence': 'Copernicus DEM licence (free, attribution)',
-                           'credit': '© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved'},
+                           'credit': 'Elevation: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. '
+                                     'The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.'},
     'esa-worldcover': {'name': 'ESA WorldCover 10 m 2021 v200', 'licence': 'CC BY 4.0',
-                       'credit': '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium'},
+                       'credit': 'Land cover: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. '
+                                 'Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); modified.'},
     'canopy-height': {'name': 'Meta and WRI High Resolution Canopy Height', 'licence': 'CC BY 4.0',
-                      'credit': 'Meta and World Resources Institute, High Resolution Canopy Height Maps. Source imagery for CHM © 2016 Maxar'},
+                      'credit': 'Tree heights: High Resolution Canopy Height Maps, Meta and World Resources Institute (WRI), 2024. Source imagery for CHM © 2016 Maxar. '
+                                'Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); modified.'},
     'overture': {'name': 'Overture Maps, buildings theme', 'licence': 'ODbL 1.0 for the rows used (OpenStreetMap, Microsoft ML Buildings)',
-                 'credit': '© OpenStreetMap contributors, Overture Maps Foundation; Microsoft ML Buildings'},
+                 'credit': 'Building data © OpenStreetMap contributors, Overture Maps Foundation (overturemaps.org), available under the Open Database License. '
+                           'Includes Microsoft Global ML Building Footprints (ODbL).'},
 }
 
 

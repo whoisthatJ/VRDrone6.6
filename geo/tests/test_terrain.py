@@ -86,7 +86,7 @@ def test_bridge_clears_the_road_under_it(town):
     deck = np.interp(-148, [p[1] for p in bridge['centre']][::-1], [p[2] for p in bridge['centre']][::-1])
     road = np.interp(0, [p[0] for p in under['centre']], [p[2] for p in under['centre']])
     assert deck - road >= terrain.CLEARANCE_M - 0.05
-    assert h.stats['bridges_raised'] == [{'id': 'osm:w103', 'raised_m': 5.0, 'ramp_m': 125.0}]
+    assert h.stats['bridges_raised'] == [{'id': 'osm:w103', 'ways': 1, 'raised_m': 5.0, 'ramp_m': 125.0}]
     main = [r for r in st.roads if r['id'] == 'osm:w100'][0]                # 140 m away along the streets: untouched
     assert all(abs(p[2] - 100.0) < 0.01 for p in main['centre'])
 
@@ -107,3 +107,15 @@ def test_the_ground_follows_the_road_across_it(town):
     row = r[20]                                  # y = 79.5
     assert np.ptp(row[38:42]) < 0.03             # flat across the carriageway
     assert row[40] == pytest.approx(100 + 0.06 * 79.5, abs=0.1)
+
+
+def test_no_step_where_the_ground_estimate_meets_the_wide_model():
+    # roofs everywhere make the estimate lower than the surface model; the hand-over must still be smooth
+    blocks = [(x, y, x + 30, y + 30) for x in range(-400, 400, 50) for y in range(-400, 400, 50)]
+    b = [{'outer': [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]} for x0, y0, x1, y1 in blocks]
+    h = terrain.ground(_roofs(blocks), b, 300, CFG, far_half=600.0, far_step=30.0)
+    along = np.arange(-290.0, 290.0, 7.0)
+    edge = np.full_like(along, h.half)
+    for inside, outside in ((h.sample(edge - 0.01, along), h.sample(edge + 0.01, along)), (h.sample(along, -edge + 0.01), h.sample(along, -edge - 0.01))):
+        assert np.abs(inside - outside).max() < 0.05
+    assert abs(h.sample(0.0, 0.0) - 100.0) < 1.5          # and the middle is still the ground estimate, not the roofs
