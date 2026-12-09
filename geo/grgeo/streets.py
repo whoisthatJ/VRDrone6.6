@@ -74,7 +74,8 @@ def build(raw, cfg, skipped):
                 'lanes_fwd': fwd, 'lanes_bwd': bwd, 'oneway': one, 'sidewalk': sidewalk if sidewalk else ('look' if cls in WITH_SIDEWALK else 'no'),
                 'surface': tags.get('surface', ''), 'bridge': bool(tags.get('bridge') and tags['bridge'] != 'no'),
                 'tunnel': bool(tags.get('tunnel') and tags['tunnel'] != 'no'), 'level': level_of(tags), 'lit': tags.get('lit') == 'yes',
-                'roundabout': tags.get('junction') == 'roundabout', 'name': names.label(tags, skipped, oid), 'old_name': (tags.get('old_name') or '')[:names.MAX_LEN]}
+                'roundabout': tags.get('junction') == 'roundabout', 'name': names.label(tags, skipped, oid), 'old_name': (tags.get('old_name') or '')[:names.MAX_LEN],
+                'tags_kk': bool(tags.get('name:kk')), 'tags_ru': bool(tags.get('name:ru'))}
         st.roads.append(item)
         for ref in (r.get('refs') or []):
             use.setdefault(ref, []).append((len(st.roads) - 1, item['level']))

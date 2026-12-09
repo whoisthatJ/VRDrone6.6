@@ -124,3 +124,36 @@ def canopy(key, bounds):
                 p.close()
     with rasterio.open(path) as src:
         return src.read(1), src.transform, src.crs, urls
+
+
+def latlon_of(proj, x, y):
+    """Latitude and longitude of local metres, for arrays. Exact on a 1 km lattice and bilinear between (under 5 cm off)."""
+    from scipy import ndimage
+    x, y = np.asarray(x, dtype='float64'), np.asarray(y, dtype='float64')
+    step = 1000.0
+    x0, y0 = math.floor(x.min() / step) * step, math.floor(y.min() / step) * step
+    nx, ny = int(math.ceil((x.max() - x0) / step)) + 2, int(math.ceil((y.max() - y0) / step)) + 2
+    lat, lon = np.zeros((ny, nx)), np.zeros((ny, nx))
+    for j in range(ny):
+        for i in range(nx):
+            lat[j, i], lon[j, i] = proj.to_latlon(x0 + i * step, y0 + j * step)
+    coords = [(y - y0) / step, (x - x0) / step]
+    return ndimage.map_coordinates(lat, coords, order=1), ndimage.map_coordinates(lon, coords, order=1)
+
+
+def sampler(array, transform, crs, proj, order=1):
+    """f(x, y) -> the raster's values at local metres. order 1 = bilinear (heights), 0 = nearest (classes)."""
+    from scipy import ndimage
+    mercator = crs is not None and '3857' in str(crs)
+
+    def at(x, y):
+        lat, lon = latlon_of(proj, x, y)
+        if mercator:
+            px = 6378137.0 * np.radians(lon)
+            py = 6378137.0 * np.log(np.tan(np.pi / 4.0 + np.radians(lat) / 2.0))
+        else:
+            px, py = lon, lat
+        col = (px - transform.c) / transform.a - 0.5
+        row = (py - transform.f) / transform.e - 0.5
+        return ndimage.map_coordinates(array, [row, col], order=order, mode='nearest')
+    return at

@@ -33,7 +33,12 @@ def overture_path(loc):
 
 def window_keys(loc):
     """Cache keys of the raster windows of a location."""
-    return {'dem': loc.id + '_far', 'worldcover': loc.id + '_far', 'canopy': loc.id + '_ring'}
+    return {'dem': loc.id + '_far', 'worldcover': loc.id + '_far', 'canopy': loc.id + '_crown'}
+
+
+def canopy_radius(loc):
+    """Trees are placed from the 1 m canopy map out to here: the Ring, but never more than 2.5 km."""
+    return min(loc.ring_radius, 2500.0)
 
 
 def bounds(loc, radius):
@@ -65,11 +70,12 @@ def fetch(loc, today=None):
     keys = window_keys(loc)
     far = bounds(loc, loc.far_radius + 500)
     ring = bounds(loc, loc.ring_radius + 200)
+    crown = bounds(loc, canopy_radius(loc) + 100)
     _, _, _, urls = rasters.dem(keys['dem'], far)
     lock.record('copernicus-dem-30m', ' '.join(urls), cache('copernicus-dem-30m', keys['dem'] + '.tif'), today)
     _, _, _, urls = rasters.worldcover(keys['worldcover'], far)
     lock.record('esa-worldcover', ' '.join(urls), cache('esa-worldcover', keys['worldcover'] + '.tif'), today)
-    got = rasters.canopy(keys['canopy'], ring)
+    got = rasters.canopy(keys['canopy'], crown)
     if got is not None:
         lock.record('canopy-height', ' '.join(got[3]), cache('canopy-height', keys['canopy'] + '.tif'), today)
     else:

@@ -16,7 +16,7 @@ from scipy.interpolate import LinearNDInterpolator
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString
 
-STEP = 5.0            # metres per sample of the working grid
+STEP = 5.0            # metres per sample of the working grid (10 m when the Ring is wider than 3 km)
 FALLBACK_M = 150.0    # further than this from open ground, the low-percentile estimate is used
 CLEARANCE_M = 5.0     # under a bridge that crosses a road or a railway
 RAMP_GRADE = 0.04     # how fast the approaches of a raised bridge climb
@@ -37,17 +37,31 @@ def _bilinear(a, fr, fc):
     return ndimage.map_coordinates(a, [fr, fc], order=1, mode='nearest')
 
 
-def mask_of(polygons, half, step, n):
-    """True in the cells of an n x n grid (row 0 = north, covering -half..half) that lie inside any (outer, holes)."""
-    im = Image.new('L', (n, n), 0)
-    dr = ImageDraw.Draw(im)
+def box_mask(polygons, x0, y1, step, nx, ny):
+    """True in the cells of a grid whose north-west corner is (x0, y1) that lie inside any (outer, holes)."""
+    out = np.zeros((ny, nx), dtype=bool)
     for outer, holes in polygons:
-        if len(outer) >= 3:
-            dr.polygon([((x + half) / step, (half - y) / step) for x, y in outer], fill=255)
-            for h in holes:
-                if len(h) >= 3:
-                    dr.polygon([((x + half) / step, (half - y) / step) for x, y in h], fill=0)
-    return np.array(im) > 0
+        if len(outer) < 3:
+            continue
+        px = [((x - x0) / step, (y1 - y) / step) for x, y in outer]
+        c0, c1 = int(min(p[0] for p in px)) - 1, int(max(p[0] for p in px)) + 2
+        r0, r1 = int(min(p[1] for p in px)) - 1, int(max(p[1] for p in px)) + 2
+        c0, r0, c1, r1 = max(c0, 0), max(r0, 0), min(c1, nx), min(r1, ny)
+        if c1 <= c0 or r1 <= r0:
+            continue
+        im = Image.new('L', (c1 - c0, r1 - r0), 0)
+        dr = ImageDraw.Draw(im)
+        dr.polygon([(x - c0, y - r0) for x, y in px], fill=255)
+        for h in holes:
+            if len(h) >= 3:
+                dr.polygon([((x - x0) / step - c0, (y1 - y) / step - r0) for x, y in h], fill=0)
+        out[r0:r1, c0:c1] |= np.array(im) > 0
+    return out
+
+
+def mask_of(polygons, half, step, n):
+    """The same over a square grid covering -half..half."""
+    return box_mask(polygons, -half, half, step, n, n)
 
 
 def shapes_of(geom):
@@ -64,6 +78,7 @@ def shapes_of(geom):
 class Heights:
     work: np.ndarray                 # the ground estimate, STEP metres per sample, row 0 = north
     half: float                      # the working grid covers -half..half east and north
+    step: float = 5.0                # metres per sample of the working grid
     far: np.ndarray = None           # the wide model, for the horizon
     far_half: float = 0.0
     far_step: float = 30.0
@@ -74,7 +89,7 @@ class Heights:
         """Ground height at (east, north); arrays allowed. Natural ground, before roads are cut into it."""
         scalar = np.ndim(x) == 0 and np.ndim(y) == 0
         x, y = np.atleast_1d(np.asarray(x, dtype='float64')), np.atleast_1d(np.asarray(y, dtype='float64'))
-        fr, fc = (self.half - y) / STEP - 0.5, (x + self.half) / STEP - 0.5
+        fr, fc = (self.half - y) / self.step - 0.5, (x + self.half) / self.step - 0.5
         v = _bilinear(self.work, fr, fc)
         if self.far is not None:
             out = (np.abs(x) > self.half) | (np.abs(y) > self.half)
@@ -93,13 +108,7 @@ class Heights:
         for polygons, pts in self.burns:
             if not len(pts):
                 continue
-            im = Image.new('L', (nx, ny), 0)
-            dr = ImageDraw.Draw(im)
-            for outer, holes in polygons:
-                dr.polygon([((x - x0) / step, (y1 - y) / step) for x, y in outer], fill=255)
-                for hole in holes:
-                    dr.polygon([((x - x0) / step, (y1 - y) / step) for x, y in hole], fill=0)
-            inside = np.array(im) > 0
+            inside = box_mask(polygons, x0, y1, step, nx, ny)
             if not inside.any():
                 continue
             dist = ndimage.distance_transform_edt(~inside) * step
@@ -111,9 +120,10 @@ class Heights:
         return h
 
 
-def ground(dem_at, buildings, half, cfg, far_half=0.0):
+def ground(dem_at, buildings, half, cfg, far_half=0.0, far_step=30.0):
     """dem_at(x, y) -> surface-model heights at local metres (arrays). buildings: [{outer, holes}]. Returns Heights."""
     t = cfg['terrain']
+    STEP = 5.0 if half <= 3000 else 10.0
     half = math.ceil(half / STEP) * STEP
     n = int(2 * half / STEP)
     c = (np.arange(n) + 0.5) * STEP
@@ -165,7 +175,7 @@ def ground(dem_at, buildings, half, cfg, far_half=0.0):
     work = w * relief + (1.0 - w) * flat
     stats['relief_share'] = round(float((w > 0.5).mean()), 4)
     stats['roofs_removed_mean_m'] = round(float((raw - work)[built].mean()), 2) if built.any() else 0.0
-    h = Heights(work=work, half=half, stats=stats)
+    h = Heights(work=work, half=half, step=STEP, stats=stats, far_step=far_step)
     if far_half > half:
         m = int(2 * far_half / h.far_step)
         fc_ = (np.arange(m) + 0.5) * h.far_step

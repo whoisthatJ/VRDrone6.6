@@ -30,6 +30,7 @@ class RawMap:
     points: list = field(default_factory=list)      # {id, kind, x, y, tags}
     named: list = field(default_factory=list)       # {id, x, y, tags}
     skipped: list = field(default_factory=list)     # {id, reason}
+    open_outlines: list = field(default_factory=list)   # ids of multipolygons made of open ways (big rivers, land use): not read
 
 
 def _kind(tags, table):
@@ -57,6 +58,7 @@ class _Reader(osmium.SimpleHandler):
         self.raw = RawMap()
         self.rings = {}          # way id -> closed ring in metres, for multipolygons
         self.seen = set()
+        self.open_near = set()
         self.kx = 111320.0 * math.cos(math.radians(proj.origin_lat))
 
     def _near(self, lat, lon):
@@ -112,6 +114,8 @@ class _Reader(osmium.SimpleHandler):
         closed = len(pts) >= 4 and w.nodes[0].ref == w.nodes[-1].ref
         if closed:
             self.rings[w.id] = pts
+        elif not w.tags and any(math.hypot(x, y) <= self.radius for x, y in pts):
+            self.open_near.add(w.id)
         if not tags or not any(math.hypot(x, y) <= self.radius for x, y in pts):
             return
         if not self._first(oid):
@@ -125,7 +129,9 @@ class _Reader(osmium.SimpleHandler):
         outers = [self.rings[m.ref] for m in r.members if m.type == 'w' and m.role in ('outer', '') and m.ref in self.rings]
         inners = [self.rings[m.ref] for m in r.members if m.type == 'w' and m.role == 'inner' and m.ref in self.rings]
         if not outers:
-            return                                   # not here, or made of open ways (rivers, big land use): left to L2
+            if any(m.type == 'w' and m.ref in self.open_near for m in r.members) and (tags.get('natural') == 'water' or tags.get('building')):
+                self.raw.open_outlines.append('osm:r%d' % r.id)
+            return                                   # not here, or made of open ways (big rivers): water there comes from the land cover
         oid = 'osm:r%d' % r.id
         if not any(math.hypot(x, y) <= self.radius for ring in outers for x, y in ring) or not self._first(oid):
             return
