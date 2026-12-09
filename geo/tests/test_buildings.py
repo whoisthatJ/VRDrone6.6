@@ -1,0 +1,102 @@
+import os
+
+import pytest
+
+from conftest import FIXTURES
+from grgeo import buildings, config, osmread
+from grgeo.overrides import Overrides
+from grgeo.projection import Projection
+
+PROJ = Projection(45.0, 65.0)
+CFG = config.defaults()
+
+
+def town(name='testtown.osm'):
+    return osmread.read(os.path.join(FIXTURES, name), PROJ, 280)
+
+
+def built(overrides=None, overture=None, name='testtown.osm'):
+    skipped = []
+    out, counts = buildings.build(town(name), overture or [], CFG, overrides or Overrides([]), PROJ, skipped)
+    return {b['id']: b for b in out}, counts, skipped
+
+
+def test_height_from_the_height_tag():
+    b = built()[0]['osm:w118']
+    assert b['height'] == 12.0 and b['height_source'] == 'osm_height' and b['kit'] == 'public_soviet'
+
+
+def test_height_from_levels_with_plinth_and_parapet():
+    b = built()[0]['osm:w117']
+    assert b['kit'] == 'panel9' and b['height_source'] == 'osm_levels'
+    assert b['height'] == pytest.approx(9 * 2.8 + 0.6 + 0.6)
+    assert built()[0]['osm:r1000']['height'] == pytest.approx(5 * 2.8 + 1.2) and built()[0]['osm:r1000']['kit'] == 'panel5'
+
+
+def test_height_from_neighbours_then_default():
+    b = built()[0]
+    # w121 is a private house of 2 floors: 2 * 3.0 + 1.2 = 7.2; the two houses with no data take that median
+    assert b['osm:w121']['height'] == pytest.approx(7.2)
+    assert b['osm:w119']['height_source'] == 'neighbours' and b['osm:w119']['height'] == pytest.approx(7.2)
+    assert b['osm:w120']['kit'] == 'private_house' and b['osm:w120']['roof']['shape'] == 'gabled'
+    # with that neighbour deleted there is nothing to copy: the kit's default (1 floor)
+    ov = Overrides([{'kind': 'building', 'id': 'osm:w121', 'delete': True, 'reason': 'test', 'source': 'test'}])
+    c = built(ov)[0]
+    assert 'osm:w121' not in c and c['osm:w119']['height_source'] == 'default' and c['osm:w119']['height'] == pytest.approx(1 * 3.0 + 1.2)
+
+
+def test_override_wins():
+    ov = Overrides([{'kind': 'building', 'id': 'osm:w118', 'set': {'height': 15.5, 'landmark': 'school_1'}, 'reason': 'measured', 'source': 'site visit'}])
+    b = built(ov)[0]['osm:w118']
+    assert b['height'] == 15.5 and b['height_source'] == 'override' and b['landmark'] == 'school_1'
+
+
+def test_no_height_never_zero():
+    b, counts, _ = built()
+    assert all(x['height'] >= 3.0 and x['height_source'] in buildings.HEIGHT_SOURCES for x in b.values())
+    assert sum(counts['height_source'].values()) == len(b)
+
+
+def test_building_part():
+    b = built()[0]
+    assert b['osm:w123']['part'] and b['osm:w122']['has_parts'] and not b['osm:w117']['has_parts']
+    assert b['osm:w123']['height'] > b['osm:w122']['height']
+
+
+def _feature(fid, x0, y0, x1, y1, dataset, **props):
+    ring = [PROJ.to_latlon(x, y)[::-1] for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0))]
+    return {'id': fid, 'geometry': {'type': 'Polygon', 'coordinates': [[list(p) for p in ring]]},
+            'properties': dict(props, sources=[{'dataset': dataset}])}
+
+
+def test_overture_conflation():
+    ov = [_feature('a', 22, 21, 78, 34, 'Microsoft ML Buildings'),                       # over the nine-floor block: dropped
+          _feature('b', -40, 120, -30, 128, 'Microsoft ML Buildings'),                    # free ground: added
+          _feature('c', -20, 120, -10, 128, 'Google Open Buildings'),                     # dataset not accepted: dropped
+          _feature('d', 0.5, 120, 3.5, 122, 'Microsoft ML Buildings'),                    # 6 m²: too small
+          _feature('e', 10, 120, 40, 121.5, 'Microsoft ML Buildings'),                    # 1.5 m wide: too thin
+          _feature('f', 50, 120, 60, 130, 'Microsoft ML Buildings', height=9.0),          # has a height
+          _feature('g', 70, 120, 80, 130, 'Microsoft ML Buildings', num_floors=2)]
+    b, counts, _ = built(overture=ov)
+    assert 'overture:a' not in b and 'overture:c' not in b and 'overture:d' not in b and 'overture:e' not in b
+    assert b['overture:b']['source_dataset'] == 'Microsoft ML Buildings' and b['overture:b']['height'] >= 3.0
+    assert b['overture:f']['height'] == 9.0 and b['overture:f']['height_source'] == 'overture_height'
+    assert b['overture:g']['height_source'] == 'overture_floors'
+    assert counts['overture_added'] == 3
+    assert counts['overture_dropped'] == {'not_accepted_dataset': 1, 'too_small': 1, 'too_thin': 1, 'in_osm': 1}
+
+
+def test_kits():
+    k = buildings.kit_of
+    assert k({'building': 'apartments'}, 800, 5) == 'panel5'
+    assert k({'building': 'apartments'}, 800, 9) == 'panel9'
+    assert k({'building': 'yes'}, 90, None) == 'private_house' and k({'building': 'detached'}, 400, 2) == 'private_house'
+    assert k({'building': 'school'}, 900, 2) == 'public_soviet' and k({'building': 'yes', 'amenity': 'theatre'}, 900, None) == 'public_soviet'
+    assert k({'building': 'yes'}, 900, None) == 'generic' and k({'building': 'retail'}, 300, 1) == 'shop'
+
+
+def test_a_height_that_is_not_a_number_is_listed():
+    b, _, skipped = built(name='dirtytown.osm')
+    assert b['osm:w9006']['height'] >= 3.0 and b['osm:w9006']['height_source'] != 'osm_height'
+    assert any(s['id'] == 'osm:w9006' and "'tall'" in s['reason'] for s in skipped)
+    assert buildings.number('12 m', 1, 99) == 12 and buildings.number('12,5', 1, 99) == 12.5 and buildings.number('-1', 1, 99) is None
