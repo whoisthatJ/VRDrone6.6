@@ -5,6 +5,7 @@
 import hashlib
 import json
 import os
+import time
 
 from . import config
 
@@ -53,9 +54,20 @@ def _write(data, lock_path):
     data['sources'] = sorted(data['sources'], key=lambda s: s['id'])
     for s in data['sources']:
         s['files'] = sorted(s['files'], key=lambda f: f['path'])
-    with open(lock_path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(data, f, ensure_ascii=False, indent=1, sort_keys=True)
-        f.write('\n')
+    # written beside the file and moved over it, so a reader never sees half a file; Windows may hold the
+    # file for a moment (a scanner, another reader), so the move is tried a few times
+    text = json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + '\n'
+    tmp = str(lock_path) + '.tmp'
+    for attempt in range(20):
+        try:
+            with open(tmp, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(text)
+            os.replace(tmp, lock_path)
+            return
+        except OSError:
+            if attempt == 19:
+                raise
+            time.sleep(0.25)
 
 
 def record(source, url, path, date, extra=None, lock_path=None):

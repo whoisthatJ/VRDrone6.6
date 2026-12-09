@@ -31,7 +31,7 @@
    0
   ]
  ],
- "content_hash": "659ebed123959f24ef62efc4adf9c1063258d2c32cd628ce54801f1ca116d37e",
+ "content_hash": "cc60aa67fac1ac64f345b40cb1224032c4df985c2f71edaa20c66eb3c498548c",
  "counts": {
   "areas": 1,
   "buildings": 8,
@@ -40,7 +40,7 @@
   "graph_nodes": 20,
   "labels": 8,
   "lines": 2,
-  "points": 17,
+  "points": 59,
   "roads": 12,
   "trees": 13,
   "water": 2

@@ -119,3 +119,20 @@ def test_no_step_where_the_ground_estimate_meets_the_wide_model():
     for inside, outside in ((h.sample(edge - 0.01, along), h.sample(edge + 0.01, along)), (h.sample(along, -edge + 0.01), h.sample(along, -edge - 0.01))):
         assert np.abs(inside - outside).max() < 0.05
     assert abs(h.sample(0.0, 0.0) - 100.0) < 1.5          # and the middle is still the ground estimate, not the roofs
+
+
+def test_a_pit_in_the_ground_is_not_a_pit_in_the_street():
+    # a street climbing 4% with a 2 m pit at one point, and a side street that ends on it 50 m along
+    main = {'id': 'a', 'level': 0, 'centre': [[5.0 * i, 0.0, 100.0 + 0.2 * i] for i in range(41)]}
+    main['centre'][17][2] -= 2.0
+    side = {'id': 'b', 'level': 0, 'centre': [[50.0, 5.0 * i, 102.0 + 0.05 * i] for i in range(21)]}
+    side['centre'][0][2] -= 0.6                                              # and it disagrees with the main street there
+    chain = lambda r: [5.0 * i for i in range(len(r['centre']))]
+    on_road = {'a': (chain(main), [(0.0, 'n0'), (50.0, 'n1'), (200.0, 'n2')]), 'b': (chain(side), [(0.0, 'n1'), (100.0, 'n3')])}
+    terrain._even_out([main, side], on_road)
+    za = [p[2] for p in main['centre']]
+    assert max(abs(b - a) for a, b in zip(za, za[1:])) < 0.45                # the pit is gone: no step over 9%
+    assert za[0] == pytest.approx(100.0, abs=0.02) and za[-1] == pytest.approx(108.0, abs=0.02)
+    assert za[30] == pytest.approx(106.0, abs=0.15)                          # the even slope is kept (the junction pulled it a little)
+    assert side['centre'][0][2] == pytest.approx(za[10], abs=1e-6)           # the two streets meet at one height
+    assert side['centre'][-1][2] == pytest.approx(103.0, abs=0.02)

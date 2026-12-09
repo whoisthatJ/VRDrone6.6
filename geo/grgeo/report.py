@@ -110,8 +110,12 @@ def write(loc, out_dir, docs_dir=None):
           '- Named: %s of %d ways. With a Kazakh name tag: %d. With a Russian name tag: %d. Unnamed carriageways: %d.' % (
               _share(r['named'], n['roads']), n['roads'], s['names']['streets_kk'], s['names']['streets_ru'], sum(1 for x in car if not x['name'])),
           '- Bridges: %d. Tunnels: %d. Carriageway: %.2f km². Medians: %.0f m².' % (r['bridges'], r['tunnels'], r['carriageway_m2'] / 1e6, r['median_m2']),
-          '- Steepest stretch of any street: %.1f%%.' % te.get('steepest_road_pct', 0.0)]
-    for br in te.get('bridges_raised', []):
+          '- Steepest stretch of a carriageway: %.1f%%; of a path or steps: %.1f%%. Carriageways with a stretch over 15%%: %d.'
+          % (te.get('steepest_road_pct', 0.0), te.get('steepest_path_pct', 0.0), te.get('roads_over_15_pct', 0))]
+    raised = sorted(te.get('bridges_raised', []), key=lambda b: (-b['raised_m'], b['id']))
+    if len(raised) > 6:
+        L.append('- %d bridges were raised to clear what passes under them; the six raised most:' % len(raised))
+    for br in raised[:6]:
         L.append('- Bridge `%s` raised by %.1f m to clear what passes under it; its approaches climb over %.0f m.' % (br['id'], br['raised_m'], br['ramp_m']))
     share = t.get('canopy_share_over_min')
     L += ['', '## Ground', '',

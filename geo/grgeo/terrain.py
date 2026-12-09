@@ -208,6 +208,38 @@ def _chain(pts):
     return s
 
 
+def _even_out(roads, on_road):
+    """Takes pits, spikes and steps of a few metres' length out of the height profile of every ground-level street.
+
+    The ground estimate has faults a street must not follow: a one-cell pit, the step at a terrace wall. Each profile
+    gets a median over five points and a mean over five (about 25 m). Streets must still meet, so every junction then
+    takes the mean of what its streets say there, and each street is shifted, by an amount that changes evenly along
+    it, to pass through its junctions.
+    """
+    smooth = {}
+    for r in roads:
+        z = np.array([p[2] for p in r['centre']], dtype='float64')
+        if r['level'] == 0 and len(z) >= 5:
+            # continued past both ends as its own mirror image through the end point, so an even slope stays as it is
+            pad = np.concatenate([2 * z[0] - z[4:0:-1], z, 2 * z[-1] - z[-2:-6:-1]])
+            z = ndimage.uniform_filter1d(ndimage.median_filter(pad, size=5), size=5)[4:-4]
+        smooth[r['id']] = z
+    at_node = {}
+    for r in roads:
+        s, marks = on_road[r['id']]
+        for c, node in marks:
+            at_node.setdefault(node, []).append(float(np.interp(c, s, smooth[r['id']])))
+    for r in roads:
+        s, marks = on_road[r['id']]
+        z = smooth[r['id']]
+        if marks:
+            cs = [c for c, _ in marks]
+            shift = [float(np.mean(at_node[node])) - float(np.interp(c, s, z)) for c, node in marks]
+            z = z + np.interp(s, cs, shift)
+        for p, v in zip(r['centre'], z):
+            p[2] = float(v)
+
+
 def fit_roads(heights, streets, rails=()):
     """Gives every centre-line point a height and records the cut of each ground-level street for `Heights.raster`.
 
@@ -241,6 +273,7 @@ def fit_roads(heights, streets, rails=()):
                 i = min(range(len(r['centre'])), key=lambda k: (r['centre'][k][0] - nx) ** 2 + (r['centre'][k][1] - ny) ** 2)
                 marks.append((s[i], node))
         on_road[r['id']] = (s, sorted(set(marks)))
+    _even_out(roads, on_road)
     by_id = {r['id']: r for r in roads}
     under = [LineString([(p[0], p[1]) for p in r['centre']]) for r in roads if r['level'] == 0 and r['class'] not in ('footway', 'path', 'steps', 'cycleway')]
     under += [LineString(t['path']) for t in rails if not t['tags'].get('bridge') and len(t['path']) >= 2]
@@ -310,15 +343,25 @@ def fit_roads(heights, streets, rails=()):
         for p, v in zip(r['centre'], lift[r['id']]):
             p[2] += float(v)
     heights.stats['bridges_raised'] = raised
-    worst = 0.0
+    worst, worst_path, steep = 0.0, 0.0, 0
     for r in roads:
+        walk = r['class'] in ('footway', 'path', 'steps', 'cycleway')
+        over = False
         for a, b in zip(r['centre'], r['centre'][1:]):
             d = math.hypot(b[0] - a[0], b[1] - a[1])
             if d > 0.5:
-                worst = max(worst, abs(b[2] - a[2]) / d)
+                g = abs(b[2] - a[2]) / d
+                if walk:
+                    worst_path = max(worst_path, g)
+                else:
+                    worst = max(worst, g)
+                    over = over or g > 0.15
+        steep += over
         for p in r['centre']:
             p[2] = round(p[2], 2)
     heights.stats['steepest_road_pct'] = round(worst * 100, 1)
+    heights.stats['steepest_path_pct'] = round(worst_path * 100, 1)
+    heights.stats['roads_over_15_pct'] = int(steep)
     ground_roads = [r for r in roads if r['level'] == 0 and r['class'] not in ('footway', 'path', 'steps', 'cycleway')]
     if 0 in streets.surfaces and ground_roads:
         s0 = streets.surfaces[0]

@@ -169,3 +169,8 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Locations: geodatabases are compared byte for byte (content hash); never convert their line ends
+Assets/_Project/Data/Geo/**/*.json -text
+Assets/_Project/Data/Geo/**/*.gz -text
+geo/sources.lock.json text eol=lf

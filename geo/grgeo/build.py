@@ -82,7 +82,7 @@ def layers_of(loc, overrides_dir=None):
         far = fetch.bounds(loc, loc.far_radius + 500)
         a, tr, crs, _ = rasters.dem(keys['dem'], far)
         dem_at = rasters.sampler(a.astype('float64'), tr, crs, proj, order=1)
-        a, tr, crs, _ = rasters.worldcover(keys['worldcover'], far)
+        a, tr, crs, _ = rasters.worldcover(keys['worldcover'], fetch.bounds(loc, loc.ring_radius + 500))
         landcover_at = rasters.sampler(a, tr, crs, proj, order=0)
         got = rasters.canopy(keys['canopy'], fetch.bounds(loc, crown + 100)) if os.path.exists(fetch.cache('canopy-height', keys['canopy'] + '.tif')) else None
         if got is not None:
@@ -128,7 +128,7 @@ def layers_of(loc, overrides_dir=None):
         'override_orphans': ov.orphans(), 'overrides': len(ov.entries),
     }
     for r in st.roads:
-        del r['tags_kk'], r['tags_ru']
+        del r['tags_kk'], r['tags_ru'], r['lit_tag']
     return {'cfg': cfg, 'buildings': blds, 'streets': st, 'trees': tr_, 'features': feats, 'heights': heights, 'canopy': canopy,
             'landcover_at': landcover_at, 'stats': stats, 'sources': _sources(loc)}
 

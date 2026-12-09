@@ -18,6 +18,7 @@ import json
 import math
 import os
 import shutil
+import time
 
 import numpy as np
 from PIL import Image
@@ -44,10 +45,53 @@ def gz(data):
     return buf.getvalue()
 
 
+_WRITTEN = set()
+
+
+def _retry(action):
+    """Windows may hold a file for a moment (the Unity editor importing it, a scanner): try again for ten seconds."""
+    for attempt in range(40):
+        try:
+            return action()
+        except OSError:
+            if attempt == 39:
+                raise
+            time.sleep(0.25)
+
+
 def _write(path, data):
+    """Writes a file unless it already holds exactly these bytes (so an unchanged file is not imported again)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'wb') as f:
-        f.write(data)
+    _WRITTEN.add(os.path.abspath(path))
+    if os.path.exists(path):
+        try:
+            with open(path, 'rb') as f:
+                if f.read() == data:
+                    return
+        except OSError:
+            pass
+
+    def put():
+        tmp = path + '.tmp'
+        with open(tmp, 'wb') as f:
+            f.write(data)
+        os.replace(tmp, path)
+    _retry(put)
+
+
+def _sweep(out_dir):
+    """Removes the cell and raster files of an earlier build that this build did not write, with Unity's .meta beside them."""
+    for name in ('cells', 'rasters'):
+        folder = os.path.join(out_dir, name)
+        if not os.path.isdir(folder):
+            continue
+        for f in sorted(os.listdir(folder)):
+            full = os.path.abspath(os.path.join(folder, f))
+            if f.endswith('.meta') or f.endswith('.tmp') or full in _WRITTEN:
+                continue
+            _retry(lambda: os.remove(full))
+            if os.path.exists(full + '.meta'):
+                _retry(lambda: os.remove(full + '.meta'))
 
 
 def content_hash(out_dir):
@@ -57,7 +101,7 @@ def content_hash(out_dir):
     for folder, _, files in os.walk(out_dir):
         for name in files:
             rel = os.path.relpath(os.path.join(folder, name), out_dir).replace('\\', '/')
-            if rel != 'manifest.json' and not rel.endswith('.meta'):
+            if rel != 'manifest.json' and not rel.endswith('.meta') and not rel.endswith('.tmp'):
                 names.append(rel)
     for rel in sorted(names):
         with open(os.path.join(out_dir, rel), 'rb') as f:
@@ -117,12 +161,11 @@ def write(loc, layers, out_dir):
     """layers: buildings, streets (Streets), trees, features {water, lines, points, areas, labels}, heights, canopy (array, step) or None,
     landcover_at or None, stats, sources. Returns the content hash."""
     cfg = layers['cfg']
-    for name in ('cells', 'rasters'):
-        shutil.rmtree(os.path.join(out_dir, name), ignore_errors=True)
+    _WRITTEN.clear()
     os.makedirs(out_dir, exist_ok=True)
     feats = layers['features']
     flat = dict(layers, water=feats['water'], areas=feats['areas'])
-    cell = float(cfg['cell_m'])
+    cell = float(cfg['cell_m']) * (1.0 if loc.ring_radius <= 3000 else 4.0)      # a 10 km Ring in 200 m cells would be ten thousand files
     cells = {}
 
     def put(kind, item, x, y):
@@ -191,6 +234,7 @@ def write(loc, layers, out_dir):
     _write(os.path.join(out_dir, 'stats.json'), json.dumps(layers['stats'], ensure_ascii=False, sort_keys=True, indent=1).encode('utf-8'))
 
     proj = loc.projection
+    _sweep(out_dir)
     manifest = {
         'schema': SCHEMA, 'generator': GENERATOR, 'id': loc.id, 'kind': loc.kind, 'name': loc.names,
         'origin': {'lat': loc.origin[0], 'lon': loc.origin[1], 'alt_msl': round(float(h.sample(0.0, 0.0)), 2)},

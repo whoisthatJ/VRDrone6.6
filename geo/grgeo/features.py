@@ -32,6 +32,9 @@ def _heading(a, b):
     return round(math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 360.0, 1)
 
 
+LIT_BY_CLASS = ('trunk', 'primary', 'secondary', 'tertiary')
+
+
 def build(raw, streets, cfg, skipped):
     """Returns {'water', 'lines', 'points', 'areas', 'labels'}."""
     water = []
@@ -58,7 +61,10 @@ def build(raw, streets, cfg, skipped):
     mapped_lamps = [Point(p['x'], p['y']) for p in raw.points if p['kind'] == 'street_lamp']
     spacing = cfg['lamp_spacing_m']
     for r in streets.roads:
-        if not r['lit'] or r['level'] != 0 or r['class'] in ('footway', 'path', 'steps', 'cycleway'):
+        # lit on the map, or a main street of a town whose lighting nobody has mapped (the map says nothing far more
+        # often than it says "no")
+        lit = r['lit'] or (r.get('lit_tag') is None and r['class'] in LIT_BY_CLASS)
+        if not lit or r['level'] != 0 or r['class'] in ('footway', 'path', 'steps', 'cycleway'):
             continue
         line = LineString([(p[0], p[1]) for p in r['centre']])
         if any(line.distance(m) < 15 for m in mapped_lamps):

@@ -73,7 +73,7 @@ def build(raw, cfg, skipped):
         item = {'id': oid, 'class': cls, 'centre': [[round(x, 2), round(y, 2), 0.0] for x, y in r['path']], 'width': round(w, 2), 'width_source': src,
                 'lanes_fwd': fwd, 'lanes_bwd': bwd, 'oneway': one, 'sidewalk': sidewalk if sidewalk else ('look' if cls in WITH_SIDEWALK else 'no'),
                 'surface': tags.get('surface', ''), 'bridge': bool(tags.get('bridge') and tags['bridge'] != 'no'),
-                'tunnel': bool(tags.get('tunnel') and tags['tunnel'] != 'no'), 'level': level_of(tags), 'lit': tags.get('lit') == 'yes',
+                'tunnel': bool(tags.get('tunnel') and tags['tunnel'] != 'no'), 'level': level_of(tags), 'lit': tags.get('lit') == 'yes', 'lit_tag': tags.get('lit'),
                 'roundabout': tags.get('junction') == 'roundabout', 'name': names.label(tags, skipped, oid), 'old_name': (tags.get('old_name') or '')[:names.MAX_LEN],
                 'tags_kk': bool(tags.get('name:kk')), 'tags_ru': bool(tags.get('name:ru'))}
         st.roads.append(item)

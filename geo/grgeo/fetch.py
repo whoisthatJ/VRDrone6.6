@@ -33,7 +33,7 @@ def overture_path(loc):
 
 def window_keys(loc):
     """Cache keys of the raster windows of a location."""
-    return {'dem': loc.id + '_far', 'worldcover': loc.id + '_far', 'canopy': loc.id + '_crown'}
+    return {'dem': loc.id + '_far', 'worldcover': loc.id + '_ring', 'canopy': loc.id + '_crown'}
 
 
 def canopy_radius(loc):
@@ -73,7 +73,7 @@ def fetch(loc, today=None):
     crown = bounds(loc, canopy_radius(loc) + 100)
     _, _, _, urls = rasters.dem(keys['dem'], far)
     lock.record('copernicus-dem-30m', ' '.join(urls), cache('copernicus-dem-30m', keys['dem'] + '.tif'), today)
-    _, _, _, urls = rasters.worldcover(keys['worldcover'], far)
+    _, _, _, urls = rasters.worldcover(keys['worldcover'], bounds(loc, loc.ring_radius + 500))      # surfaces are drawn in the Ring only
     lock.record('esa-worldcover', ' '.join(urls), cache('esa-worldcover', keys['worldcover'] + '.tif'), today)
     got = rasters.canopy(keys['canopy'], crown)
     if got is not None:

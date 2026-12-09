@@ -43,7 +43,7 @@
   "graph_nodes": 20,
   "labels": 8,
   "lines": 2,
-  "points": 17,
+  "points": 59,
   "roads": 12,
   "trees": 13,
   "water": 2
@@ -82,8 +82,10 @@
   "fallback_share": 0.0,
   "open_share": 0.9265,
   "relief_share": 0.7167,
+  "roads_over_15_pct": 0,
   "roofs_removed_mean_m": 0.0,
-  "steepest_road_pct": 6.5
+  "steepest_path_pct": 0.0,
+  "steepest_road_pct": 6.8
  },
  "trees": {
   "canopy": 0,

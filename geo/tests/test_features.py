@@ -42,8 +42,17 @@ def test_labels(town):
 def test_lamps_lines_points(town):
     _, st, _, f = town
     lamps = [p for p in f['points'] if p['kind'] == 'street_lamp']
-    assert len(lamps) == 13 and all(p['source'] == 'look' for p in lamps)          # 400 m of lit street, one every 30 m
-    assert all(abs(abs(p['z']) - 4.2) < 0.01 for p in lamps)                       # beside the 7 m carriageway, alternating sides
+    assert all(p['source'] == 'look' for p in lamps)
+    lit = [p for p in lamps if p['id'].startswith('derived:lamp:osm:w100:')]
+    assert len(lit) == 13                                                          # 400 m of lit street, one every 30 m
+    assert all(abs(abs(p['z']) - 4.2) < 0.01 for p in lit)                         # beside the 7 m carriageway, alternating sides
+    # main streets are lit though nobody mapped it; side streets and paths are not
+    by_id = {r['id']: r for r in st.roads}
+    owners = {p['id'].split(':')[2] + ':' + p['id'].split(':')[3] for p in lamps}
+    assert all(by_id[o]['lit'] or by_id[o]['class'] in features.LIT_BY_CLASS for o in owners)
+    mains = [r for r in st.roads if r['class'] in features.LIT_BY_CLASS and r['level'] == 0]
+    assert mains and all(r['id'] in owners for r in mains if sum(1 for _ in r['centre']) > 8)
+    assert not any(by_id[o]['class'] in ('residential', 'service', 'footway') and not by_id[o]['lit'] for o in owners)
     assert {l['kind'] for l in f['lines']} == {'power_line', 'tram'}
     assert sum(1 for p in f['points'] if p['kind'] == 'power_tower') == 2 and any(p['kind'] == 'bus_stop' for p in f['points'])
 
