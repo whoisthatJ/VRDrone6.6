@@ -38,6 +38,16 @@ def _tiles(bounds, url_of):
     return urls
 
 
+def _snap(bounds, src):
+    """The bounds grown outward to the edges of the source's own cells. Without this, a window whose edge cuts a cell
+    comes back from `merge` with a last row or column of zeros (found in L0 at Burabay and Medeu)."""
+    t = src.transform
+    w, s, e, n = bounds
+    c0, c1 = math.floor((w - t.c) / t.a + 1e-9), math.ceil((e - t.c) / t.a - 1e-9)
+    r0, r1 = math.floor((n - t.f) / t.e + 1e-9), math.ceil((s - t.f) / t.e - 1e-9)
+    return (t.c + c0 * t.a, t.f + r1 * t.e, t.c + c1 * t.a, t.f + r0 * t.e)
+
+
 def cutout(source, key, bounds, url_of):
     """bounds = (west, south, east, north) in degrees. Returns (array, transform, crs, urls)."""
     folder = os.path.join(CACHE, source)
@@ -50,7 +60,7 @@ def cutout(source, key, bounds, url_of):
             for u in urls:
                 src = rasterio.open(u)
                 parts.append(src)
-            data, transform = merge(parts, bounds=bounds)
+            data, transform = merge(parts, bounds=_snap(bounds, parts[0]))
             profile = parts[0].profile.copy()
             profile.update(driver='GTiff', height=data.shape[1], width=data.shape[2], transform=transform, compress='deflate', tiled=False)
             profile.pop('blockxsize', None)
@@ -103,7 +113,7 @@ def canopy(key, bounds):
         e, n = tr.transform(bounds[2], bounds[3])
         with rasterio.Env(**ENV):
             parts = [rasterio.open(u) for u in urls]
-            data, transform = merge(parts, bounds=(w, s, e, n))
+            data, transform = merge(parts, bounds=_snap((w, s, e, n), parts[0]))
             profile = parts[0].profile.copy()
             profile.update(driver='GTiff', height=data.shape[1], width=data.shape[2], transform=transform, compress='deflate', tiled=False)
             profile.pop('blockxsize', None)

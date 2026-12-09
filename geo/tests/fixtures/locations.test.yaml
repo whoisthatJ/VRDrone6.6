@@ -1,0 +1,21 @@
+# The two fixture towns, in the shape of geo/locations.yaml. Written by make_testtown.py.
+schema: 1
+locations:
+- id: testtown
+  kind: test
+  name: {kk: testtown, ru: testtown, en: testtown}
+  centre: {lat: 45.0, lon: 65.0}
+  core: {area_km2: 0.04, outline: [[44.9991, 64.99873], [44.9991, 65.00127], [45.0009, 65.00127], [45.0009, 64.99873]]}
+  ring_radius_m: 200
+  far_radius_m: 280
+  source: testtown.osm
+  dem: testtown_dem.npy
+- id: dirtytown
+  kind: test
+  name: {kk: dirtytown, ru: dirtytown, en: dirtytown}
+  centre: {lat: 45.0, lon: 65.0}
+  core: {area_km2: 0.04, outline: [[44.9991, 64.99873], [44.9991, 65.00127], [45.0009, 65.00127], [45.0009, 64.99873]]}
+  ring_radius_m: 200
+  far_radius_m: 280
+  source: dirtytown.osm
+  dem: testtown_dem.npy

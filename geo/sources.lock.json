@@ -1,182 +1,214 @@
 {
- "schema": 1,
  "note": "Windows of rasters are cut-outs, not whole tiles: the hash is of the cut-out as cached.",
+ "schema": 1,
  "sources": [
   {
-   "name": "Meta and WRI High Resolution Canopy Height",
-   "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/<quadkey>.tif (windows)",
-   "licence": "CC BY 4.0",
    "credit": "Meta and World Resources Institute, High Resolution Canopy Height Maps. Source imagery for CHM © 2016 Maxar",
    "fetched": "2026-12-09 and 2026-12-10",
-   "id": "canopy-height",
    "files": [
     {
-     "path": "geo/cache/canopy-height/burabay_hero.tif",
      "bytes": 157683,
+     "path": "geo/cache/canopy-height/burabay_hero.tif",
      "sha256": "1b03cdd1c82e310e1877bc7fa72f15ed3484254bec2dabc1e5ff48b3c98c8723"
     },
     {
-     "path": "geo/cache/canopy-height/charyn_hero.tif",
      "bytes": 60842,
+     "path": "geo/cache/canopy-height/charyn_hero.tif",
      "sha256": "04c945fef0c38fdbffb5b407693a7b31d333293b364b93f137974685160152bb"
     },
     {
-     "path": "geo/cache/canopy-height/ile_alatau_bao_hero.tif",
      "bytes": 375329,
+     "path": "geo/cache/canopy-height/ile_alatau_bao_hero.tif",
      "sha256": "ab7f345bf443232d2ce88adf3018aaaba7375930424cebf331d5dfe463c331aa"
     },
     {
-     "path": "geo/cache/canopy-height/ile_alatau_medeu_hero.tif",
      "bytes": 659168,
+     "path": "geo/cache/canopy-height/ile_alatau_medeu_hero.tif",
      "sha256": "474a54259b0deb2ad87bfe612cc8b993d635921f2377939ad028203730eb34a7"
     },
     {
-     "path": "geo/cache/canopy-height/kyzylorda_ring.tif",
      "bytes": 2262271,
+     "path": "geo/cache/canopy-height/kyzylorda_ring.tif",
      "sha256": "6911a9a5605c41c3e28f3229b595434c337ab9744a041740bd7f35255e9e5167"
     },
     {
-     "path": "geo/cache/canopy-height/probe_burabay.tif",
+     "bytes": 2524618,
+     "fetched": "2026-12-10",
+     "path": "geo/cache/canopy-height/kz_kyzylorda_centre_ring.tif",
+     "sha256": "807671cef7a7bb3677fc54ac484246f506158125ebce7fed8b3cffdca9962dd4",
+     "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/121233101.tif"
+    },
+    {
      "bytes": 15453,
+     "path": "geo/cache/canopy-height/probe_burabay.tif",
      "sha256": "e09df09f361202fd26193e76457bfd7c3e629ceb7316f58183def9287bcbbaba"
     },
     {
-     "path": "geo/cache/canopy-height/probe_charyn.tif",
      "bytes": 28487,
+     "path": "geo/cache/canopy-height/probe_charyn.tif",
      "sha256": "0485fdd86da841ca871656b0b3efa7b06753d96aba8c233a5b5a0ccaef24967a"
     },
     {
-     "path": "geo/cache/canopy-height/probe_kyzylorda.tif",
      "bytes": 176079,
+     "path": "geo/cache/canopy-height/probe_kyzylorda.tif",
      "sha256": "cc9e01d2b7abd8e1f5ead91ea36cddd0052145a7086fc3c36d34c9ab474ecfa9"
     },
     {
-     "path": "geo/cache/canopy-height/tiles.geojson",
      "bytes": 15167629,
+     "path": "geo/cache/canopy-height/tiles.geojson",
      "sha256": "64222bfa5843970106853521b700d17e7c19539defbd0a317d42c1d9c9338222"
     }
-   ]
+   ],
+   "id": "canopy-height",
+   "licence": "CC BY 4.0",
+   "name": "Meta and WRI High Resolution Canopy Height",
+   "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/<quadkey>.tif (windows)"
   },
   {
-   "name": "Copernicus DEM GLO-30",
-   "url": "https://copernicus-dem-30m.s3.amazonaws.com/<tile>/<tile>.tif (windows read by range requests)",
-   "licence": "Copernicus DEM licence (free, attribution)",
    "credit": "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
    "fetched": "2026-12-09 and 2026-12-10",
-   "id": "copernicus-dem-30m",
    "files": [
     {
-     "path": "geo/cache/copernicus-dem-30m/burabay_1000.tif",
      "bytes": 1652,
+     "path": "geo/cache/copernicus-dem-30m/burabay_1000.tif",
      "sha256": "04b6ff1cb1b2ada47766162a87f11853d069dbb00ef36445f77d88d3eb55e086"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/burabay_10000.tif",
      "bytes": 1413290,
+     "path": "geo/cache/copernicus-dem-30m/burabay_10000.tif",
      "sha256": "13e02a60ac2e05ebec0ceceb47a51aeed65f7b170e1904e05b321010196d3738"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/charyn_1000.tif",
      "bytes": 19438,
+     "path": "geo/cache/copernicus-dem-30m/charyn_1000.tif",
      "sha256": "203be1bea1ec40c7f8add5df686987e9f6733c096b17c685e10c709e79192759"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/charyn_10000.tif",
      "bytes": 1852626,
+     "path": "geo/cache/copernicus-dem-30m/charyn_10000.tif",
      "sha256": "d93d8657169d4009655549504f7b2423a3f0f88e82d41fd0609b83d29a5d6abb"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/ile_alatau_bao_1000.tif",
      "bytes": 18720,
+     "path": "geo/cache/copernicus-dem-30m/ile_alatau_bao_1000.tif",
      "sha256": "a011c2ff7a30914816ad0cea7cddd27203ffe3572effb018a4abd501fe0b588d"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/ile_alatau_bao_10000.tif",
      "bytes": 1952154,
+     "path": "geo/cache/copernicus-dem-30m/ile_alatau_bao_10000.tif",
      "sha256": "11792f8b674cca02812b521657974ebc6d163450e85e0a4cf02c293917b8c8d7"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/ile_alatau_medeu_1000.tif",
      "bytes": 19873,
+     "path": "geo/cache/copernicus-dem-30m/ile_alatau_medeu_1000.tif",
      "sha256": "571bcef2a3d0a778724340f0b0b3ec170587d312798d2ba29f848b957ce5ced0"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/ile_alatau_medeu_10000.tif",
      "bytes": 1985368,
+     "path": "geo/cache/copernicus-dem-30m/ile_alatau_medeu_10000.tif",
      "sha256": "dfafba3680a214a196fb6739601ee0a43aa82fdacdaef04b24b01f6847c4a4ac"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/kyzylorda_ring.tif",
      "bytes": 113976,
+     "path": "geo/cache/copernicus-dem-30m/kyzylorda_ring.tif",
      "sha256": "f1c42aae4952b2d139423f4bc9614d821e6b4e8dd3e5b0d494077f5a471e30f4"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/kz_almaty_centre_ring.tif",
      "bytes": 147695,
+     "path": "geo/cache/copernicus-dem-30m/kz_almaty_centre_ring.tif",
      "sha256": "cd006ad43705f2fffc9f0eaf79b53f0fb2700b9d747f7757108b4456d282f7e1"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/kz_kyzylorda_centre_ring.tif",
+     "bytes": 2938622,
+     "fetched": "2026-12-10",
+     "path": "geo/cache/copernicus-dem-30m/kz_kyzylorda_centre_far.tif",
+     "sha256": "09043bede4f22fdd3a948d8813d906f7e31276af337d50741f551af62b3c22d0",
+     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N44_00_E065_00_DEM/Copernicus_DSM_COG_10_N44_00_E065_00_DEM.tif"
+    },
+    {
      "bytes": 142635,
+     "path": "geo/cache/copernicus-dem-30m/kz_kyzylorda_centre_ring.tif",
      "sha256": "9941d4bea066bf4eb178cc7f1f8144cb9ec05a434d9ef78bce9cd14ff2c8596d"
     },
     {
-     "path": "geo/cache/copernicus-dem-30m/probe_kyzylorda.tif",
      "bytes": 166147,
+     "path": "geo/cache/copernicus-dem-30m/probe_kyzylorda.tif",
      "sha256": "afc027a99a0e639f31bbf1a0011978e22f59179ba1abbb9ff8bd368209965e17"
     }
-   ]
+   ],
+   "id": "copernicus-dem-30m",
+   "licence": "Copernicus DEM licence (free, attribution)",
+   "name": "Copernicus DEM GLO-30",
+   "url": "https://copernicus-dem-30m.s3.amazonaws.com/<tile>/<tile>.tif (windows read by range requests)"
   },
   {
-   "name": "ESA WorldCover 10 m 2021 v200",
-   "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/<tile>_Map.tif (windows)",
-   "licence": "CC BY 4.0",
    "credit": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
    "fetched": "2026-12-09 and 2026-12-10",
-   "id": "esa-worldcover",
    "files": [
     {
-     "path": "geo/cache/esa-worldcover/kyzylorda_ring.tif",
      "bytes": 32781,
+     "path": "geo/cache/esa-worldcover/kyzylorda_ring.tif",
      "sha256": "2f7c77651ce2889761e4d3f2e15aea10492cb38a8704a22a758fa8db24cb8844"
     },
     {
-     "path": "geo/cache/esa-worldcover/probe_kyzylorda.tif",
+     "bytes": 1014132,
+     "fetched": "2026-12-10",
+     "path": "geo/cache/esa-worldcover/kz_kyzylorda_centre_far.tif",
+     "sha256": "d226f1fc6d0959491e3c9a84b5e94e38f288ec498178bf2ff8cee5a73e7ebb92",
+     "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42E063_Map.tif"
+    },
+    {
      "bytes": 46162,
+     "path": "geo/cache/esa-worldcover/probe_kyzylorda.tif",
      "sha256": "ef36da940bd914b5c7a88074a77069e5de66440ba30d280fb5a2e10701f016b1"
     }
-   ]
+   ],
+   "id": "esa-worldcover",
+   "licence": "CC BY 4.0",
+   "name": "ESA WorldCover 10 m 2021 v200",
+   "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/<tile>_Map.tif (windows)"
   },
   {
-   "name": "OpenStreetMap, Geofabrik extract of Kazakhstan",
-   "url": "https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf",
-   "licence": "ODbL 1.0",
    "credit": "© OpenStreetMap contributors. Open Database License: https://www.openstreetmap.org/copyright",
+   "data_timestamp": "2026-12-08T21:21:32Z",
    "fetched": "2026-12-09",
-   "id": "osm",
    "files": [
     {
-     "path": "geo/cache/osm/kazakhstan-261209.osm.pbf",
      "bytes": 228657138,
-     "sha256": "dca4c13cca1874da50a26f75f15bc1f14c6eabaaf5ccc72fcab026964da5fcc5"
+     "data_timestamp": "2026-12-08T21:21:32Z",
+     "fetched": "2026-12-10",
+     "path": "geo/cache/osm/kazakhstan-261209.osm.pbf",
+     "sha256": "dca4c13cca1874da50a26f75f15bc1f14c6eabaaf5ccc72fcab026964da5fcc5",
+     "url": "https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf"
     }
    ],
-   "data_timestamp": "2026-12-08T21:21:32Z"
+   "id": "osm",
+   "licence": "ODbL 1.0",
+   "name": "OpenStreetMap, Geofabrik extract of Kazakhstan",
+   "url": "https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf"
   },
   {
-   "name": "Overture Maps, buildings theme, release 2026-11-18.0",
-   "url": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building (bbox read with the overturemaps tool)",
-   "licence": "ODbL 1.0 for the rows used (OpenStreetMap, Microsoft ML Buildings); other upstream datasets are filtered out (LOCATIONS_PLAN.md D-L3)",
    "credit": "© OpenStreetMap contributors, Overture Maps Foundation; Microsoft ML Buildings",
    "fetched": "2026-12-10",
-   "id": "overture",
    "files": [
     {
-     "path": "geo/cache/overture/kyzylorda_building.geojson",
      "bytes": 15216784,
+     "path": "geo/cache/overture/kyzylorda_building.geojson",
      "sha256": "e3719be74aeb0cda7e6e15d18aad31b40cb3421bdbd90be60d7a877719ccfe6a"
+    },
+    {
+     "bytes": 12741916,
+     "fetched": "2026-12-10",
+     "path": "geo/cache/overture/kz_kyzylorda_centre_building.geojson",
+     "release": "2026-11-18.0",
+     "sha256": "b574d7ad26817623da56f6d5eace9291c9bbbc85c399334838ad8a08ed987862",
+     "url": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building"
     }
-   ]
+   ],
+   "id": "overture",
+   "licence": "ODbL 1.0 for the rows used (OpenStreetMap, Microsoft ML Buildings)",
+   "name": "Overture Maps, buildings theme",
+   "url": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building (bbox read with the overturemaps tool)"
   }
  ]
 }
