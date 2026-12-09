@@ -1,0 +1,139 @@
+{
+ "buildings": {
+  "height_source": {
+   "default": 14524,
+   "neighbours": 1682,
+   "osm_height": 0,
+   "osm_levels": 370,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "height_source_in_core": {
+   "default": 645,
+   "neighbours": 73,
+   "osm_height": 0,
+   "osm_levels": 33,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "kits": {
+   "generic": 2345,
+   "office": 17,
+   "panel5": 218,
+   "panel9": 4,
+   "private_house": 13897,
+   "public_soviet": 48,
+   "shop": 47
+  },
+  "landmarks": [
+   "bekezhanov_drama_theatre",
+   "railway_station"
+  ],
+  "osm": 9184,
+  "overture_added": 7392,
+  "overture_dropped": {
+   "in_osm": 12635,
+   "not_accepted_dataset": 0,
+   "too_small": 294,
+   "too_thin": 77
+  }
+ },
+ "counts": {
+  "areas": 125,
+  "buildings": 16576,
+  "buildings_in_core": 751,
+  "graph_edges": 4341,
+  "graph_nodes": 3155,
+  "labels": 406,
+  "lines": 148,
+  "points": 2602,
+  "roads": 1677,
+  "trees": 7091,
+  "water": 30
+ },
+ "names": {
+  "streets_kk": 1,
+  "streets_named": 344,
+  "streets_ru": 33
+ },
+ "override_orphans": [],
+ "overrides": 0,
+ "roads": {
+  "bridges": 12,
+  "carriageway_m2": 1989451.2,
+  "length_km": 379.75,
+  "median_m2": 13955.2,
+  "named": 344,
+  "tunnels": 0,
+  "width_source": {
+   "class": 1597,
+   "lanes": 72,
+   "width": 8
+  }
+ },
+ "skipped": [],
+ "terrain": {
+  "bridges_raised": [
+   {
+    "id": "osm:w1349512440",
+    "raised_m": 5.93,
+    "ramp_m": 148.2,
+    "ways": 5
+   },
+   {
+    "id": "osm:w1525143039",
+    "raised_m": 5.01,
+    "ramp_m": 125.2,
+    "ways": 1
+   },
+   {
+    "id": "osm:w1572447226",
+    "raised_m": 5.0,
+    "ramp_m": 124.9,
+    "ways": 1
+   },
+   {
+    "id": "osm:w1572447227",
+    "raised_m": 5.0,
+    "ramp_m": 124.9,
+    "ways": 1
+   },
+   {
+    "id": "osm:w398371318",
+    "raised_m": 5.53,
+    "ramp_m": 138.3,
+    "ways": 1
+   },
+   {
+    "id": "osm:w531185446",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w531185447",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   }
+  ],
+  "built_share": 0.1641,
+  "fallback_share": 0.0599,
+  "open_share": 0.4639,
+  "relief_share": 0.0565,
+  "roads_over_15_pct": 0,
+  "roofs_removed_mean_m": 0.77,
+  "steepest_path_pct": 8.2,
+  "steepest_road_pct": 10.6
+ },
+ "trees": {
+  "canopy": 7060,
+  "canopy_share_over_min": 0.0455,
+  "look": 0,
+  "map": 23,
+  "map_row": 8
+ },
+ "water_outlines_not_read": []
+}

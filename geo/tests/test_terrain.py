@@ -136,3 +136,19 @@ def test_a_pit_in_the_ground_is_not_a_pit_in_the_street():
     assert za[30] == pytest.approx(106.0, abs=0.15)                          # the even slope is kept (the junction pulled it a little)
     assert side['centre'][0][2] == pytest.approx(za[10], abs=1e-6)           # the two streets meet at one height
     assert side['centre'][-1][2] == pytest.approx(103.0, abs=0.02)
+
+
+def test_junctions_a_few_metres_apart_do_not_stand_a_metre_apart():
+    # two level streets 5 m apart, one of them 1.2 m higher in the ground estimate, joined by a 5 m link
+    low = {'id': 'a', 'level': 0, 'centre': [[5.0 * i, 0.0, 100.0] for i in range(21)]}
+    high = {'id': 'b', 'level': 0, 'centre': [[5.0 * i, 5.0, 101.2] for i in range(21)]}
+    link = {'id': 'c', 'level': 0, 'centre': [[50.0, 0.0, 100.0], [50.0, 5.0, 101.2]]}
+    far = {'id': 'd', 'level': 0, 'centre': [[0.0, 5.0 * i, 100.0 + 0.9 * i] for i in range(21)]}       # a real 18% hill, 100 m long
+    chain = lambda r: [5.0 * i for i in range(len(r['centre']))]
+    on_road = {'a': (chain(low), [(50.0, 'n1')]), 'b': (chain(high), [(50.0, 'n2')]), 'c': (chain(link), [(0.0, 'n1'), (5.0, 'n2')]),
+               'd': (chain(far), [(0.0, 'n3'), (100.0, 'n4')])}
+    terrain._even_out([low, high, link, far], on_road)
+    rise = link['centre'][1][2] - link['centre'][0][2]
+    assert rise == pytest.approx(terrain.SHORT_LINK_GRADE * 5.0, abs=0.02)   # 12% over 5 m, not 24%
+    assert low['centre'][10][2] == pytest.approx(link['centre'][0][2]) and high['centre'][10][2] == pytest.approx(link['centre'][1][2])
+    assert far['centre'][-1][2] - far['centre'][0][2] == pytest.approx(18.0, abs=0.05)   # the long hill keeps its slope

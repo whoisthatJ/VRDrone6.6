@@ -2,6 +2,7 @@
 import hashlib
 import math
 
+from shapely.prepared import prep
 from shapely.geometry import LineString, Point, Polygon
 
 from . import names
@@ -60,6 +61,9 @@ def build(raw, streets, cfg, skipped):
                        'name': names.label(p['tags'], skipped, p['id'])})
     mapped_lamps = [Point(p['x'], p['y']) for p in raw.points if p['kind'] == 'street_lamp']
     spacing = cfg['lamp_spacing_m']
+    # a lamp never stands on a carriageway: beside a dual carriageway, the side towards the other half is not used
+    ground = streets.surfaces.get(0, {}).get('carriageway')
+    on_street = prep(ground.buffer(0.3)) if ground is not None and not ground.is_empty else None
     for r in streets.roads:
         # lit on the map, or a main street of a town whose lighting nobody has mapped (the map says nothing far more
         # often than it says "no")
@@ -74,10 +78,13 @@ def build(raw, streets, cfg, skipped):
             c, ahead = line.interpolate(d), line.interpolate(min(d + 1.0, line.length))
             hx, hy = ahead.x - c.x, ahead.y - c.y
             ln = math.hypot(hx, hy) or 1.0
-            side = 1 if k % 2 == 0 else -1
             off = r['width'] / 2.0 + 0.7
-            points.append({'id': 'derived:lamp:%s:%d' % (r['id'], k), 'kind': 'street_lamp', 'x': round(c.x + side * hy / ln * off, 2),
-                           'z': round(c.y - side * hx / ln * off, 2), 'heading': _heading((0, 0), (-side * hy, side * hx)), 'source': 'look', 'name': None})
+            for side in ((1, -1) if k % 2 == 0 else (-1, 1)):
+                x, y = c.x + side * hy / ln * off, c.y - side * hx / ln * off
+                if on_street is None or not on_street.contains(Point(x, y)):
+                    points.append({'id': 'derived:lamp:%s:%d' % (r['id'], k), 'kind': 'street_lamp', 'x': round(x, 2), 'z': round(y, 2),
+                                   'heading': _heading((0, 0), (-side * hy, side * hx)), 'source': 'look', 'name': None})
+                    break
             k += 1
             d += spacing
     points.sort(key=lambda p: p['id'])

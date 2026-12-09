@@ -208,6 +208,10 @@ def _chain(pts):
     return s
 
 
+SHORT_LINK_M = 20.0          # junctions closer than this along a street ...
+SHORT_LINK_GRADE = 0.12      # ... are not left further apart in height than this slope
+
+
 def _even_out(roads, on_road):
     """Takes pits, spikes and steps of a few metres' length out of the height profile of every ground-level street.
 
@@ -229,12 +233,34 @@ def _even_out(roads, on_road):
         s, marks = on_road[r['id']]
         for c, node in marks:
             at_node.setdefault(node, []).append(float(np.interp(c, s, smooth[r['id']])))
+    node_z = {node: float(np.mean(v)) for node, v in at_node.items()}
+    # Two junctions a few metres apart must not stand a metre apart in height: the ground estimate is not that
+    # fine. Such a pair is brought together, half the excess each, until no short link is steeper than the limit.
+    links = []
+    for r in roads:
+        if r['level'] != 0:
+            continue
+        marks = sorted(set(on_road[r['id']][1]))
+        for (c1, n1), (c2, n2) in zip(marks, marks[1:]):
+            if n1 != n2 and 0.5 < c2 - c1 <= SHORT_LINK_M:
+                links.append((n1, n2, c2 - c1))
+    for _ in range(60):
+        moved = False
+        for n1, n2, d in links:
+            excess = abs(node_z[n1] - node_z[n2]) - SHORT_LINK_GRADE * d
+            if excess > 0.01:
+                step = excess / 2.0 if node_z[n1] > node_z[n2] else -excess / 2.0
+                node_z[n1] -= step
+                node_z[n2] += step
+                moved = True
+        if not moved:
+            break
     for r in roads:
         s, marks = on_road[r['id']]
         z = smooth[r['id']]
         if marks:
             cs = [c for c, _ in marks]
-            shift = [float(np.mean(at_node[node])) - float(np.interp(c, s, z)) for c, node in marks]
+            shift = [node_z[node] - float(np.interp(c, s, z)) for c, node in marks]
             z = z + np.interp(s, cs, shift)
         for p, v in zip(r['centre'], z):
             p[2] = float(v)

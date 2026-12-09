@@ -44,7 +44,7 @@ def test_lamps_lines_points(town):
     lamps = [p for p in f['points'] if p['kind'] == 'street_lamp']
     assert all(p['source'] == 'look' for p in lamps)
     lit = [p for p in lamps if p['id'].startswith('derived:lamp:osm:w100:')]
-    assert len(lit) == 13                                                          # 400 m of lit street, one every 30 m
+    assert len(lit) == 12                # 400 m of lit street, one every 30 m; the thirteenth would stand in a junction
     assert all(abs(abs(p['z']) - 4.2) < 0.01 for p in lit)                         # beside the 7 m carriageway, alternating sides
     # main streets are lit though nobody mapped it; side streets and paths are not
     by_id = {r['id']: r for r in st.roads}
@@ -53,6 +53,9 @@ def test_lamps_lines_points(town):
     mains = [r for r in st.roads if r['class'] in features.LIT_BY_CLASS and r['level'] == 0]
     assert mains and all(r['id'] in owners for r in mains if sum(1 for _ in r['centre']) > 8)
     assert not any(by_id[o]['class'] in ('residential', 'service', 'footway') and not by_id[o]['lit'] for o in owners)
+    # none stands on a carriageway (the two halves of the dual carriageway are 3.5 m wide and close together)
+    carriage = st.surfaces[0]['carriageway']
+    assert not any(carriage.contains(Point(p['x'], p['z'])) for p in lamps)
     assert {l['kind'] for l in f['lines']} == {'power_line', 'tram'}
     assert sum(1 for p in f['points'] if p['kind'] == 'power_tower') == 2 and any(p['kind'] == 'bus_stop' for p in f['points'])
 
