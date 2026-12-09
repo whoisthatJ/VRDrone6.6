@@ -160,3 +160,44 @@ scripts in `geo/l0/`, `locations.yaml`, `sources.lock.json`, `requirements.txt`)
 13 proposal maps, rights register, L1 plan), seven spike reports in `Docs/spikes/`, `Docs/DATA_LICENSES.md`,
 `Tools/Blender/facades/panel_spike.py`, `Tools/Blender/landmarks/mass_spike.py`, and the editor-only
 `Assets/_Project/Editor/Geo/Spikes/CityPerfSpike.cs`. Nothing in the product changed; 539 tests pass.
+
+### L1 finished: the `grgeo` pipeline (10 December 2026)
+
+`geo/grgeo` turns the map snapshot into a schema-1 geodatabase (`Assets/_Project/Data/Geo/<id>/`): `fetch`, `build`,
+`report`, `check`, `credits`, `release`. How to run it: `geo/README.md`. Plan with all boxes ticked:
+`Docs/locations/L1_PLAN.md`. 65 Python tests (`cd geo && .venv/Scripts/python -m pytest`).
+
+- Built twice with the same content hash: the pilot city `kz_kyzylorda_centre`, `kz_almaty_centre` (slopes) and
+  `kz_nature_burabay` (forest, lakes). Each has `Docs/locations/<id>/report.md` and `preview.png`; `check` passes.
+- TestTown and DirtyTown (`geo/tests/fixtures`) are the small towns the tests run on; their geodatabases are in
+  the repository too, because the Unity generator tests read them.
+- `geo/sources.lock.json` lists every downloaded file with its hash; `Assets/_Project/Resources/Geo/credits.txt` is
+  written from it. Downloads live in `geo/cache/` (not in the repository).
+- The geodatabases wait for the customer's confirmation of the 13 locations like everything after L0: nothing in
+  them is final, and a new `fetch` + `build` replaces them.
+
+### L2 in progress: Unity generators (10 December 2026)
+
+`Assets/_Project/Editor/Geo/`: `Geodatabase` (reader), `LocationBuilder` with one `ILayerGenerator` per layer
+(`TerrainLayer`, `WaterLayer`, `StreetLayer`, `BuildingLayer`, `VegetationLayer`, `NamesLayer`, `FurnitureLayer`),
+`GeoPalette` (the one shared texture and material), `LocationOverlay` (overlay proof and pictures),
+`LocationScenes` (scene writer) and `LocationBenchmark` (the 90-second flight). Runtime side:
+`Scripts/Track/Geo/GeoLocationRoot`, `GeoLabels`. Menu `Ushqyr ▸ Locations`.
+
+- One command from a clean clone: `-executeMethod Ushqyr.EditorTools.Geo.LocationScenes.SaveFromCommandLine -location testtown`
+  (or `…LocationBuilder.BuildFromCommandLine -location <id> -layers all`). Generated scenes go to
+  `Assets/_Project/Locations/<id>/Generated/` and are not in the repository.
+- The pilot city generates whole in about 5 seconds: 1.59 M triangles in about 1,070 objects. Benchmark flight in
+  the editor: High 154 frames a second, Low 166 (`Docs/locations/kz_kyzylorda_centre/performance.md`).
+- Tests (`Tests/EditMode/Geo`): 8 for the reader, 26 for the generators, on TestTown, DirtyTown and the pilot
+  city. They cover acceptance tests 2–7 of the plan and its review-focus items on slopes, levels and names.
+- `LocationAcceptance.Run(id)` measures acceptance tests 2–7 on the generated meshes and writes
+  `Docs/locations/<id>/acceptance.md`. The pilot city passes all six.
+- Over the Core: sidewalks with kerbs and a broken centre-line on main streets. Wires, poles and lamps have
+  capsule colliders.
+- Done at this stage as painted bands, not modelled modules: the façade kits. Not done yet in L2: lane-by-lane
+  markings and crossings, near-detail building geometry, tree detail levels, tunnels (skipped with a note), the
+  nature locations' terrain budget (Burabay is 6.1 M triangles as generated now; that is L6).
+- Nothing of this is in the player yet: no location can be chosen in the menu until L3.
+
+Unity tests: 575 pass (539 before the Locations plan, 2 projection, 8 reader, 26 generators).

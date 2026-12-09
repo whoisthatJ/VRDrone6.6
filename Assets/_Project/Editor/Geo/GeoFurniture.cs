@@ -12,6 +12,7 @@ namespace Ushqyr.EditorTools.Geo
     public sealed class FurnitureLayer : ILayerGenerator
     {
         public const float SeenTo = 900f;         // not drawn from further away than this
+        public const float WireRadius = 0.15f, PoleRadius = 0.2f;      // of their capsules: wider than they look, for a quad at 40 m/s
         public LocationLayers Layer => LocationLayers.Furniture;
 
         public void Generate(BuildContext ctx, LayerReport report)
@@ -31,11 +32,13 @@ namespace Ushqyr.EditorTools.Geo
                 {
                     case "street_lamp":
                         Column(mesh, foot, ahead, side, 0.07f, 0.07f, 8.5f, metal);
+                        ctx.Capsules.Add((foot, foot + Vector3.up * 8.5f, PoleRadius));
                         Column(mesh, foot + Vector3.up * 8.4f + ahead * 0.9f, ahead, side, 0.9f, 0.05f, 0.1f, metal);          // the arm, towards the street
                         Column(mesh, foot + Vector3.up * 8.25f + ahead * 1.6f, ahead, side, 0.3f, 0.12f, 0.12f, lampHead);
                         break;
                     case "traffic_signals":
                         Column(mesh, foot, ahead, side, 0.06f, 0.06f, 3.4f, metal);
+                        ctx.Capsules.Add((foot, foot + Vector3.up * 3.4f, PoleRadius));
                         Column(mesh, foot + Vector3.up * 2.5f + ahead * 0.14f, ahead, side, 0.12f, 0.16f, 0.95f, GeoPalette.Uv("plinth"));
                         break;
                     case "bus_stop":
@@ -46,6 +49,7 @@ namespace Ushqyr.EditorTools.Geo
                         break;
                     case "power_pole":
                         Column(mesh, foot, ahead, side, 0.12f, 0.12f, 9f, concrete);
+                        ctx.Capsules.Add((foot, foot + Vector3.up * 9f, PoleRadius));
                         break;
                     default:
                         continue;
@@ -55,7 +59,7 @@ namespace Ushqyr.EditorTools.Geo
 
             foreach (var l in db.Lines.OrderBy(l => l.Id, StringComparer.Ordinal))
             {
-                if (l.Path.Length < 2 || !ctx.InReach(l.Path[0].x, l.Path[0].y)) continue;
+                if (l.Path.Length < 2 || !l.Path.Any(c => ctx.InReach(c.x, c.y))) continue;
                 var mesh = ctx.Chunk(l.Path[0].x, l.Path[0].y);
                 switch (l.Kind)
                 {
@@ -83,7 +87,11 @@ namespace Ushqyr.EditorTools.Geo
                         {
                             Vector3 foot = Foot(ctx, p);
                             if (tower) Tapered(mesh, foot, 1.3f, 0.35f, height, metal);
-                            else Column(mesh, foot, Vector3.forward, Vector3.right, 0.11f, 0.11f, height, concrete);
+                            else
+                            {
+                                Column(mesh, foot, Vector3.forward, Vector3.right, 0.11f, 0.11f, height, concrete);
+                                ctx.Capsules.Add((foot, foot + Vector3.up * height, PoleRadius));
+                            }
                             tops.Add(foot + Vector3.up * height);
                         }
                         for (int i = 0; i < tops.Count - 1; i++)
@@ -91,7 +99,12 @@ namespace Ushqyr.EditorTools.Geo
                             Vector3 run = tops[i + 1] - tops[i];
                             Vector3 across = new Vector3(run.z, 0, -run.x).normalized;
                             foreach (float off in tower ? new[] { -3f, 0f, 3f } : new[] { -0.5f, 0.5f })
-                                Wire(mesh, tops[i] + across * off + Vector3.down * 0.3f, tops[i + 1] + across * off + Vector3.down * 0.3f, metal);
+                            {
+                                Vector3 from = tops[i] + across * off + Vector3.down * 0.3f, to = tops[i + 1] + across * off + Vector3.down * 0.3f;
+                                Wire(mesh, from, to, metal);
+                                int parts = Mathf.Max(3, Mathf.CeilToInt(Vector3.Distance(from, to) / WireCapsuleM));
+                                for (int k = 0; k < parts; k++) ctx.Capsules.Add((WirePoint(from, to, k / (float)parts), WirePoint(from, to, (k + 1) / (float)parts), WireRadius));
+                            }
                         }
                         break;
                     }
@@ -125,6 +138,7 @@ namespace Ushqyr.EditorTools.Geo
                 report.Features++;
             }
             ctx.Flush("Furniture", report, GeoPalette.Material(), ctx.Options.Colliders, SeenTo);
+            ctx.FlushCapsules(ctx.Root.Find("Furniture"));
         }
 
         private static Vector3 Foot(BuildContext ctx, Vector2 p) => new(p.x, ctx.GroundY(p.x, p.y), p.y);
@@ -161,14 +175,18 @@ namespace Ushqyr.EditorTools.Geo
             Column(mesh, top + Vector3.down * 0.5f, Vector3.forward, Vector3.right, 0.12f, 3.2f, 0.2f, uv);
         }
 
+        public const float WireCapsuleM = 20f;     // a capsule at most this long: the wire's curve then stays inside it on any span
+
+        /// <summary>Where a wire hung between two points is, a share <paramref name="t"/> of the way along: it sags by 3% of its span.</summary>
+        public static Vector3 WirePoint(Vector3 from, Vector3 to, float t) => Vector3.Lerp(from, to, t) + Vector3.down * (Vector3.Distance(from, to) * 0.03f * 4f * t * (1f - t));
+
         /// <summary>A wire that sags by 3% of its span: two crossed ribbons, seen from every side.</summary>
         private static void Wire(GeoMeshBuilder mesh, Vector3 from, Vector3 to, Vector2 uv)
         {
             const int parts = 6;
             const float half = 0.035f;
-            float sag = Vector3.Distance(from, to) * 0.03f;
             Vector3 run = (to - from).normalized, across = new Vector3(run.z, 0, -run.x).normalized;
-            Vector3 P(int i) { float t = i / (float)parts; return Vector3.Lerp(from, to, t) + Vector3.down * (sag * 4f * t * (1f - t)); }
+            Vector3 P(int i) => WirePoint(from, to, i / (float)parts);
             for (int i = 0; i < parts; i++)
             {
                 Vector3 a = P(i), b = P(i + 1);

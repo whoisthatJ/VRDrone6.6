@@ -84,11 +84,17 @@ namespace Ushqyr.EditorTools.Geo
             return b;
         }
 
+        /// <summary>Whether a place lies over the Core's fine ground (the square around the Core's outline).</summary>
+        public bool OverCore(float x, float z)
+        {
+            var c = Db.HeightCore;
+            return x >= c.West && z >= c.South && x < c.West + c.Width * c.Step && z < c.South + c.Height * c.Step;
+        }
+
         /// <summary>Chunks are <see cref="BuildOptions.ChunkSize"/> across over the Core's ground and twice that outside it, where things are only seen from afar.</summary>
         public (int, int, int) ChunkKey(float x, float z)
         {
-            var c = Db.HeightCore;
-            bool core = x >= c.West && z >= c.South && x < c.West + c.Width * c.Step && z < c.South + c.Height * c.Step;
+            bool core = OverCore(x, z);
             float size = core ? Options.ChunkSize : Options.ChunkSize * Options.RingChunks;
             return (core ? 0 : 1, Mathf.FloorToInt(x / size), Mathf.FloorToInt(z / size));
         }
@@ -111,6 +117,55 @@ namespace Ushqyr.EditorTools.Geo
             }
             report.MeshHash = hash.ToString("x16");
             chunks.Clear();
+        }
+
+        /// <summary>Thin things a fast quad could pass through between two physics steps: each gets a capsule.</summary>
+        public readonly List<(Vector3 from, Vector3 to, float radius)> Capsules = new();
+
+        /// <summary>
+        /// Turns the collected capsules into colliders under <paramref name="parent"/>, and clears them. Upright ones
+        /// share one object per chunk; a slanted one (a wire) needs its own object, because a capsule lies along an axis.
+        /// </summary>
+        public int FlushCapsules(Transform parent)
+        {
+            int count = Capsules.Count;
+            if (count == 0 || !Options.Colliders) { Capsules.Clear(); return 0; }
+            var holder = new GameObject("Capsules") { isStatic = true }.transform;
+            holder.SetParent(parent, false);
+            var upright = new Dictionary<(int, int, int), GameObject>();
+            int n = 0;
+            foreach (var (from, to, radius) in Capsules)
+            {
+                Vector3 run = to - from;
+                float length = run.magnitude;
+                if (length < 1e-3f) continue;
+                if (Mathf.Abs(run.x) < 1e-3f && Mathf.Abs(run.z) < 1e-3f)
+                {
+                    var key = ChunkKey(from.x, from.z);
+                    if (!upright.TryGetValue(key, out var go))
+                    {
+                        upright[key] = go = new GameObject($"Upright_{(key.Item1 == 0 ? "c" : "r")}_{key.Item2}_{key.Item3}") { isStatic = true };
+                        go.transform.SetParent(holder, false);
+                    }
+                    var c = go.AddComponent<CapsuleCollider>();
+                    c.direction = 1;
+                    c.center = (from + to) * 0.5f;
+                    c.radius = radius;
+                    c.height = length + 2f * radius;
+                }
+                else
+                {
+                    var go = new GameObject("Wire_" + n++) { isStatic = true };
+                    go.transform.SetParent(holder, false);
+                    go.transform.SetPositionAndRotation((from + to) * 0.5f, Quaternion.FromToRotation(Vector3.up, run / length));
+                    var c = go.AddComponent<CapsuleCollider>();
+                    c.direction = 1;
+                    c.radius = radius;
+                    c.height = length + 2f * radius;
+                }
+            }
+            Capsules.Clear();
+            return count;
         }
 
         /// <summary>Stops drawing an object when the camera is further than about <paramref name="metres"/> from it (at a 60° view).</summary>

@@ -509,6 +509,121 @@ namespace Ushqyr.Tests.EditMode.Geo
         }
 
         [Test]
+        public void ThePilotCityStaysInsideItsBudgets()
+        {
+            // LOCATIONS_PLAN.md §12 as a regression test: what the whole city may cost before anything is culled.
+            // The frame rate itself is measured by the benchmark flight (Docs/locations/<id>/performance.md).
+            const string pilot = "kz_kyzylorda_centre";
+            if (!System.IO.File.Exists(Geodatabase.FolderOf(pilot) + "/manifest.json")) Assert.Ignore("the pilot city's geodatabase is not built here");
+            var city = LocationBuilder.Build(pilot, LocationLayers.All, new BuildOptions { Colliders = false });
+            try
+            {
+                Assert.LessOrEqual(city.Triangles, 2_000_000, city.ToString());
+                Assert.LessOrEqual(city.Root.GetComponentsInChildren<Renderer>().Length, 1200, "objects drawn when everything is in view");
+                Assert.LessOrEqual(city.Layers.Sum(l => l.Seconds), 60.0, "the build is a matter of seconds");
+                var marker = city.Root.GetComponent<GeoLocationRoot>();
+                Assert.GreaterOrEqual(marker.coreAreaM2, 1_000_000f, "acceptance test 2: the Core is at least 1.00 km²");
+                Assert.Greater(marker.buildingIds.Length, 10000);
+                Assert.IsEmpty(city.Root.GetComponentsInChildren<TMPro.TMP_Text>());
+            }
+            finally { UnityEngine.Object.DestroyImmediate(city.Root); }
+        }
+
+        [Test]
+        public void TestTownPassesItsAcceptanceMeasurements()
+        {
+            var result = LocationAcceptance.Run("testtown", 0f, write: false);
+            foreach (var row in result.Rows.Where(r => r.Number != 7)) Assert.IsTrue(row.Pass, row.Number + " " + row.Test + ": " + row.Measured);
+        }
+
+        [Test]
+        public void AStreetThatOnlyPassesThroughIsStillBuilt()
+        {
+            // built out to 60 m only: the long streets begin outside that square and must be there all the same
+            var part = LocationBuilder.Build("testtown", LocationLayers.Streets, new BuildOptions { RingLimit = 60f, FarZone = false, Colliders = false });
+            try
+            {
+                var db = Geodatabase.Load(Geodatabase.FolderOf("testtown"));
+                var ids = new HashSet<string>(part.Root.GetComponent<GeoLocationRoot>().streetIds);
+                var through = db.Roads.Where(r => !r.Tunnel && (Mathf.Abs(r.Centre[0].x) > 60f || Mathf.Abs(r.Centre[0].z) > 60f)
+                                                  && r.Centre.Any(c => Mathf.Abs(c.x) <= 60f && Mathf.Abs(c.z) <= 60f)).ToList();
+                Assert.IsNotEmpty(through, "TestTown has streets that begin outside 60 m and cross it");
+                foreach (var r in through) Assert.IsTrue(ids.Contains(r.Id), r.Id);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(part.Root); }
+        }
+
+        [Test]
+        public void AFastQuadCannotPassThroughAWireOrALamp()
+        {
+            var town = LocationBuilder.Build("testtown", LocationLayers.Terrain | LocationLayers.Furniture, new BuildOptions { FarZone = false });
+            try
+            {
+                Physics.SyncTransforms();
+                var db = Geodatabase.Load(Geodatabase.FolderOf("testtown"));
+                var capsules = town.Root.GetComponentsInChildren<CapsuleCollider>();
+                Assert.IsNotEmpty(capsules);
+                // every span of every power line: a ray across the wire at mid-span, where it sags most, meets a capsule
+                int spans = 0;
+                foreach (var l in db.Lines.Where(l => l.Kind == "power_line" || l.Kind == "power_minor_line"))
+                {
+                    float height = l.Height > 3f ? l.Height : 9f;
+                    for (int i = 0; i < l.Path.Length - 1; i++)
+                    {
+                        Vector3 a = new Vector3(l.Path[i].x, db.Y(db.Ground(l.Path[i].x, l.Path[i].y)) + height - 0.3f, l.Path[i].y);
+                        Vector3 b = new Vector3(l.Path[i + 1].x, db.Y(db.Ground(l.Path[i + 1].x, l.Path[i + 1].y)) + height - 0.3f, l.Path[i + 1].y);
+                        Vector3 run = b - a, across = new Vector3(run.z, 0, -run.x).normalized;
+                        float off = l.Kind == "power_line" ? 3f : 0.5f;
+                        Vector3 mid = FurnitureLayer.WirePoint(a + across * off, b + across * off, 0.5f);
+                        Assert.IsTrue(Physics.Raycast(mid + Vector3.up * 5f, Vector3.down, out var hit, 6f) && hit.collider is CapsuleCollider && Mathf.Abs(hit.point.y - mid.y) < 0.5f,
+                            l.Id + " span " + i);
+                        spans++;
+                    }
+                }
+                Assert.Greater(spans, 0, "TestTown has a power line");
+                // every lamp: a level ray through its post at 4 m meets a capsule
+                foreach (var p in db.Points.Where(p => p.Kind == "street_lamp"))
+                {
+                    Vector3 at = new Vector3(p.Position.x, db.Y(db.Ground(p.Position.x, p.Position.y)) + 4f, p.Position.y);
+                    Assert.IsTrue(Physics.Raycast(at + Vector3.left * 3f, Vector3.right, out var hit, 6f) && hit.collider is CapsuleCollider, p.Id);
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(town.Root); }
+        }
+
+        [Test]
+        public void SidewalksStandAKerbOverTheStreetAndNeverAcrossAnother()
+        {
+            var detail = report.Root.transform.Find("StreetDetail");
+            Assert.IsNotNull(detail, "TestTown has streets with sidewalks");
+            var index = new StreetLayer.CarriagewayIndex(25f);
+            foreach (var r in db.Roads) if (r.Level == 0 && !r.Tunnel && !StreetLayer.IsWalk(r.Class)) index.Add(r);
+            Vector2 walkUv = GeoPalette.Uv("sidewalk"), markUv = GeoPalette.Uv("marking");
+            int tops = 0, marks = 0;
+            foreach (var mf in detail.GetComponentsInChildren<MeshFilter>())
+            {
+                var v = mf.sharedMesh.vertices;
+                var uv = mf.sharedMesh.uv;
+                var t = mf.sharedMesh.triangles;
+                for (int i = 0; i < t.Length; i += 3)
+                {
+                    Vector3 mid = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3f;
+                    if ((uv[t[i]] - markUv).sqrMagnitude < 1e-8f) { marks++; continue; }
+                    if ((uv[t[i]] - walkUv).sqrMagnitude > 1e-8f) continue;
+                    tops++;
+                    Assert.IsFalse(index.Covered(mid, null, -0.2f), "a sidewalk lies on a carriageway at " + mid);
+                    // 0.15 m over the nearest street's surface
+                    var near = db.Roads.Where(r => r.Level == 0 && !StreetLayer.IsWalk(r.Class))
+                                 .SelectMany(r => r.Centre).OrderBy(c => (c.x - mid.x) * (c.x - mid.x) + (c.z - mid.z) * (c.z - mid.z)).First();
+                    Assert.AreEqual(db.Y(near.y) + StreetLayer.LiftAt(db, near.x, near.z) + StreetLayer.KerbHeight, mid.y, 0.3f, "kerb height at " + mid);        // the nearest centre-line point may be 2.5 m along a slope
+                }
+                Assert.IsNotNull(mf.GetComponent<LODGroup>(), "kerbs are not drawn from afar");
+            }
+            Assert.Greater(tops, 20);
+            Assert.Greater(marks, 4, "the main street has a centre-line");
+        }
+
+        [Test]
         public void TriangulationKeepsTheAreaAndTheHoles()
         {
             var square = new[] { new Vector2(0, 0), new Vector2(10, 0), new Vector2(10, 10), new Vector2(0, 10) };

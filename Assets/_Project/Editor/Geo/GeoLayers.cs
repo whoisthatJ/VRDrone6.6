@@ -183,7 +183,7 @@ namespace Ushqyr.EditorTools.Geo
             {
                 if (w.Outer != null)
                 {
-                    if (w.Outer.Length < 3 || !ctx.InReach(w.Outer[0].x, w.Outer[0].y)) continue;
+                    if (w.Outer.Length < 3 || !w.Outer.Any(c => ctx.InReach(c.x, c.y))) continue;
                     var b = ctx.Chunk(w.Outer[0].x, w.Outer[0].y);
                     float y = db.Y(w.Levels[0]);
                     var tris = GeoPolygon.Triangulate(w.Outer, w.Holes, out var pts);
@@ -191,7 +191,7 @@ namespace Ushqyr.EditorTools.Geo
                         b.Triangle(At(pts[tris[i]], y), At(pts[tris[i + 2]], y), At(pts[tris[i + 1]], y), uv);
                     report.Features++;
                 }
-                else if (w.Path != null && w.Path.Length >= 2 && w.Width > 0.5f && ctx.InReach(w.Path[0].x, w.Path[0].y))
+                else if (w.Path != null && w.Path.Length >= 2 && w.Width > 0.5f && w.Path.Any(c => ctx.InReach(c.x, c.y)))
                 {
                     var centre = new Vector3[w.Path.Length];
                     for (int i = 0; i < centre.Length; i++) centre[i] = new Vector3(w.Path[i].x, db.Y(w.Levels[Mathf.Min(i, w.Levels.Length - 1)]), w.Path[i].y);
@@ -234,7 +234,7 @@ namespace Ushqyr.EditorTools.Geo
             Vector2 road = GeoPalette.Uv("carriageway"), walk = GeoPalette.Uv("footway"), paved = GeoPalette.Uv("paved"), concrete = GeoPalette.Uv("concrete");
             foreach (var r in ctx.Db.Roads.OrderBy(r => r.Id, StringComparer.Ordinal))
             {
-                if (r.Centre.Length < 2 || !ctx.InReach(r.Centre[0].x, r.Centre[0].z)) continue;
+                if (r.Centre.Length < 2 || !r.Centre.Any(c => ctx.InReach(c.x, c.z))) continue;   // a street that only passes through still counts
                 if (r.Tunnel) continue;                                  // counted in the report's notes
                 var b = ctx.Chunk(r.Centre[0].x, r.Centre[0].z);
                 var centre = new Vector3[r.Centre.Length];
@@ -255,6 +255,116 @@ namespace Ushqyr.EditorTools.Geo
                 report.Features++;
             }
             ctx.Flush("Streets", report, GeoPalette.Material(), ctx.Options.Colliders);
+            string streets = report.MeshHash;
+            Detail(ctx, report);
+            ctx.Flush("StreetDetail", report, GeoPalette.Material(), false, DetailSeenTo);
+            report.MeshHash = (Convert.ToUInt64(streets, 16) ^ (Convert.ToUInt64(report.MeshHash, 16) * 31UL)).ToString("x16");
+        }
+
+        public const float DetailSeenTo = 350f;   // kerbs and markings are not drawn from further away
+        public const float KerbHeight = 0.15f, SidewalkWidth = 2f, MarkWidth = 0.15f, MarkLift = 0.03f;
+        private static readonly HashSet<string> Marked = new() { "trunk", "primary", "secondary", "tertiary" };
+
+        public static bool HasSidewalk(string value, bool left) => value == "look" || value == "both" || value == "yes" || value == (left ? "left" : "right");
+
+        /// <summary>
+        /// Over the Core only: raised sidewalks with a kerb beside the streets that have them, and a broken centre-line
+        /// on main streets. A sidewalk stops where another street's carriageway begins, so it never lies across a side street.
+        /// </summary>
+        private static void Detail(BuildContext ctx, LayerReport report)
+        {
+            var db = ctx.Db;
+            Vector2 walk = GeoPalette.Uv("sidewalk"), kerb = GeoPalette.Uv("concrete"), mark = GeoPalette.Uv("marking");
+            var roads = db.Roads.Where(r => r.Level == 0 && !r.Tunnel && !IsWalk(r.Class) && r.Class != "pedestrian" && r.Centre.Length >= 2
+                                            && r.Centre.Any(c => ctx.InReach(c.x, c.z) && ctx.OverCore(c.x, c.z)))
+                          .OrderBy(r => r.Id, StringComparer.Ordinal).ToList();
+            var index = new CarriagewayIndex(25f);
+            foreach (var r in db.Roads)
+                if (r.Level == 0 && !r.Tunnel && !IsWalk(r.Class)) index.Add(r);
+            Vector3 up = Vector3.up * KerbHeight, under = Vector3.down * 0.3f;
+            foreach (var r in roads)
+            {
+                var mesh = ctx.Chunk(r.Centre[0].x, r.Centre[0].z);
+                var centre = new Vector3[r.Centre.Length];
+                for (int i = 0; i < centre.Length; i++)
+                    centre[i] = new Vector3(r.Centre[i].x, db.Y(r.Centre[i].y) + LiftAt(db, r.Centre[i].x, r.Centre[i].z), r.Centre[i].z);
+                bool Here(int i) => ctx.OverCore(centre[i].x, centre[i].z) && ctx.OverCore(centre[i + 1].x, centre[i + 1].z);
+
+                if (Marked.Contains(r.Class) && r.Width >= 6f)
+                {
+                    Edges(centre, MarkWidth, out var ml, out var mr);
+                    Vector3 lift = Vector3.up * MarkLift;
+                    for (int i = 0; i < centre.Length - 1; i += 3)                       // one stretch in three: a broken line
+                        if (Here(i) && !index.Covered((centre[i] + centre[i + 1]) * 0.5f, r, 0.5f))
+                            mesh.Quad(ml[i] + lift, ml[i + 1] + lift, mr[i + 1] + lift, mr[i] + lift, mark);
+                }
+
+                bool leftWalk = HasSidewalk(r.Sidewalk, true), rightWalk = HasSidewalk(r.Sidewalk, false);
+                if (!leftWalk && !rightWalk) continue;
+                Edges(centre, r.Width, out var inL, out var inR);
+                Edges(centre, r.Width + 2f * SidewalkWidth, out var outL, out var outR);
+                for (int i = 0; i < centre.Length - 1; i++)
+                {
+                    if (!Here(i)) continue;
+                    if (leftWalk && Free(index, r, inL[i], inL[i + 1], outL[i], outL[i + 1]))
+                    {
+                        mesh.Quad(outL[i] + up, outL[i + 1] + up, inL[i + 1] + up, inL[i] + up, walk);                      // the top
+                        mesh.Quad(inL[i] + up, inL[i + 1] + up, inL[i + 1] + under, inL[i] + under, kerb);                  // the kerb, facing the street
+                        mesh.Quad(outL[i] + under, outL[i + 1] + under, outL[i + 1] + up, outL[i] + up, kerb);              // the back
+                    }
+                    if (rightWalk && Free(index, r, inR[i], inR[i + 1], outR[i], outR[i + 1]))
+                    {
+                        mesh.Quad(inR[i] + up, inR[i + 1] + up, outR[i + 1] + up, outR[i] + up, walk);
+                        mesh.Quad(inR[i] + under, inR[i + 1] + under, inR[i + 1] + up, inR[i] + up, kerb);
+                        mesh.Quad(outR[i] + up, outR[i + 1] + up, outR[i + 1] + under, outR[i] + under, kerb);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Whether a stretch of sidewalk is clear of every other street's carriageway: nine places across it are looked at.</summary>
+        private static bool Free(CarriagewayIndex index, Geodatabase.Road self, Vector3 in0, Vector3 in1, Vector3 out0, Vector3 out1)
+        {
+            foreach (float along in new[] { 0.1f, 0.5f, 0.9f })
+                foreach (float across in new[] { 0f, 0.5f, 1f })
+                    if (index.Covered(Vector3.Lerp(Vector3.Lerp(in0, in1, along), Vector3.Lerp(out0, out1, along), across), self, 0.3f)) return false;
+            return true;
+        }
+
+        /// <summary>The carriageways of ground-level streets in a grid, for "does another street's carriageway cover this place".</summary>
+        public sealed class CarriagewayIndex
+        {
+            private readonly Dictionary<(int, int), List<(Vector2 a, Vector2 b, float half, Geodatabase.Road road)>> cells = new();
+            private readonly float size;
+
+            public CarriagewayIndex(float cell) { size = cell; }
+
+            public void Add(Geodatabase.Road r)
+            {
+                float half = r.Width * 0.5f;
+                for (int i = 0; i < r.Centre.Length - 1; i++)
+                {
+                    Vector2 a = new(r.Centre[i].x, r.Centre[i].z), b = new(r.Centre[i + 1].x, r.Centre[i + 1].z);
+                    int x0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - half - 1f) / size), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x) + half + 1f) / size);
+                    int z0 = Mathf.FloorToInt((Mathf.Min(a.y, b.y) - half - 1f) / size), z1 = Mathf.FloorToInt((Mathf.Max(a.y, b.y) + half + 1f) / size);
+                    for (int x = x0; x <= x1; x++)
+                        for (int z = z0; z <= z1; z++)
+                        {
+                            if (!cells.TryGetValue((x, z), out var list)) cells[(x, z)] = list = new();
+                            list.Add((a, b, half, r));
+                        }
+                }
+            }
+
+            /// <summary>Whether a place lies on the carriageway of a street other than <paramref name="self"/>, or within <paramref name="margin"/> of it.</summary>
+            public bool Covered(Vector3 p, Geodatabase.Road self, float margin)
+            {
+                if (!cells.TryGetValue((Mathf.FloorToInt(p.x / size), Mathf.FloorToInt(p.z / size)), out var list)) return false;
+                var q = new Vector2(p.x, p.z);
+                foreach (var (a, b, half, road) in list)
+                    if (road != self && GeoPolygon.DistanceToSegment(q, a, b) < half + margin) return true;
+                return false;
+            }
         }
 
         /// <summary>The two edges of a ribbon around a centre-line; corners are mitred, never more than twice the half-width out.</summary>
@@ -381,7 +491,7 @@ namespace Ushqyr.EditorTools.Geo
         {
             foreach (var bd in ctx.Db.Buildings.OrderBy(b => b.Id, StringComparer.Ordinal))
             {
-                if (bd.Outer.Length < 3 || !ctx.InReach(bd.Outer[0].x, bd.Outer[0].y)) continue;
+                if (bd.Outer.Length < 3 || !bd.Outer.Any(c => ctx.InReach(c.x, c.y))) continue;
                 ctx.BuildingIds.Add(bd.Id);
                 report.Features++;
                 if (bd.HasParts) continue;                               // drawn by its parts
