@@ -1,0 +1,336 @@
+"""The ground: bare-earth heights from a surface model, road profiles on it, water levels.
+
+LOCATIONS_PLAN.md section 7, step 5, as corrected by the L0 spike (Docs/spikes/terrain.md): the 30 m model includes
+roofs and tree tops, so only samples at least 25 m from any building are trusted; the rest is filled by linear
+interpolation between them (nearest-sample filling left creases); smoothing is 80 m on flat ground and 30 m where
+there is real relief; where no open ground exists within 150 m, a low percentile of the detrended model is used.
+"""
+import heapq
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+from scipy.interpolate import LinearNDInterpolator
+from scipy.spatial import cKDTree
+from shapely.geometry import LineString
+
+STEP = 5.0            # metres per sample of the working grid
+FALLBACK_M = 150.0    # further than this from open ground, the low-percentile estimate is used
+CLEARANCE_M = 5.0     # under a bridge that crosses a road or a railway
+RAMP_GRADE = 0.04     # how fast the approaches of a raised bridge climb
+ROAD_STEP_M = 5.0     # centre-lines get a point at least this often
+BLEND_M = 6.0         # the ground returns to its own height this far from a road's edge
+BED_M = 1.0           # a water bed lies this far under the water level
+
+
+def _smooth(a, sigma_cells):
+    """A Gaussian blur that does not bend a slope at the edges of the array (the values continue as a line)."""
+    pad = int(math.ceil(3 * sigma_cells)) + 1
+    pad = min(pad, a.shape[0] - 1, a.shape[1] - 1)
+    p = np.pad(a, pad, mode='reflect', reflect_type='odd')
+    return ndimage.gaussian_filter(p, sigma_cells, mode='nearest')[pad:-pad, pad:-pad]
+
+
+def _bilinear(a, fr, fc):
+    return ndimage.map_coordinates(a, [fr, fc], order=1, mode='nearest')
+
+
+def mask_of(polygons, half, step, n):
+    """True in the cells of an n x n grid (row 0 = north, covering -half..half) that lie inside any (outer, holes)."""
+    im = Image.new('L', (n, n), 0)
+    dr = ImageDraw.Draw(im)
+    for outer, holes in polygons:
+        if len(outer) >= 3:
+            dr.polygon([((x + half) / step, (half - y) / step) for x, y in outer], fill=255)
+            for h in holes:
+                if len(h) >= 3:
+                    dr.polygon([((x + half) / step, (half - y) / step) for x, y in h], fill=0)
+    return np.array(im) > 0
+
+
+def shapes_of(geom):
+    """(outer, holes) pairs of a shapely polygon or multipolygon."""
+    out = []
+    for g in getattr(geom, 'geoms', [geom]):
+        if g.is_empty or g.geom_type != 'Polygon':
+            continue
+        out.append((list(g.exterior.coords), [list(i.coords) for i in g.interiors]))
+    return out
+
+
+@dataclass
+class Heights:
+    work: np.ndarray                 # the ground estimate, STEP metres per sample, row 0 = north
+    half: float                      # the working grid covers -half..half east and north
+    far: np.ndarray = None           # the wide model, for the horizon
+    far_half: float = 0.0
+    far_step: float = 30.0
+    stats: dict = field(default_factory=dict)
+    burns: list = field(default_factory=list)       # (mask polygons, sample points xyz): roads and water beds
+
+    def sample(self, x, y):
+        """Ground height at (east, north); arrays allowed. Natural ground, before roads are cut into it."""
+        scalar = np.ndim(x) == 0 and np.ndim(y) == 0
+        x, y = np.atleast_1d(np.asarray(x, dtype='float64')), np.atleast_1d(np.asarray(y, dtype='float64'))
+        fr, fc = (self.half - y) / STEP - 0.5, (x + self.half) / STEP - 0.5
+        v = _bilinear(self.work, fr, fc)
+        if self.far is not None:
+            out = (np.abs(x) > self.half) | (np.abs(y) > self.half)
+            if np.any(out):
+                f = _bilinear(self.far, (self.far_half - y) / self.far_step - 0.5, (x + self.far_half) / self.far_step - 0.5)
+                v = np.where(out, f, v)
+        return float(v[0]) if scalar else v
+
+    def raster(self, x0, y0, x1, y1, step):
+        """Heights with roads and water beds cut in, over a box, `step` metres per sample (row 0 = north)."""
+        nx, ny = int(round((x1 - x0) / step)), int(round((y1 - y0) / step))
+        xs = x0 + (np.arange(nx) + 0.5) * step
+        ys = y1 - (np.arange(ny) + 0.5) * step
+        gx, gy = np.meshgrid(xs, ys)
+        h = self.sample(gx, gy).astype('float64')
+        for polygons, pts in self.burns:
+            if not len(pts):
+                continue
+            im = Image.new('L', (nx, ny), 0)
+            dr = ImageDraw.Draw(im)
+            for outer, holes in polygons:
+                dr.polygon([((x - x0) / step, (y1 - y) / step) for x, y in outer], fill=255)
+                for hole in holes:
+                    dr.polygon([((x - x0) / step, (y1 - y) / step) for x, y in hole], fill=0)
+            inside = np.array(im) > 0
+            if not inside.any():
+                continue
+            dist = ndimage.distance_transform_edt(~inside) * step
+            near = dist < BLEND_M
+            tree = cKDTree(pts[:, :2])
+            _, idx = tree.query(np.stack([gx[near], gy[near]], 1))
+            w = np.clip(1.0 - dist[near] / BLEND_M, 0.0, 1.0)
+            h[near] = w * pts[idx, 2] + (1.0 - w) * h[near]
+        return h
+
+
+def ground(dem_at, buildings, half, cfg, far_half=0.0):
+    """dem_at(x, y) -> surface-model heights at local metres (arrays). buildings: [{outer, holes}]. Returns Heights."""
+    t = cfg['terrain']
+    half = math.ceil(half / STEP) * STEP
+    n = int(2 * half / STEP)
+    c = (np.arange(n) + 0.5) * STEP
+    gx, gy = np.meshgrid(c - half, half - c)
+    raw = np.asarray(dem_at(gx, gy), dtype='float64')
+    built = mask_of([(b['outer'], b.get('holes') or []) for b in buildings if not b.get('part')], half, STEP, n)
+    stats = {'built_share': round(float(built.mean()), 4)}
+    if not built.any():
+        est = raw.copy()
+        stats.update(open_share=1.0, fallback_share=0.0)
+    else:
+        open_ = ndimage.distance_transform_edt(~built) * STEP >= t['open_distance_m']
+        stats['open_share'] = round(float(open_.mean()), 4)
+        known = np.zeros_like(open_)
+        values = raw.copy()
+        # the edge of the open ground is enough to interpolate from
+        edge = open_ & ~ndimage.binary_erosion(open_, border_value=1)
+        known |= edge
+        far_from_open = (ndimage.distance_transform_edt(~open_) * STEP > FALLBACK_M) if open_.any() else np.ones_like(open_)
+        stats['fallback_share'] = round(float(far_from_open.mean()), 4)
+        if far_from_open.any():
+            k = 3                                                         # 15 m samples, a window of 150 m
+            trend = _smooth(raw, FALLBACK_M / STEP)
+            resid = (raw - trend)[::k, ::k]
+            low = ndimage.percentile_filter(resid, 10, size=int(FALLBACK_M / (STEP * k)) + 1, mode='nearest')
+            low = ndimage.zoom(low, k, order=1, mode='nearest', grid_mode=True)[:n, :n] + trend
+            lattice = np.zeros_like(open_)
+            lattice[1::k, 1::k] = True
+            pick = far_from_open & lattice
+            values[pick] = low[pick]
+            known |= pick
+        est = raw.copy()
+        holes = ~open_
+        if known.any() and holes.any():
+            pts = np.stack([gx[known], gy[known]], 1)
+            if len(pts) >= 4:
+                lin = LinearNDInterpolator(pts, values[known])(gx[holes], gy[holes])
+                bad = np.isnan(lin)
+                if bad.any():
+                    _, idx = cKDTree(pts).query(np.stack([gx[holes][bad], gy[holes][bad]], 1))
+                    lin[bad] = values[known][idx]
+                est[holes] = lin
+    flat = _smooth(est, t['smooth_flat_m'] / 2.355 / STEP)
+    relief = _smooth(est, t['smooth_relief_m'] / 2.355 / STEP)
+    sy, sx = np.gradient(flat, STEP)
+    slope = np.hypot(sx, sy) * 100.0                                      # metres per 100 m
+    thr = t['relief_threshold_m_per_100m']
+    w = np.clip((slope - 0.5 * thr) / thr, 0.0, 1.0)
+    work = w * relief + (1.0 - w) * flat
+    stats['relief_share'] = round(float((w > 0.5).mean()), 4)
+    stats['roofs_removed_mean_m'] = round(float((raw - work)[built].mean()), 2) if built.any() else 0.0
+    h = Heights(work=work, half=half, stats=stats)
+    if far_half > half:
+        m = int(2 * far_half / h.far_step)
+        fc_ = (np.arange(m) + 0.5) * h.far_step
+        fx, fy = np.meshgrid(fc_ - far_half, far_half - fc_)
+        far = np.asarray(dem_at(fx, fy), dtype='float64')
+        inside = (np.abs(fx) < half) & (np.abs(fy) < half)
+        if inside.any():
+            edge_d = np.minimum(half - np.abs(fx), half - np.abs(fy))
+            wgt = np.clip(edge_d / 200.0, 0.0, 1.0)
+            far[inside] = (wgt * h.sample(fx, fy) + (1.0 - wgt) * far)[inside]
+        h.far, h.far_half = far, far_half
+    return h
+
+
+def _densify(pts, step):
+    out = [pts[0]]
+    for a, b in zip(pts, pts[1:]):
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        k = int(math.ceil(d / step)) if d > step else 1
+        for i in range(1, k + 1):
+            out.append([a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k, 0.0])
+    return out
+
+
+def _chain(pts):
+    s = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        s.append(s[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    return s
+
+
+def fit_roads(heights, streets, rails=()):
+    """Gives every centre-line point a height and records the cut of each ground-level street for `Heights.raster`.
+
+    Ground-level streets lie on the ground. A bridge or a tunnel runs straight between the heights of its two ends.
+    A bridge that crosses a road or a railway with less than 5 m to spare is raised, and the streets that lead to it
+    climb to meet it at 4%.
+    """
+    roads = streets.roads
+    for r in roads:
+        r['centre'] = [[round(p[0], 2), round(p[1], 2), 0.0] for p in _densify(r['centre'], ROAD_STEP_M)]
+        xs, ys = [p[0] for p in r['centre']], [p[1] for p in r['centre']]
+        z = heights.sample(xs, ys)
+        if r['level'] != 0:
+            s = _chain(r['centre'])
+            z = z[0] + (z[-1] - z[0]) * np.array(s) / max(s[-1], 1e-6)
+        for p, v in zip(r['centre'], np.atleast_1d(z)):
+            p[2] = float(v)
+
+    # where the graph's nodes lie along each road
+    on_road = {}
+    for e in streets.graph['edges']:
+        on_road.setdefault(e['road'], [])
+    for r in roads:
+        s = _chain(r['centre'])
+        marks = []
+        for e in streets.graph['edges']:
+            if e['road'] != r['id']:
+                continue
+            for node in (e['from'], e['to']):
+                nx, ny = streets.graph['nodes'][node]
+                i = min(range(len(r['centre'])), key=lambda k: (r['centre'][k][0] - nx) ** 2 + (r['centre'][k][1] - ny) ** 2)
+                marks.append((s[i], node))
+        on_road[r['id']] = (s, sorted(set(marks)))
+    by_id = {r['id']: r for r in roads}
+    under = [LineString([(p[0], p[1]) for p in r['centre']]) for r in roads if r['level'] == 0 and r['class'] not in ('footway', 'path', 'steps', 'cycleway')]
+    under += [LineString(t['path']) for t in rails if not t['tags'].get('bridge') and len(t['path']) >= 2]
+    raised = []
+    for b in roads:
+        if not b['bridge'] or b['level'] < 1:
+            continue
+        line = LineString([(p[0], p[1]) for p in b['centre']])
+        need = 0.0
+        for u in under:
+            x = line.intersection(u)
+            if x.is_empty:
+                continue
+            for pt in getattr(x, 'geoms', [x]):
+                if pt.geom_type != 'Point':
+                    continue
+                s = line.project(pt)
+                deck = b['centre'][0][2] + (b['centre'][-1][2] - b['centre'][0][2]) * s / max(line.length, 1e-6)
+                need = max(need, CLEARANCE_M - (deck - float(heights.sample(pt.x, pt.y))))
+        if need <= 0.01:
+            continue
+        ramp = need / RAMP_GRADE
+        # distance along the streets from the bridge's ends
+        adj = {}
+        for e in streets.graph['edges']:
+            if by_id[e['road']]['level'] == 0:
+                adj.setdefault(e['from'], []).append((e['to'], e['length']))
+                adj.setdefault(e['to'], []).append((e['from'], e['length']))
+        dist = {m[1]: 0.0 for m in on_road[b['id']][1]}
+        heap = [(0.0, k) for k in sorted(dist)]
+        heapq.heapify(heap)
+        while heap:
+            d, k = heapq.heappop(heap)
+            if d > dist.get(k, 1e18) or d > ramp:
+                continue
+            for other, length in adj.get(k, ()):
+                if d + length < dist.get(other, 1e18):
+                    dist[other] = d + length
+                    heapq.heappush(heap, (d + length, other))
+        for r in roads:
+            if r['id'] == b['id']:
+                for p in r['centre']:
+                    p[2] += need
+                continue
+            if r['level'] != 0:
+                continue
+            s, marks = on_road[r['id']]
+            marks = [(c, dist[node]) for c, node in marks if node in dist]
+            if not marks:
+                continue
+            for p, c in zip(r['centre'], s):
+                d = min(dn + abs(c - cn) for cn, dn in marks)
+                if d < ramp:
+                    t = 1.0 - d / ramp
+                    p[2] += need * t * t * (3.0 - 2.0 * t)
+        raised.append({'id': b['id'], 'raised_m': round(need, 2), 'ramp_m': round(ramp, 1)})
+    heights.stats['bridges_raised'] = raised
+    worst = 0.0
+    for r in roads:
+        for a, b in zip(r['centre'], r['centre'][1:]):
+            d = math.hypot(b[0] - a[0], b[1] - a[1])
+            if d > 0.5:
+                worst = max(worst, abs(b[2] - a[2]) / d)
+        for p in r['centre']:
+            p[2] = round(p[2], 2)
+    heights.stats['steepest_road_pct'] = round(worst * 100, 1)
+    ground_roads = [r for r in roads if r['level'] == 0 and r['class'] not in ('footway', 'path', 'steps', 'cycleway')]
+    if 0 in streets.surfaces and ground_roads:
+        s0 = streets.surfaces[0]
+        polys = shapes_of(s0['carriageway']) + shapes_of(s0['median']) + shapes_of(s0['sidewalk'])
+        # _densify leaves the height of the points it adds at zero: fill them in along each road
+        out = []
+        for r in ground_roads:
+            s = _chain(r['centre'])
+            dense = _densify(r['centre'], 2.0)
+            ds = _chain(dense)
+            zs = np.interp(ds, s, [p[2] for p in r['centre']])
+            out += [[p[0], p[1], z] for p, z in zip(dense, zs)]
+        heights.burns.append((polys, np.array(out, dtype='float64')))
+
+
+def fit_water(heights, water):
+    """Sets the level of each water body and records its bed. A river's level never rises along its line."""
+    kinds = {'river': 20.0, 'canal': 8.0, 'stream': 3.0, 'ditch': 1.5, 'drain': 1.5}
+    for w in water:
+        if 'path' in w:
+            dense = _densify([[p[0], p[1], 0.0] for p in w['path']], 10.0)
+            g = np.atleast_1d(heights.sample([p[0] for p in dense], [p[1] for p in dense])) - 0.5
+            lv = np.minimum.accumulate(g)
+            s, ds = _chain(w['path']), _chain(dense)
+            w['level'] = [round(float(v), 2) for v in np.interp(s, ds, lv)]
+            w['level'] = [round(float(v), 2) for v in np.minimum.accumulate(w['level'])]
+            if w['width'] <= 0:
+                w['width'] = kinds.get(w['kind'], 3.0)
+            a, b = w['path'][0], w['path'][-1]
+            w['flow_dir'] = round(math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 360.0, 1)
+            band = LineString(w['path']).buffer(w['width'] / 2.0, cap_style=2)
+            heights.burns.append((shapes_of(band), np.array([[p[0], p[1], v - BED_M] for p, v in zip(dense, lv)], dtype='float64')))
+        else:
+            g = np.atleast_1d(heights.sample([p[0] for p in w['outer']], [p[1] for p in w['outer']]))
+            w['level'] = round(float(g.min()) - 0.3, 2)
+            w['flow_dir'] = None
+            ring = _densify([[p[0], p[1], 0.0] for p in w['outer'] + w['outer'][:1]], 10.0)
+            heights.burns.append(([(w['outer'], w.get('holes') or [])], np.array([[p[0], p[1], w['level'] - BED_M] for p in ring], dtype='float64')))
