@@ -1,0 +1,58 @@
+# Default numbers of the pipeline (LOCATIONS_PLAN.md section 7). A location may override any of them in locations.yaml.
+floor_height_m:            # by style kit
+  panel5: 2.8
+  panel9: 2.8
+  stalin: 3.3
+  modern_housing: 3.0
+  office: 3.6
+  shop: 4.5
+  private_house: 3.0
+  public_soviet: 3.6
+  generic: 3.0
+plinth_m: 0.6
+parapet_m: 0.6
+private_house_roof_m: 2.2
+default_levels:            # by style kit, when nothing says how tall a building is
+  panel5: 5
+  panel9: 9
+  private_house: 1
+  public_soviet: 2
+  shop: 1
+  office: 4
+  generic: 2
+neighbour_radius_m: 150
+lane_width_m: {trunk: 3.5, primary: 3.5, secondary: 3.5, motorway: 3.5, tertiary: 3.25, default: 3.0}
+class_width_m:
+  motorway: 15
+  trunk: 15
+  primary: 14
+  secondary: 10.5
+  tertiary: 7
+  unclassified: 6
+  residential: 6
+  living_street: 5.5
+  service: 4
+  pedestrian: 6
+  footway: 2
+  cycleway: 2
+  steps: 2
+  path: 1.2
+  track: 3
+sidewalk_m: 2.5
+median_gap_m: 6.0
+overture:
+  accepted_datasets: [OpenStreetMap, Microsoft ML Buildings]
+  min_area_m2: 12
+  min_width_m: 2.5
+  overlap_share: 0.3
+terrain:
+  open_distance_m: 25
+  smooth_flat_m: 80
+  smooth_relief_m: 30
+  relief_threshold_m_per_100m: 2.0
+trees:
+  row_spacing_m: 8
+  min_canopy_m: 3
+  species: [poplar, elm, ash, birch]
+lamp_spacing_m: 30
+cell_m: 200

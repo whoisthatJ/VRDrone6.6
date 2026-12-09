@@ -1,0 +1,1202 @@
+[
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 0.0,
+"lat": 43.241,
+"lon": 76.9575,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 0.0,
+"lat": 43.241,
+"lon": 76.9575,
+"east": -0.0,
+"north": -0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 0.0,
+"lat": 43.241,
+"lon": 76.9575,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 0.0,
+"lat": 43.241,
+"lon": 76.9575,
+"east": -0.0,
+"north": -0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 0.0,
+"lat": 43.241,
+"lon": 76.9575,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 0.0,
+"lat": 43.241,
+"lon": 76.9575,
+"east": -0.0,
+"north": -0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 0.0,
+"lat": 43.241,
+"lon": 76.9575,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 0.0,
+"lat": 43.241,
+"lon": 76.9575,
+"east": -0.0,
+"north": -0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 500.0,
+"lat": 43.2455005522,
+"lon": 76.9575,
+"east": -0.0,
+"north": 500.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 500.0,
+"lat": 43.2441822886,
+"lon": 76.9618531767,
+"east": 353.5534,
+"north": 353.5534
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 500.0,
+"lat": 43.2409998344,
+"lon": 76.9636560012,
+"east": 500.0,
+"north": -0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 500.0,
+"lat": 43.237817544,
+"lon": 76.9618527236,
+"east": 353.5534,
+"north": -353.5534
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 500.0,
+"lat": 43.2364994442,
+"lon": 76.9575,
+"east": -0.0,
+"north": -500.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 500.0,
+"lat": 43.237817544,
+"lon": 76.9531472764,
+"east": -353.5534,
+"north": -353.5534
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 500.0,
+"lat": 43.2409998344,
+"lon": 76.9513439988,
+"east": -500.0,
+"north": -0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 500.0,
+"lat": 43.2441822886,
+"lon": 76.9531468233,
+"east": -353.5534,
+"north": 353.5534
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 2500.0,
+"lat": 43.2635027257,
+"lon": 76.9575,
+"east": 0.0,
+"north": 2499.9999
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 2500.0,
+"lat": 43.256909768,
+"lon": 76.9792704164,
+"east": 1767.7669,
+"north": 1767.7669
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 2500.0,
+"lat": 43.2409958592,
+"lon": 76.9882800045,
+"east": 2499.9999,
+"north": 0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 2500.0,
+"lat": 43.2250860468,
+"lon": 76.9792590885,
+"east": 1767.7669,
+"north": -1767.7669
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 2500.0,
+"lat": 43.2184971854,
+"lon": 76.9575,
+"east": 0.0,
+"north": -2499.9999
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 2500.0,
+"lat": 43.2250860468,
+"lon": 76.9357409115,
+"east": -1767.7669,
+"north": -1767.7669
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 2500.0,
+"lat": 43.2409958592,
+"lon": 76.9267199955,
+"east": -2499.9999,
+"north": 0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 2500.0,
+"lat": 43.256909768,
+"lon": 76.9357295836,
+"east": -1767.7669,
+"north": 1767.7669
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 12000.0,
+"lat": 43.3490122729,
+"lon": 76.9575,
+"east": 0.0,
+"north": 11999.9929
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 12000.0,
+"lat": 43.3173286388,
+"lon": 77.0621014719,
+"east": 8485.2764,
+"north": 8485.2764
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 12000.0,
+"lat": 43.2409045957,
+"lon": 77.1052438746,
+"east": 11999.9929,
+"north": 0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 12000.0,
+"lat": 43.1645749329,
+"lon": 77.0618404773,
+"east": 8485.2764,
+"north": -8485.2764
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 12000.0,
+"lat": 43.1329856798,
+"lon": 76.9575,
+"east": 0.0,
+"north": -11999.9929
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 12000.0,
+"lat": 43.1645749329,
+"lon": 76.8531595227,
+"east": -8485.2764,
+"north": -8485.2764
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 12000.0,
+"lat": 43.2409045957,
+"lon": 76.8097561254,
+"east": -11999.9929,
+"north": 0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 12000.0,
+"lat": 43.3173286388,
+"lon": 76.8528985281,
+"east": -8485.2764,
+"north": 8485.2764
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 50000.0,
+"lat": 43.6910376262,
+"lon": 76.9575,
+"east": 0.0,
+"north": 49999.4859
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 50000.0,
+"lat": 43.55839425,
+"lon": 77.395072939,
+"east": 35354.9774,
+"north": 35354.9762
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 50000.0,
+"lat": 43.2393437037,
+"lon": 77.5730890011,
+"east": 49999.4895,
+"north": 0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 50000.0,
+"lat": 42.9219315887,
+"lon": 77.390541739,
+"east": 35354.9774,
+"north": -35354.9761
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 50000.0,
+"lat": 42.7909268312,
+"lon": 76.9575,
+"east": 0.0,
+"north": -49999.4858
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 50000.0,
+"lat": 42.9219315887,
+"lon": 76.524458261,
+"east": -35354.9774,
+"north": -35354.9761
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 50000.0,
+"lat": 43.2393437037,
+"lon": 76.3419109989,
+"east": -49999.4895,
+"north": 0.0
+},
+{
+"origin": "kz_almaty_centre",
+"origin_lat": 43.241,
+"origin_lon": 76.9575,
+"distance": 50000.0,
+"lat": 43.55839425,
+"lon": 76.519927061,
+"east": -35354.9774,
+"north": 35354.9762
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 0.0,
+"lat": 44.841451,
+"lon": 65.491146,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 0.0,
+"lat": 44.841451,
+"lon": 65.491146,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 0.0,
+"lat": 44.841451,
+"lon": 65.491146,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 0.0,
+"lat": 44.841451,
+"lon": 65.491146,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 0.0,
+"lat": 44.841451,
+"lon": 65.491146,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 0.0,
+"lat": 44.841451,
+"lon": 65.491146,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 0.0,
+"lat": 44.841451,
+"lon": 65.491146,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 0.0,
+"lat": 44.841451,
+"lon": 65.491146,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 500.0,
+"lat": 44.8459502868,
+"lon": 65.491146,
+"east": -0.0,
+"north": 500.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 500.0,
+"lat": 44.844632389,
+"lon": 65.4956179838,
+"east": 353.5534,
+"north": 353.5534
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 500.0,
+"lat": 44.8414508249,
+"lon": 65.497469992,
+"east": 500.0,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 500.0,
+"lat": 44.8382694341,
+"lon": 65.4956174916,
+"east": 353.5534,
+"north": -353.5534
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 500.0,
+"lat": 44.8369517096,
+"lon": 65.491146,
+"east": -0.0,
+"north": -500.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 500.0,
+"lat": 44.8382694341,
+"lon": 65.4866745084,
+"east": -353.5534,
+"north": -353.5534
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 500.0,
+"lat": 44.8414508249,
+"lon": 65.484822008,
+"east": -500.0,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 500.0,
+"lat": 44.844632389,
+"lon": 65.4866740162,
+"east": -353.5534,
+"north": 353.5534
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 2500.0,
+"lat": 44.8639473985,
+"lon": 65.491146,
+"east": -0.0,
+"north": 2499.9999
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 2500.0,
+"lat": 44.8573561758,
+"lon": 65.5135108424,
+"east": 1767.7669,
+"north": 1767.7669
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 2500.0,
+"lat": 44.8414466227,
+"lon": 65.5227659585,
+"east": 2499.9999,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 2500.0,
+"lat": 44.8255414025,
+"lon": 65.5134985375,
+"east": 1767.7669,
+"north": -1767.7669
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 2500.0,
+"lat": 44.8189545125,
+"lon": 65.491146,
+"east": -0.0,
+"north": -2499.9999
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 2500.0,
+"lat": 44.8255414025,
+"lon": 65.4687934625,
+"east": -1767.7669,
+"north": -1767.7669
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 2500.0,
+"lat": 44.8414466227,
+"lon": 65.4595260415,
+"east": -2499.9999,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 2500.0,
+"lat": 44.8573561758,
+"lon": 65.4687811576,
+"east": -1767.7669,
+"north": 1767.7669
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 12000.0,
+"lat": 44.9494329014,
+"lon": 65.491146,
+"east": -0.0,
+"north": 11999.9929
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 12000.0,
+"lat": 44.9177554325,
+"lon": 65.5986096448,
+"east": 8485.2764,
+"north": 8485.2764
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 12000.0,
+"lat": 44.841350148,
+"lon": 65.6429216321,
+"east": 11999.9929,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 12000.0,
+"lat": 44.76504469,
+"lon": 65.5983261385,
+"east": 8485.2764,
+"north": -8485.2764
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 12000.0,
+"lat": 44.7334670482,
+"lon": 65.491146,
+"east": 0.0,
+"north": -11999.9929
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 12000.0,
+"lat": 44.76504469,
+"lon": 65.3839658615,
+"east": -8485.2764,
+"north": -8485.2764
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 12000.0,
+"lat": 44.841350148,
+"lon": 65.3393703679,
+"east": -11999.9929,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 12000.0,
+"lat": 44.9177554325,
+"lon": 65.3836823552,
+"east": -8485.2764,
+"north": 8485.2764
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 50000.0,
+"lat": 45.2913620631,
+"lon": 65.491146,
+"east": -0.0,
+"north": 49999.4862
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 50000.0,
+"lat": 45.1587079636,
+"lon": 65.9407943892,
+"east": 35354.9775,
+"north": 35354.9763
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 50000.0,
+"lat": 44.8397001308,
+"lon": 66.1235324341,
+"east": 49999.4896,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 50000.0,
+"lat": 44.5224252634,
+"lon": 65.9358723585,
+"east": 35354.9775,
+"north": -35354.9763
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 50000.0,
+"lat": 44.3915043411,
+"lon": 65.491146,
+"east": -0.0,
+"north": -49999.4861
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 50000.0,
+"lat": 44.5224252634,
+"lon": 65.0464196415,
+"east": -35354.9775,
+"north": -35354.9763
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 50000.0,
+"lat": 44.8397001308,
+"lon": 64.8587595659,
+"east": -49999.4896,
+"north": 0.0
+},
+{
+"origin": "kz_kyzylorda_centre",
+"origin_lat": 44.841451,
+"origin_lon": 65.491146,
+"distance": 50000.0,
+"lat": 45.1587079636,
+"lon": 65.0414976108,
+"east": -35354.9775,
+"north": 35354.9763
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 0.0,
+"lat": 53.0876,
+"lon": 70.252,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 0.0,
+"lat": 53.0876,
+"lon": 70.252,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 0.0,
+"lat": 53.0876,
+"lon": 70.252,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 0.0,
+"lat": 53.0876,
+"lon": 70.252,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 0.0,
+"lat": 53.0876,
+"lon": 70.252,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 0.0,
+"lat": 53.0876,
+"lon": 70.252,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 0.0,
+"lat": 53.0876,
+"lon": 70.252,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 0.0,
+"lat": 53.0876,
+"lon": 70.252,
+"east": 0.0,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 500.0,
+"lat": 53.092092849,
+"lon": 70.252,
+"east": 0.0,
+"north": 500.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 500.0,
+"lat": 53.0907768074,
+"lon": 70.2572772055,
+"east": 353.5534,
+"north": 353.5534
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 500.0,
+"lat": 53.0875997661,
+"lon": 70.2594625459,
+"east": 500.0,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 500.0,
+"lat": 53.084422957,
+"lon": 70.2572764283,
+"east": 353.5534,
+"north": -353.5534
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 500.0,
+"lat": 53.0831071476,
+"lon": 70.252,
+"east": 0.0,
+"north": -500.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 500.0,
+"lat": 53.084422957,
+"lon": 70.2467235717,
+"east": -353.5534,
+"north": -353.5534
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 500.0,
+"lat": 53.0875997661,
+"lon": 70.2445374541,
+"east": -500.0,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 500.0,
+"lat": 53.0907768074,
+"lon": 70.2467227945,
+"east": -353.5534,
+"north": 353.5534
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 2500.0,
+"lat": 53.1100642108,
+"lon": 70.252,
+"east": 0.0,
+"north": 2499.9999
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 2500.0,
+"lat": 53.1034816791,
+"lon": 70.2783938016,
+"east": 1767.7669,
+"north": 1767.7669
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 2500.0,
+"lat": 53.0875941515,
+"lon": 70.2893127265,
+"east": 2499.9999,
+"north": -0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 2500.0,
+"lat": 53.0717124298,
+"lon": 70.2783743731,
+"east": 1767.7669,
+"north": -1767.7669
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 2500.0,
+"lat": 53.0651357039,
+"lon": 70.252,
+"east": -0.0,
+"north": -2499.9999
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 2500.0,
+"lat": 53.0717124298,
+"lon": 70.2256256269,
+"east": -1767.7669,
+"north": -1767.7669
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 2500.0,
+"lat": 53.0875941515,
+"lon": 70.2146872735,
+"east": -2499.9999,
+"north": -0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 2500.0,
+"lat": 53.1034816791,
+"lon": 70.2256061984,
+"east": -1767.7669,
+"north": 1767.7669
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 12000.0,
+"lat": 53.195427434,
+"lon": 70.252,
+"east": 0.0,
+"north": 11999.9929
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 12000.0,
+"lat": 53.1637781976,
+"lon": 70.3788677596,
+"east": 8485.2764,
+"north": 8485.2764
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 12000.0,
+"lat": 53.0874652508,
+"lon": 70.4311007305,
+"east": 11999.993,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 12000.0,
+"lat": 53.0112860698,
+"lon": 70.3784201264,
+"east": 8485.2764,
+"north": -8485.2764
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 12000.0,
+"lat": 52.9797706006,
+"lon": 70.252,
+"east": -0.0,
+"north": -11999.9929
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 12000.0,
+"lat": 53.0112860698,
+"lon": 70.1255798736,
+"east": -8485.2764,
+"north": -8485.2764
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 12000.0,
+"lat": 53.0874652508,
+"lon": 70.0728992695,
+"east": -11999.993,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 12000.0,
+"lat": 53.1637781976,
+"lon": 70.1251322404,
+"east": -8485.2764,
+"north": 8485.2764
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 50000.0,
+"lat": 53.5368680335,
+"lon": 70.252,
+"east": 0.0,
+"north": 49999.4876
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 50000.0,
+"lat": 53.404104054,
+"lon": 70.7835918976,
+"east": 35354.9781,
+"north": 35354.9772
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 50000.0,
+"lat": 53.0852606745,
+"lon": 70.9982276228,
+"east": 49999.4901,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 50000.0,
+"lat": 52.7687393481,
+"lon": 70.7758204126,
+"east": 35354.978,
+"north": -35354.9772
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 50000.0,
+"lat": 52.6382978444,
+"lon": 70.252,
+"east": 0.0,
+"north": -49999.4876
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 50000.0,
+"lat": 52.7687393481,
+"lon": 69.7281795874,
+"east": -35354.978,
+"north": -35354.9772
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 50000.0,
+"lat": 53.0852606745,
+"lon": 69.5057723772,
+"east": -49999.4901,
+"north": 0.0
+},
+{
+"origin": "kz_nature_burabay",
+"origin_lat": 53.0876,
+"origin_lon": 70.252,
+"distance": 50000.0,
+"lat": 53.404104054,
+"lon": 69.7204081024,
+"east": -35354.9781,
+"north": 35354.9772
+}
+]
