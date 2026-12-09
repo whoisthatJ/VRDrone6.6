@@ -132,3 +132,31 @@ Branch `track-expo-phase3`, version 1.5. What exists of each piece `EDU_PLAN.md`
 **What would reach the internet today:** packages `com.unity.services.multiplayer` and `com.unity.services.leaderboards` (and sign-in through them) when the user opens Online; the `unityanalytics` module is in the manifest; `m_EngineDiagnosticsEnabled: 1` in `UnityConnectSettings`. Analytics, crash and performance reporting are off. The school build has to drop these (F5).
 
 **This PC (the development machine):** Windows 10, i5-10300H, 16 GB, GeForce GTX 1650 Ti **and** Intel UHD (so the weak-PC check can be tried here), Python 3.11, .NET SDK 10, Docker with WSL 2, Edge. **Not installed:** QGroundControl, ffmpeg on the Windows path, Inno Setup (the installer script exists, the compiler does not), Excel or LibreOffice, a second PC.
+
+## Locations orientation (L0, 2026-12-09)
+Branch `track-expo-phase3`. Unity 6000.6.0f1, URP 17.6. Version 1.6. Plan: `LOCATIONS_PLAN.md`; TZ: `Docs/reference/LOCATIONS_TZ_ru.md`.
+The product is called **Ushqyr** (the plan says GateRush): namespaces are `Ushqyr.*`, menus `Ushqyr ▸ …`.
+
+| Area | Exists | Missing for the Locations plan |
+|---|---|---|
+| Projection | `Ushqyr.Track.Geo.GeoProjection` (WGS84 → local east/north through ECEF, double precision, with an inverse); tested in `GeoTests` | Height above sea level in the origin; the shared fixture file with the Python side (`geo/grgeo/projection.py`, written today from the same formulas) |
+| Map import | `OsmParser` (OSM XML), `GeoData`, `GeoDataAsset`, `GeoOverrides`, `GeoPreview`; editor `OsmImporter` for the Sphere District (one extract in `Assets/_Project/Data/Geo/SphereDistrict`) | A geodatabase per location in 200 m cells (schema 1); PBF reading is done by the Python tool, not in Unity |
+| City generation | Sphere District only: `CityGenerator`, `StreetscapeGenerator`, `HeroGenerators`, `PolyMesh`, `TrackFreezer`, `ImpostorBaker` | A general `LocationBuilder` with one generator per layer; style kits; terrain from elevation data; names on plates |
+| `LocationProfile` | `Ushqyr.Edu.LocationProfile` (format 1): a 3 m grid of ground, ceiling, tops, walls, reach, tall structures; made by the Location Analyzer (`EduLocationScanMenu`) by scanning a built scene | Geographic origin, height above sea level, air density, climate, road paths, water, map image; export from the geodatabase |
+| Quality presets | School PC (built-in graphics), Low, Medium, High, Ultra (`GraphicsQuality`) | Budgets per preset on a city |
+| Rendering | URP **Forward+** on all PC renderers; SRP Batcher on; GPU Resident Drawer **off** | The spike that measures it on a city |
+| Blender | Blender **3.3** in `C:\Program Files\Blender Foundation`; `Tools/Blender/quadgen.py` run headless for the quads | Landmark, tree and façade generators |
+| Languages | Unity Localization, kk / ru / en, sheets in `Localization/Text/*.tsv` | Names from map data; Kazakh letters on street plates |
+| Autopilot | `FlightAssist.GoTo`, the reference pilot of the Education Suite, bots on racing lines | A benchmark path per location |
+| Air density | One flight model; no height-dependent density yet | Density from the location's height |
+| MAVLink | `EduMavlink` with a home position | Real coordinates per location |
+
+**This PC for the plan:** Python 3.11.3 (a virtual environment in `geo/.venv` with osmium 4, shapely, pyproj, rasterio, numpy, overturemaps: all installed as ready-made Windows packages, no compiler), Blender 3.3, Git LFS 3.4, GTX 1650 Ti 4 GB + Intel UHD, 16 GB RAM. **Disk: 17 GB free of 954 GB; the plan asks for about 40 GB.** Enough for L0 and the pilot city; not for thirteen generated cities and their caches. The data hosts answer without an account: Geofabrik, the Copernicus DEM bucket, the WorldCover bucket, the canopy-height bucket, Wikidata.
+
+### L0 finished (10 December 2026)
+
+Report: `Docs/locations/L0_REPORT.md`. Added: `geo/` (the `grgeo` package's first two modules, the L0 measuring
+scripts in `geo/l0/`, `locations.yaml`, `sources.lock.json`, `requirements.txt`), `Docs/locations/` (coverage,
+13 proposal maps, rights register, L1 plan), seven spike reports in `Docs/spikes/`, `Docs/DATA_LICENSES.md`,
+`Tools/Blender/facades/panel_spike.py`, `Tools/Blender/landmarks/mass_spike.py`, and the editor-only
+`Assets/_Project/Editor/Geo/Spikes/CityPerfSpike.cs`. Nothing in the product changed; 539 tests pass.

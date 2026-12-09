@@ -1,0 +1,32 @@
+{
+ "panel5": {
+  "lod0_tris": 11004,
+  "size_m": [
+   76.8,
+   11.6,
+   15.2
+  ],
+  "atlas_px": [
+   2457,
+   1458
+  ],
+  "atlas_px_per_m": 32,
+  "lod1_tris": 10,
+  "lod2_tris": 10
+ },
+ "panel9": {
+  "lod0_tris": 12572,
+  "size_m": [
+   99.0,
+   12.6,
+   26.4
+  ],
+  "atlas_px": [
+   3168,
+   2532
+  ],
+  "atlas_px_per_m": 32,
+  "lod1_tris": 10,
+  "lod2_tris": 10
+ }
+}

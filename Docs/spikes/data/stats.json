@@ -1,0 +1,66 @@
+{
+ "centre": [
+  44.841451,
+  65.491146
+ ],
+ "osm": {
+  "buildings_in_ring": 8506,
+  "with_levels": 343,
+  "with_height": 0,
+  "typed": 308,
+  "median_area_m2": 141.6
+ },
+ "overture": {
+  "release": "2026-11-18.0",
+  "buildings_in_ring": 15627,
+  "by_source": {
+   "Microsoft ML Buildings": 7131,
+   "OpenStreetMap": 8496
+  },
+  "with_height": 0,
+  "with_floors": 346,
+  "matching_an_osm_building": 8492,
+  "not_in_osm": 7135,
+  "not_in_osm_over_150_m2": 532,
+  "seconds_to_compare": 3.3
+ },
+ "dem": {
+  "pixels": [
+   162,
+   228
+  ],
+  "seconds": 1.6,
+  "tiles": 1,
+  "min_m": 121.8,
+  "max_m": 143.2,
+  "std_m": 1.65
+ },
+ "worldcover": {
+  "pixels": [
+   539,
+   760
+  ],
+  "seconds": 1.6,
+  "tiles": 1,
+  "classes": {
+   "trees": 0.006,
+   "shrub": 0.154,
+   "grass": 0.023,
+   "crop": 0.018,
+   "built": 0.654,
+   "bare": 0.114,
+   "water": 0.032,
+   "wetland": 0.0
+  }
+ },
+ "canopy": {
+  "pixels": [
+   5904,
+   5904
+  ],
+  "seconds": 8.4,
+  "tiles": 1,
+  "max_m": 32.0,
+  "share_over_3m": 0.0509
+ }
+}

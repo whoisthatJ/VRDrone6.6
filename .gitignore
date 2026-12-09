@@ -130,3 +130,9 @@ InitTestScene*.unity*
 
 # Copies kept while the school build is made (Tools/Edu/school_manifest.py)
 /Packages/*.full
+
+# Locations (LOCATIONS_PLAN.md D5): downloads, the Python environment, generated meshes
+/geo/cache/
+/geo/.venv/
+/Assets/_Project/Locations/*/Generated/
+/Assets/_Project/Locations/*/Generated.meta

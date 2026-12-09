@@ -1,0 +1,1238 @@
+# Written by geo/l0/coverage.py from geo/locations.seed.yaml and the map extract. Do not edit by hand:
+# change the seed file or the PICKS table and run the script again.
+schema: 1
+status: 'proposal: exact coordinates from the map, Core outlines placed by rule; waits for the customer'
+extract: kazakhstan-261209.osm.pbf
+defaults:
+  city:
+    core_min_area_km2: 1.0
+    ring_radius_m: 2500
+    far_radius_m: 12000
+    ceiling_agl_m: 500
+  nature:
+    hero_size_m:
+    - 2000
+    - 2000
+    ring_radius_m: 10000
+    far_radius_m: 50000
+    ceiling_agl_m: 1500
+locations:
+- id: kz_kyzylorda_centre
+  kind: city
+  name:
+    kk: Қызылорда
+    ru: Кызылорда
+    en: Kyzylorda
+  centre:
+    lat: 44.841451
+    lon: 65.491146
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 1.103
+    outline:
+    - - 44.836727
+      - 65.497786
+    - - 44.846175
+      - 65.497787
+    - - 44.846175
+      - 65.484505
+    - - 44.836727
+      - 65.484506
+  ring_radius_m: 2500
+  landmarks:
+  - ru: Мечеть Айтбая
+    en: Aitbay mosque
+    tier: A
+    rights: old
+    match: missing
+    map_id: null
+    note: No mosque of this name, and no mosque building at all, is mapped within 2 km of the centre. The nearest object tagged as a mosque (osm:w1162261946, unnamed,
+      2.2 km east) is unverified.
+  - ru: Железнодорожный вокзал
+    en: Railway station
+    tier: A
+    rights: old
+    match: found
+    map_id: osm:w452054205
+    lat: 44.8545117
+    lon: 65.495116
+    map_name: Кызылорда
+    zone: island
+    note: Building outline, tagged train_station.
+  - ru: Центральная площадь
+    en: Central Square
+    tier: B
+    rights: unknown
+    match: missing
+    map_id: null
+    note: No square is mapped. The city place node stands 150 m from the theatre.
+  - ru: Набережная Сырдарьи и мосты
+    en: Syr Darya embankment and bridges
+    tier: B
+    rights: unknown
+    match: missing
+    map_id: null
+    note: The river is mapped; no embankment or promenade is.
+  - ru: Памятник Коркыт ата
+    en: Korkyt Ata monument
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:w216733351
+    lat: 44.8386932
+    lon: 65.4882837
+    map_name: Korkyt Ata monument
+    zone: core
+    note: Inside Korkyt Ata park, 1.5 km south-west of the seed point.
+  - ru: Драмтеатр им. Н. Бекежанова
+    en: Bekezhanov drama theatre
+    tier: B
+    rights: unknown
+    match: candidate
+    map_id: osm:w216733354
+    lat: 44.8427429
+    lon: 65.5057415
+    map_name: Областной театр
+    zone: island
+    note: Mapped only as "Regional theatre".
+  - ru: Областной музей (ул. Ауэзова, 20)
+    en: Regional museum
+    tier: C
+    rights: unknown
+    match: found
+    map_id: osm:n5707416809
+    lat: 44.8430603
+    lon: 65.4961698
+    map_name: Историко-краеведческий музей
+    zone: core
+    note: A point, no building outline linked.
+  - ru: Городской парк
+    en: City park
+    tier: C
+    rights: unknown
+    match: found
+    map_id: osm:w216750484
+    lat: 44.8450431
+    lon: 65.4907015
+    map_name: Городской парк
+    zone: core
+- id: kz_astana_nurzhol
+  kind: city
+  name:
+    kk: Астана
+    ru: Астана
+    en: Astana
+  centre:
+    lat: 51.129195
+    lon: 71.425018
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 1.594
+    outline:
+    - - 51.128071
+      - 71.44716
+    - - 51.123541
+      - 71.445333
+    - - 51.130314
+      - 71.402875
+    - - 51.134845
+      - 71.404699
+  ring_radius_m: 2500
+  landmarks:
+  - ru: Монумент «Байтерек»
+    en: Baiterek tower
+    tier: A
+    rights: modern
+    match: found
+    map_id: osm:w230401645
+    lat: 51.1282903
+    lon: 71.4304544
+    map_name: Бәйтерек
+    zone: core
+    wikidata: Q804210
+  - ru: Хан Шатыр
+    en: Khan Shatyr
+    tier: A
+    rights: modern
+    match: found
+    map_id: osm:w460703779
+    lat: 51.1325792
+    lon: 71.4037871
+    map_name: Хан Шатыр
+    zone: island
+    wikidata: Q671484
+  - ru: Акорда
+    en: Ak Orda
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:w166198046
+    lat: 51.1258061
+    lon: 71.4462471
+    map_name: Ақорда резиденциясы
+    zone: island
+    wikidata: Q413579
+  - ru: Мечеть Нур-Астана
+    en: Nur-Astana mosque
+    tier: B
+    rights: modern
+    match: candidate
+    map_id: osm:n14318817912
+    lat: 51.1252386
+    lon: 71.4146051
+    map_name: Әбу Насыр әл-Фараби мешіті
+    zone: island
+    note: Mapped under the name of Abu Nasr al-Farabi, where the Nur-Astana mosque is expected. A point, no outline linked.
+  - ru: Концертный зал «Казахстан»
+    en: Kazakhstan Central Concert Hall
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:w1460537088
+    lat: 51.1227575
+    lon: 71.4416546
+    map_name: Astana Musical
+    zone: island
+    wikidata: Q573362
+  - ru: Две золотые башни у Акорды
+    en: Two golden towers framing Ak Orda
+    tier: B
+    rights: modern
+    match: candidate
+    map_id: osm:w263617851
+    lat: 51.12747
+    lon: 71.4397793
+    map_name: Алтын Орда
+    zone: core
+    note: '"Altyn Orda", 22 floors; only one of the pair matched.'
+  - ru: Здание «КазМунайГаз» с аркой
+    en: KazMunayGas building with the arch
+    tier: B
+    rights: modern
+    match: candidate
+    map_id: osm:n14092488634
+    lat: 51.13492
+    lon: 71.414864
+    map_name: КазМунайГаз
+    zone: island
+    note: A point named KazMunayGas at the west end of the boulevard.
+  - ru: ЖК «Северное сияние»
+    en: Northern Lights towers
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:w230358850
+    lat: 51.1282567
+    lon: 71.4219415
+    map_name: '"Северное Cияние" ТҮК'
+    zone: core
+    note: Four outlines (three towers and the base).
+  - ru: Фонтаны и скульптуры бульвара
+    en: Boulevard fountains and sculptures
+    tier: C
+    rights: modern
+    match: found
+    map_id: osm:w258753491
+    lat: 51.1275412
+    lon: 71.4352593
+    map_name: Әнші субұрқақтар
+    zone: core
+    note: The singing fountain; other sculptures not matched.
+- id: kz_almaty_centre
+  kind: city
+  name:
+    kk: Алматы
+    ru: Алматы
+    en: Almaty
+  centre:
+    lat: 43.24335
+    lon: 76.958116
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 1.103
+    outline:
+    - - 43.238624
+      - 76.96458
+    - - 43.248075
+      - 76.964581
+    - - 43.248075
+      - 76.951651
+    - - 43.238624
+      - 76.951652
+  ring_radius_m: 2500
+  landmarks:
+  - ru: Гостиница «Казахстан»
+    en: Hotel Kazakhstan
+    tier: A
+    rights: soviet
+    match: found
+    map_id: osm:n11224254312
+    lat: 43.244809
+    lon: 76.9567038
+    map_name: Қазақстан Қонақ Үйі
+    zone: core
+    note: A point; the building outline is to be linked in L1.
+  - ru: Дворец Республики
+    en: Palace of the Republic
+    tier: B
+    rights: soviet
+    match: found
+    map_id: osm:w53280121
+    lat: 43.2433511
+    lon: 76.9594456
+    map_name: Республика Сарайы
+    zone: core
+    wikidata: Q2047375
+  - ru: Площадь и памятник Абая
+    en: Abay Square and monument
+    tier: B
+    rights: soviet
+    match: found
+    map_id: osm:w1044463462
+    lat: 43.2429773
+    lon: 76.9579645
+    map_name: Абай алаңы
+    zone: core
+    wikidata: Q12526202
+    note: 'Monument: osm:n2420909713.'
+  - ru: Канатная дорога на Кок-Тобе
+    en: Kok-Tobe cable car
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:w51155893
+    lat: 43.2423486
+    lon: 76.958924
+    map_name: Көк-төбеге апаратын аспалы жол
+    zone: core
+    note: Lower station; the line is osm:w24039731.
+  - ru: Монумент Независимости, площадь Республики
+    en: Independence Monument, Republic Square
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:w334078355
+    lat: 43.2385618
+    lon: 76.9454185
+    map_name: Қазақстанның Тәуелсіздік Монументі
+    zone: island
+    note: 'Square: osm:w597984193.'
+  - ru: Центральный государственный музей
+    en: Central State Museum
+    tier: B
+    rights: soviet
+    match: found
+    map_id: osm:w444574821
+    lat: 43.2358909
+    lon: 76.9507516
+    map_name: Қазақстан Республикасының Мемлекеттік Орталық Мұражайы
+    zone: island
+    wikidata: Q190456
+  - ru: Телебашня Кок-Тобе
+    en: Kok-Tobe TV tower
+    tier: A
+    rights: soviet
+    match: found
+    map_id: osm:n12220661357
+    lat: 43.2287064
+    lon: 76.9763131
+    map_name: '"Көк-Төбе" теледидар мұнарасы'
+    zone: island
+    wikidata: Q960515
+    note: 'A point, 2.4 km from the seed: an island.'
+- id: kz_shymkent_centre
+  kind: city
+  name:
+    kk: Шымкент
+    ru: Шымкент
+    en: Shymkent
+  centre:
+    lat: 42.307997
+    lon: 69.59849
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 1.103
+    outline:
+    - - 42.30327
+      - 69.604857
+    - - 42.312723
+      - 69.604858
+    - - 42.312723
+      - 69.592122
+    - - 42.30327
+      - 69.592123
+  ring_radius_m: 2500
+  landmarks:
+  - ru: Площадь Ордабасы и монумент
+    en: Ordabasy Square and monument
+    tier: A
+    rights: modern
+    match: candidate
+    map_id: osm:w117814930
+    lat: 42.3104935
+    lon: 69.6002022
+    map_name: Ордабасы
+    zone: core
+    note: An area named "Ordabasy" with no type tag.
+  - ru: Комплекс «Шымқала» (цитадель)
+    en: Shymkala citadel complex
+    tier: A
+    rights: modern
+    match: found
+    map_id: osm:n6723509585
+    lat: 42.3065036
+    lon: 69.5947724
+    map_name: Шымкент қамалы
+    zone: core
+    note: 'A point: "Shymkent old town site".'
+  - ru: Парк Независимости, монумент «Шанырак»
+    en: Independence Park, Shanyrak monument
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:w1385590235
+    lat: 42.3065158
+    lon: 69.600329
+    map_name: Тәуелсіздік саябағы
+    zone: core
+    note: 'Monument "Altyn Shanyrak": osm:w169310317.'
+  - ru: Арбат
+    en: Arbat pedestrian street
+    tier: B
+    rights: unknown
+    match: found
+    map_id: osm:n1476506563
+    lat: 42.3195928
+    lon: 69.5847477
+    map_name: Аллея Арбат
+    zone: island
+    note: A point.
+  - ru: Площадь Аль-Фараби
+    en: Al-Farabi Square
+    tier: B
+    rights: unknown
+    match: found
+    map_id: osm:w132442864
+    lat: 42.3156653
+    lon: 69.5879072
+    map_name: площадь Аль-Фараби
+    zone: island
+  - ru: Монумент «Байдибек би»
+    en: Baidibek Bi monument
+    tier: A
+    rights: modern
+    match: found
+    map_id: osm:n2619610870
+    lat: 42.3872291
+    lon: 69.6277773
+    map_name: Бәйдібек би ескерткіші
+    zone: beyond the Ring
+    note: '8.4 km from the seed point: beyond the Ring, so an island in the Far zone or a second Core.'
+- id: kz_karaganda_centre
+  kind: city
+  name:
+    kk: Қарағанды
+    ru: Караганда
+    en: Karaganda
+  centre:
+    lat: 49.805393
+    lon: 73.081246
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 1.103
+    outline:
+    - - 49.800673
+      - 73.088539
+    - - 49.810113
+      - 73.08854
+    - - 49.810113
+      - 73.073952
+    - - 49.800673
+      - 73.073953
+  ring_radius_m: 2500
+  landmarks:
+  - ru: Дворец культуры горняков
+    en: Miners' Palace of Culture
+    tier: A
+    rights: soviet
+    match: found
+    map_id: osm:n984747882
+    lat: 49.8094586
+    lon: 73.0840354
+    map_name: Дворец культуры горняков
+    zone: core
+    note: A point.
+  - ru: Монумент «Шахтёрская слава»
+    en: Miner's Glory monument
+    tier: A
+    rights: soviet
+    match: found
+    map_id: osm:n739825968
+    lat: 49.8090293
+    lon: 73.0826613
+    map_name: Кеншілер даңқы монументі
+    zone: core
+    wikidata: Q16431639
+  - ru: Центральный парк с озером
+    en: Central Park with the lake
+    tier: B
+    rights: unknown
+    match: found
+    map_id: osm:w71245565
+    lat: 49.8014497
+    lon: 73.074549
+    map_name: Орталық саябақ
+    zone: core
+  - ru: Гостиница «Караганда»
+    en: Karaganda hotel
+    tier: B
+    rights: soviet
+    match: found
+    map_id: osm:n2102325399
+    lat: 49.8009914
+    lon: 73.0895921
+    map_name: Гостиница "Караганда"
+    zone: island
+    note: A point.
+  - ru: Стела Независимости
+    en: Independence Stele
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:n738468485
+    lat: 49.8070589
+    lon: 73.0861773
+    map_name: Стелла независимости
+    zone: core
+- id: kz_aktobe_centre
+  kind: city
+  name:
+    kk: Ақтөбе
+    ru: Актобе
+    en: Aktobe
+  centre:
+    lat: 50.284943
+    lon: 57.189643
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 1.103
+    outline:
+    - - 50.280223
+      - 57.197009
+    - - 50.289663
+      - 57.19701
+    - - 50.289663
+      - 57.182276
+    - - 50.280223
+      - 57.182277
+  ring_radius_m: 2500
+  landmarks:
+  - ru: Мечеть «Нур Гасыр»
+    en: Nur Gasyr mosque
+    tier: A
+    rights: modern
+    match: found
+    map_id: osm:w1450644503
+    lat: 50.2818345
+    lon: 57.1890649
+    map_name: Нұр Ғасыр мешіті
+    zone: core
+    wikidata: Q13668724
+  - ru: Свято-Никольский собор
+    en: St Nicholas Cathedral
+    tier: A
+    rights: modern
+    match: found
+    map_id: osm:w1451577783
+    lat: 50.2869965
+    lon: 57.1924066
+    map_name: Қасиетті Николай кафедралды соборы
+    zone: core
+    wikidata: Q1991322
+  - ru: Ансамбль «Шанырак», бульвар Единства и Согласия
+    en: Shanyrak ensemble, Unity and Accord boulevard
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:w1464071876
+    lat: 50.2844033
+    lon: 57.1912854
+    map_name: Бірлік және Келісім сулы-жасыл бульвары
+    zone: core
+    wikidata: Q21659412
+    note: The boulevard; the ensemble itself not matched.
+  - ru: Парк им. Первого Президента с фонтаном
+    en: First President's Park with the fountain
+    tier: B
+    rights: unknown
+    match: found
+    map_id: osm:w1462090795
+    lat: 50.2867961
+    lon: 57.1854262
+    map_name: Қазақстан Республикасының Тұңғыш Президенті атындағы саябақ
+    zone: core
+    wikidata: Q16684907
+- id: kz_aktau_seafront
+  kind: city
+  name:
+    kk: Ақтау
+    ru: Актау
+    en: Aktau
+  centre:
+    lat: 43.6509
+    lon: 51.153183
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 1.103
+    outline:
+    - - 43.646175
+      - 51.15969
+    - - 43.655625
+      - 51.159691
+    - - 43.655625
+      - 51.146675
+    - - 43.646175
+      - 51.146676
+  ring_radius_m: 2500
+  landmarks:
+  - ru: Маяк «Меловой» на крыше жилого дома (4 мкр)
+    en: Melovoy lighthouse on an apartment block roof
+    tier: A
+    rights: soviet
+    match: candidate
+    map_id: osm:w415281226
+    lat: 43.6363599
+    lon: 51.1616876
+    map_name: Маяк
+    zone: island
+    note: A one-floor outline named "Lighthouse", 1.5 km south of the seed. The apartment block under it is not identified.
+  - ru: Скальная тропа и берег
+    en: Rock Trail and the shore cliffs
+    tier: A
+    rights: natural
+    match: found
+    map_id: osm:n9767756717
+    lat: 43.6261238
+    lon: 51.1665245
+    map_name: Скальная тропа
+    zone: beyond the Ring
+    note: 'A point, 2.7 km from the seed: outside a 1 km Core around the centre.'
+  - ru: Вечный огонь
+    en: Eternal Flame memorial
+    tier: B
+    rights: soviet
+    match: found
+    map_id: osm:w336805473
+    lat: 43.6471703
+    lon: 51.1567945
+    map_name: ''
+    zone: core
+  - ru: Площадь Ынтымак, памятник Курмангазы
+    en: Yntymak Square, Kurmangazy monument
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:w414848845
+    lat: 43.654472
+    lon: 51.1495437
+    map_name: площадь Ынтымак
+    zone: core
+    note: The square; the monument not matched.
+  - ru: Самолёт МиГ-21
+    en: MiG-21 monument
+    tier: C
+    rights: unknown
+    match: missing
+    map_id: null
+    note: Not mapped under any name tried.
+  - ru: Памятник Тарасу Шевченко
+    en: Taras Shevchenko monument
+    tier: C
+    rights: soviet
+    match: found
+    map_id: osm:n4163499839
+    lat: 43.6357393
+    lon: 51.1582815
+    map_name: Тарасу Шевченко
+    zone: island
+    wikidata: Q30887703
+- id: kz_oskemen_strelka
+  kind: city
+  name:
+    kk: Өскемен
+    ru: Усть-Каменогорск
+    en: Oskemen (Ust-Kamenogorsk)
+  centre:
+    lat: 49.946403
+    lon: 82.598158
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 1.103
+    outline:
+    - - 49.941683
+      - 82.605472
+    - - 49.951123
+      - 82.605473
+    - - 49.951123
+      - 82.590843
+    - - 49.941683
+      - 82.590844
+  ring_radius_m: 2500
+  landmarks:
+  - ru: 'Стрелка: мемориал «Победа» со стелой'
+    en: 'Strelka: Victory memorial with the stele'
+    tier: A
+    rights: soviet
+    match: candidate
+    map_id: osm:n528535687
+    lat: 49.9477939
+    lon: 82.5949539
+    map_name: Стрелка
+    zone: core
+    note: Only the district point "Strelka"; the memorial is not mapped by name.
+  - ru: Набережная им. Славского
+    en: Slavsky embankment
+    tier: B
+    rights: unknown
+    match: candidate
+    map_id: osm:n3212991865
+    lat: 49.9448408
+    lon: 82.6031182
+    map_name: Славскому
+    zone: core
+    note: The memorial to Slavsky; the embankment is not mapped by name.
+  - ru: Площадь Республики
+    en: Republic Square
+    tier: B
+    rights: unknown
+    match: found
+    map_id: osm:w47859054
+    lat: 49.9476726
+    lon: 82.6297659
+    map_name: Республика Алаңы
+    zone: island
+  - ru: Парк «Жастар» с этнодеревней
+    en: Zhastar park with the ethnographic village
+    tier: B
+    rights: unknown
+    match: candidate
+    map_id: osm:w47859102
+    lat: 49.9470008
+    lon: 82.6192167
+    map_name: Этнографический музей
+    zone: island
+    note: The ethnographic museum; no park named Zhastar found.
+  - ru: Городская мечеть с голубым куполом
+    en: City mosque with the blue dome
+    tier: B
+    rights: modern
+    match: candidate
+    map_id: osm:w221358977
+    lat: 49.9315614
+    lon: 82.6180895
+    map_name: Халифа Алтай атындағы Мешіт
+    zone: island
+    note: Khalifa Altay mosque; another mosque (osm:w397388086) is as near.
+  - ru: Дворец культуры металлургов
+    en: Metallurgists' Palace of Culture
+    tier: B
+    rights: soviet
+    match: missing
+    map_id: null
+    note: Not mapped under any name tried.
+- id: kz_pavlodar_embankment
+  kind: city
+  name:
+    kk: Павлодар
+    ru: Павлодар
+    en: Pavlodar
+  centre:
+    lat: 52.2865
+    lon: 76.9622
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 1.103
+    outline:
+    - - 52.281782
+      - 76.969893
+    - - 52.291218
+      - 76.969894
+    - - 52.291218
+      - 76.954506
+    - - 52.281782
+      - 76.954507
+  ring_radius_m: 2500
+  landmarks:
+  - ru: Мечеть им. Машхура Жусупа
+    en: Mashkhur Zhusup mosque
+    tier: A
+    rights: modern
+    match: found
+    map_id: osm:w230503203
+    lat: 52.2864773
+    lon: 76.9622759
+    map_name: Мәшһүр Жүсіп мешіті
+    zone: core
+    wikidata: Q1907069
+  - ru: Благовещенский кафедральный собор
+    en: Annunciation Cathedral
+    tier: A
+    rights: modern
+    match: found
+    map_id: osm:w44639683
+    lat: 52.2958583
+    lon: 76.928264
+    map_name: Благовещенск Шіркеуі
+    zone: beyond the Ring
+    wikidata: Q1078094
+    note: '2.5 km from the mosque: one of the two is an island.'
+  - ru: 'Набережная Иртыша: центральная аллея, лестницы, фонтаны'
+    en: 'Irtysh embankment: central alley, stairs, fountains'
+    tier: B
+    rights: unknown
+    match: missing
+    map_id: null
+    note: The river is mapped; the embankment is not named.
+  - ru: Купеческие дома старого центра
+    en: Merchant houses of the old centre
+    tier: B
+    rights: old
+    match: candidate
+    map_id: osm:w786606129
+    lat: 52.2723796
+    lon: 76.9398254
+    map_name: Д. П. Багаевтың музей-үйі
+    zone: island
+    wikidata: Q118352588
+    note: The Bagaev house-museum, one of the old houses.
+  - ru: Обелиск Славы
+    en: Obelisk of Glory
+    tier: C
+    rights: soviet
+    match: found
+    map_id: osm:n3608775783
+    lat: 52.2857542
+    lon: 76.9449809
+    map_name: Обелиск славы
+    zone: island
+- id: kz_turkistan_azret_sultan
+  kind: city
+  name:
+    kk: Түркістан
+    ru: Туркестан
+    en: Turkistan
+  centre:
+    lat: 43.29725
+    lon: 68.271316
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 1.103
+    outline:
+    - - 43.292524
+      - 68.277785
+    - - 43.301975
+      - 68.277786
+    - - 43.301975
+      - 68.264846
+    - - 43.292524
+      - 68.264847
+  ring_radius_m: 2500
+  landmarks:
+  - ru: Мавзолей Ходжи Ахмеда Ясави
+    en: Mausoleum of Khoja Ahmed Yasawi
+    tier: A
+    rights: old
+    match: found
+    map_id: osm:w117854803
+    lat: 43.2976127
+    lon: 68.2711535
+    map_name: Қожа Ахмет Ясауи кесенесі
+    zone: core
+    wikidata: Q46069
+  - ru: Крепостные стены цитадели
+    en: Citadel walls
+    tier: A
+    rights: old
+    match: missing
+    map_id: null
+    note: Not mapped under any name tried.
+  - ru: Мавзолей Рабии Султан Бегим
+    en: Rabia Sultan Begim mausoleum
+    tier: B
+    rights: old
+    match: found
+    map_id: osm:n1326669060
+    lat: 43.2969905
+    lon: 68.2718816
+    map_name: Рабиғи Сұлтан Бегім кесенесі
+    zone: core
+    note: A point.
+  - ru: Мавзолей Есим-хана
+    en: Yesim Khan mausoleum
+    tier: C
+    rights: old
+    match: found
+    map_id: osm:n12805962299
+    lat: 43.2972769
+    lon: 68.2712557
+    map_name: Есім Хан кесенесі
+    zone: core
+    note: A point.
+  - ru: Подземная мечеть Хильвет
+    en: Hilvet underground mosque
+    tier: C
+    rights: old
+    match: found
+    map_id: osm:n936795464
+    lat: 43.2960734
+    lon: 68.2709186
+    map_name: Қылует жерастындағы мешіті
+    zone: core
+    note: A point.
+  - ru: Городище Культобе
+    en: Kultobe settlement site
+    tier: C
+    rights: old
+    match: missing
+    map_id: null
+    note: Not mapped under any name tried.
+  - ru: Комплекс «Караван-сарай»
+    en: Karavan-Saray complex
+    tier: B
+    rights: modern
+    match: found
+    map_id: osm:n10570397858
+    lat: 43.2926072
+    lon: 68.286229
+    map_name: Караван Сарай
+    zone: island
+    note: A point, 1.4 km east.
+- id: kz_nature_charyn
+  kind: nature
+  name:
+    kk: Шарын шатқалы
+    ru: Чарынский каньон
+    en: Charyn Canyon
+  centre:
+    lat: 43.3527
+    lon: 79.070749
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 4.0
+    outline:
+    - - 43.343698
+      - 79.083082
+    - - 43.3617
+      - 79.083085
+    - - 43.3617
+      - 79.058413
+    - - 43.343698
+      - 79.058416
+  ring_radius_m: 5000
+  landmarks:
+  - ru: Башни и стены Долины замков
+    en: Towers and walls of the Valley of Castles
+    tier: A
+    rights: natural
+    match: found
+    map_id: osm:w597165208
+    lat: 43.3530597
+    lon: 79.0644772
+    map_name: Қорғандар алқабы
+    zone: core
+    note: The valley as a line, 1.3 km from the seed point.
+  - ru: Тропа по дну до реки Чарын
+    en: Valley-floor trail down to the Charyn river
+    tier: B
+    rights: natural
+    match: candidate
+    map_id: osm:n254028994
+    lat: 43.3517447
+    lon: 79.0805864
+    map_name: Площадка у реки
+    zone: core
+    note: The viewpoint "by the river" at the trail's end.
+- id: kz_nature_burabay
+  kind: nature
+  name:
+    kk: Бурабай
+    ru: Бурабай (Боровое)
+    en: Burabay
+  centre:
+    lat: 53.087634
+    lon: 70.251642
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 4.0
+    outline:
+    - - 53.078647
+      - 70.266564
+    - - 53.096619
+      - 70.26657
+    - - 53.096619
+      - 70.236714
+    - - 53.078647
+      - 70.23672
+  ring_radius_m: 5000
+  landmarks:
+  - ru: Скала Жумбактас
+    en: Zhumbaktas rock island
+    tier: A
+    rights: natural
+    match: found
+    map_id: osm:n3054462312
+    lat: 53.0874248
+    lon: 70.2519409
+    map_name: Жұмбақтас аралы
+    zone: core
+  - ru: Гора Окжетпес
+    en: Okzhetpes cliff
+    tier: A
+    rights: natural
+    match: found
+    map_id: osm:n915453717
+    lat: 53.086923
+    lon: 70.2467684
+    map_name: Оқжетпес тауы
+    zone: core
+  - ru: Гора Болектау (смотровая)
+    en: Bolektau viewpoint hill
+    tier: B
+    rights: natural
+    match: found
+    map_id: osm:n494779360
+    lat: 53.0894034
+    lon: 70.2593883
+    map_name: Болектау
+    zone: core
+- id: kz_nature_ile_alatau
+  kind: nature
+  name:
+    kk: Іле Алатауы
+    ru: Иле-Алатау
+    en: Ile-Alatau
+  centre:
+    lat: 43.056451
+    lon: 76.985614
+    approx: false
+    from: centroid of the proposed Core
+  core:
+    area_km2: 4.0
+    outline:
+    - - 43.047449
+      - 76.997887
+    - - 43.065452
+      - 76.997891
+    - - 43.065452
+      - 76.973337
+    - - 43.047449
+      - 76.973341
+  ring_radius_m: 5000
+  landmarks:
+  - ru: Озеро и плотина
+    en: The lake and its dam
+    tier: A
+    rights: natural
+    match: candidate
+    map_id: osm:w230016459
+    lat: 43.056474
+    lon: 76.9856
+    map_name: Водосброс Большого Алмаатинского озера
+    zone: core
+    note: The lake's spillway; the lake outline has no name on the map.
+  - ru: Пик над озером
+    en: The peak above the lake
+    tier: A
+    rights: natural
+    match: found
+    map_id: osm:n1740533443
+    lat: 43.0552907
+    lon: 76.933592
+    map_name: Үлкен Алматы
+    zone: island
+    wikidata: Q16431929
+    note: 'Big Almaty Peak, 4.2 km west of the lake: in the Ring, not in the hero area.'
+not_found:
+- location: kz_kyzylorda_centre
+  landmark: Aitbay mosque
+  state: missing
+  note: No mosque of this name, and no mosque building at all, is mapped within 2 km of the centre. The nearest object tagged as a mosque (osm:w1162261946, unnamed,
+    2.2 km east) is unverified.
+- location: kz_kyzylorda_centre
+  landmark: Central Square
+  state: missing
+  note: No square is mapped. The city place node stands 150 m from the theatre.
+- location: kz_kyzylorda_centre
+  landmark: Syr Darya embankment and bridges
+  state: missing
+  note: The river is mapped; no embankment or promenade is.
+- location: kz_kyzylorda_centre
+  landmark: Bekezhanov drama theatre
+  state: candidate
+  note: Mapped only as "Regional theatre".
+- location: kz_astana_nurzhol
+  landmark: Nur-Astana mosque
+  state: candidate
+  note: Mapped under the name of Abu Nasr al-Farabi, where the Nur-Astana mosque is expected. A point, no outline linked.
+- location: kz_astana_nurzhol
+  landmark: Two golden towers framing Ak Orda
+  state: candidate
+  note: '"Altyn Orda", 22 floors; only one of the pair matched.'
+- location: kz_astana_nurzhol
+  landmark: KazMunayGas building with the arch
+  state: candidate
+  note: A point named KazMunayGas at the west end of the boulevard.
+- location: kz_shymkent_centre
+  landmark: Ordabasy Square and monument
+  state: candidate
+  note: An area named "Ordabasy" with no type tag.
+- location: kz_aktau_seafront
+  landmark: Melovoy lighthouse on an apartment block roof
+  state: candidate
+  note: A one-floor outline named "Lighthouse", 1.5 km south of the seed. The apartment block under it is not identified.
+- location: kz_aktau_seafront
+  landmark: MiG-21 monument
+  state: missing
+  note: Not mapped under any name tried.
+- location: kz_oskemen_strelka
+  landmark: 'Strelka: Victory memorial with the stele'
+  state: candidate
+  note: Only the district point "Strelka"; the memorial is not mapped by name.
+- location: kz_oskemen_strelka
+  landmark: Slavsky embankment
+  state: candidate
+  note: The memorial to Slavsky; the embankment is not mapped by name.
+- location: kz_oskemen_strelka
+  landmark: Zhastar park with the ethnographic village
+  state: candidate
+  note: The ethnographic museum; no park named Zhastar found.
+- location: kz_oskemen_strelka
+  landmark: City mosque with the blue dome
+  state: candidate
+  note: Khalifa Altay mosque; another mosque (osm:w397388086) is as near.
+- location: kz_oskemen_strelka
+  landmark: Metallurgists' Palace of Culture
+  state: missing
+  note: Not mapped under any name tried.
+- location: kz_pavlodar_embankment
+  landmark: 'Irtysh embankment: central alley, stairs, fountains'
+  state: missing
+  note: The river is mapped; the embankment is not named.
+- location: kz_pavlodar_embankment
+  landmark: Merchant houses of the old centre
+  state: candidate
+  note: The Bagaev house-museum, one of the old houses.
+- location: kz_turkistan_azret_sultan
+  landmark: Citadel walls
+  state: missing
+  note: Not mapped under any name tried.
+- location: kz_turkistan_azret_sultan
+  landmark: Kultobe settlement site
+  state: missing
+  note: Not mapped under any name tried.
+- location: kz_nature_charyn
+  landmark: Valley-floor trail down to the Charyn river
+  state: candidate
+  note: The viewpoint "by the river" at the trail's end.
+- location: kz_nature_ile_alatau
+  landmark: The lake and its dam
+  state: candidate
+  note: The lake's spillway; the lake outline has no name on the map.
+alternates:
+  cities:
+  - ru: Атырау
+    map_name: Атырау
+    centre:
+      lat: 47.1067183
+      lon: 51.9138976
+      approx: false
+      from: the map's city point
+  - ru: Семей
+    map_name: Семей
+    centre:
+      lat: 50.404377
+      lon: 80.2496637
+      approx: false
+      from: the map's city point
+  - ru: Тараз
+    map_name: Тараз
+    centre:
+      lat: 42.9015945
+      lon: 71.3769302
+      approx: false
+      from: the map's city point
+  - ru: Костанай
+    map_name: Қостанай
+    centre:
+      lat: 53.2146604
+      lon: 63.632607
+      approx: false
+      from: the map's city point
+  - ru: Уральск
+    map_name: Орал
+    centre:
+      lat: 51.2040697
+      lon: 51.3707863
+      approx: false
+      from: the map's city point
+  - ru: Петропавловск
+    map_name: Петропавл
+    centre:
+      lat: 54.8668104
+      lon: 69.1334984
+      approx: false
+      from: the map's city point
+  - ru: Талдыкорган
+    map_name: Талдықорған
+    centre:
+      lat: 45.0177188
+      lon: 78.3820494
+      approx: false
+      from: the map's city point
+  - ru: Кокшетау
+    map_name: Көкшетау
+    centre:
+      lat: 53.2852054
+      lon: 69.3814676
+      approx: false
+      from: the map's city point
+  - ru: Жезказган
+    map_name: Жезқазған
+    centre:
+      lat: 47.80434
+      lon: 67.7145674
+      approx: false
+      from: the map's city point
+  - ru: Темиртау
+    map_name: Теміртау
+    centre:
+      lat: 50.0587825
+      lon: 72.9535681
+      approx: false
+      from: the map's city point
+  - ru: Экибастуз
+    map_name: Екібастұз
+    centre:
+      lat: 51.7275817
+      lon: 75.3288511
+      approx: false
+      from: the map's city point
+  nature:
+  - Бозжыра (Мангистау)
+  - Кольсайские озёра и Каинды
+  - Алтын-Эмель (Поющий бархан)
+  - Баянаул
+  - Катон-Карагай
+  - Аральское море (бывшее дно)

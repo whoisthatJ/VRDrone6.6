@@ -1,0 +1,208 @@
+{
+ "charyn": {
+  "hero_2x2km": {
+   "samples": [
+    65,
+    89
+   ],
+   "cell_m": [
+    22.5,
+    30.9
+   ],
+   "min_m": 898.1,
+   "max_m": 1195.1,
+   "relief_m": 297.0,
+   "slope_over_45deg_share": 0.0356,
+   "max_slope_deg": 61.5,
+   "tiles": [
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E079_00_DEM/Copernicus_DSM_COG_10_N43_00_E079_00_DEM.tif"
+   ]
+  },
+  "ring_20x20km": {
+   "samples": [
+    647,
+    889
+   ],
+   "cell_m": [
+    22.5,
+    30.9
+   ],
+   "min_m": 837.5,
+   "max_m": 1512.8,
+   "relief_m": 675.4,
+   "slope_over_45deg_share": 0.0031,
+   "max_slope_deg": 64.4,
+   "tiles": [
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E078_00_DEM/Copernicus_DSM_COG_10_N43_00_E078_00_DEM.tif",
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E079_00_DEM/Copernicus_DSM_COG_10_N43_00_E079_00_DEM.tif"
+   ]
+  },
+  "canopy": {
+   "px": [
+    2303,
+    2303
+   ],
+   "max_m": 16.0,
+   "share_over_3m": 0.0033,
+   "share_over_10m": 0.0001,
+   "tiles": [
+    "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/121332022.tif"
+   ]
+  }
+ },
+ "burabay": {
+  "hero_2x2km": {
+   "samples": [
+    65,
+    72
+   ],
+   "cell_m": [
+    27.9,
+    30.9
+   ],
+   "min_m": 320.0,
+   "max_m": 385.1,
+   "relief_m": 65.1,
+   "slope_over_45deg_share": 0.0,
+   "max_slope_deg": 29.8,
+   "tiles": [
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N53_00_E070_00_DEM/Copernicus_DSM_COG_10_N53_00_E070_00_DEM.tif"
+   ]
+  },
+  "ring_20x20km": {
+   "samples": [
+    647,
+    718
+   ],
+   "cell_m": [
+    27.9,
+    30.9
+   ],
+   "min_m": 0.0,
+   "max_m": 933.3,
+   "relief_m": 933.3,
+   "slope_over_45deg_share": 0.0032,
+   "max_slope_deg": 87.0,
+   "tiles": [
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_E070_00_DEM/Copernicus_DSM_COG_10_N52_00_E070_00_DEM.tif",
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N53_00_E070_00_DEM/Copernicus_DSM_COG_10_N53_00_E070_00_DEM.tif"
+   ]
+  },
+  "canopy": {
+   "px": [
+    2788,
+    2788
+   ],
+   "max_m": 23.0,
+   "share_over_3m": 0.0295,
+   "share_over_10m": 0.0113,
+   "tiles": [
+    "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/121300231.tif"
+   ]
+  }
+ },
+ "ile_alatau_bao": {
+  "hero_2x2km": {
+   "samples": [
+    65,
+    89
+   ],
+   "cell_m": [
+    22.6,
+    30.9
+   ],
+   "min_m": 2479.4,
+   "max_m": 3109.7,
+   "relief_m": 630.2,
+   "slope_over_45deg_share": 0.0062,
+   "max_slope_deg": 50.9,
+   "tiles": [
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E076_00_DEM/Copernicus_DSM_COG_10_N43_00_E076_00_DEM.tif"
+   ]
+  },
+  "ring_20x20km": {
+   "samples": [
+    647,
+    885
+   ],
+   "cell_m": [
+    22.6,
+    30.9
+   ],
+   "min_m": 1246.9,
+   "max_m": 4402.4,
+   "relief_m": 3155.5,
+   "slope_over_45deg_share": 0.0247,
+   "max_slope_deg": 69.4,
+   "tiles": [
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E076_00_DEM/Copernicus_DSM_COG_10_N42_00_E076_00_DEM.tif",
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E077_00_DEM/Copernicus_DSM_COG_10_N42_00_E077_00_DEM.tif",
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E076_00_DEM/Copernicus_DSM_COG_10_N43_00_E076_00_DEM.tif",
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E077_00_DEM/Copernicus_DSM_COG_10_N43_00_E077_00_DEM.tif"
+   ]
+  },
+  "canopy": {
+   "px": [
+    2292,
+    2292
+   ],
+   "max_m": 34.0,
+   "share_over_3m": 0.0689,
+   "share_over_10m": 0.0111,
+   "tiles": [
+    "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/121323301.tif"
+   ]
+  }
+ },
+ "ile_alatau_medeu": {
+  "hero_2x2km": {
+   "samples": [
+    65,
+    89
+   ],
+   "cell_m": [
+    22.6,
+    30.9
+   ],
+   "min_m": 1581.9,
+   "max_m": 2279.2,
+   "relief_m": 697.3,
+   "slope_over_45deg_share": 0.0105,
+   "max_slope_deg": 53.3,
+   "tiles": [
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E077_00_DEM/Copernicus_DSM_COG_10_N43_00_E077_00_DEM.tif"
+   ]
+  },
+  "ring_20x20km": {
+   "samples": [
+    647,
+    887
+   ],
+   "cell_m": [
+    22.6,
+    30.9
+   ],
+   "min_m": 0.0,
+   "max_m": 4283.5,
+   "relief_m": 4283.5,
+   "slope_over_45deg_share": 0.0332,
+   "max_slope_deg": 89.6,
+   "tiles": [
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E076_00_DEM/Copernicus_DSM_COG_10_N43_00_E076_00_DEM.tif",
+    "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E077_00_DEM/Copernicus_DSM_COG_10_N43_00_E077_00_DEM.tif"
+   ]
+  },
+  "canopy": {
+   "px": [
+    2296,
+    2296
+   ],
+   "max_m": 37.0,
+   "share_over_3m": 0.2171,
+   "share_over_10m": 0.1004,
+   "tiles": [
+    "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/121323123.tif"
+   ]
+  }
+ }
+}

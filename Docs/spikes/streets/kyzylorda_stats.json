@@ -1,0 +1,62 @@
+{
+ "roads": 1885,
+ "width_source": {
+  "lanes": 73,
+  "default": 1624,
+  "width": 1
+ },
+ "windows": {
+  "crossroads": {
+   "label": "Ауельбекова улица x Сүлейменов көшесі x улица Ауельбекова",
+   "centre": [
+    -533.2,
+    78.8
+   ],
+   "roads": 19,
+   "buildings": 66,
+   "carriageway_m2": 6106,
+   "sidewalk_m2": 2524,
+   "median_m2": 523,
+   "carriageway_parts": 2
+  },
+  "roundabout": {
+   "label": "secondary",
+   "centre": [
+    31.8,
+    -214.0
+   ],
+   "roads": 33,
+   "buildings": 92,
+   "carriageway_m2": 11213,
+   "sidewalk_m2": 5285,
+   "median_m2": 755,
+   "carriageway_parts": 2
+  },
+  "dual_carriageway": {
+   "label": "",
+   "centre": [
+    38.2,
+    -175.9
+   ],
+   "roads": 32,
+   "buildings": 92,
+   "carriageway_m2": 10295,
+   "sidewalk_m2": 5028,
+   "median_m2": 663,
+   "carriageway_parts": 1
+  },
+  "bridge": {
+   "label": "Хон Бен До улица",
+   "centre": [
+    -2099.8,
+    1112.5
+   ],
+   "roads": 18,
+   "buildings": 31,
+   "carriageway_m2": 5612,
+   "sidewalk_m2": 3023,
+   "median_m2": 48,
+   "carriageway_parts": 3
+  }
+ }
+}

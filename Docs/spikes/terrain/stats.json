@@ -1,0 +1,48 @@
+{
+ "kz_kyzylorda_centre": {
+  "samples_30m": [
+   181,
+   255
+  ],
+  "height_min_m": 122.7,
+  "height_max_m": 142.8,
+  "built_share": 0.227,
+  "open_share_25m_from_buildings": 0.388,
+  "raw_minus_ground_on_buildings_mean_m": 0.64,
+  "raw_minus_ground_on_buildings_p95_m": 2.57,
+  "raw_minus_ground_open_mean_m": -0.0,
+  "raw_minus_ground_open_std_m": 0.18,
+  "ground_slope_mean_pct": 1.5,
+  "ground_slope_max_pct": 22.3,
+  "raw_roughness_std_over_100m_m": 0.63,
+  "ground_roughness_std_over_100m_m": 0.29,
+  "plan_rule_80m_open_std_m": 0.45,
+  "plan_rule_80m_open_p95_abs_m": 0.89,
+  "variant_30m_open_p95_abs_m": 0.36,
+  "building_area_km2": 5.67,
+  "low_percentile_minus_ground_mean_m": -0.58
+ },
+ "kz_almaty_centre": {
+  "samples_30m": [
+   181,
+   249
+  ],
+  "height_min_m": 766.5,
+  "height_max_m": 1155.1,
+  "built_share": 0.267,
+  "open_share_25m_from_buildings": 0.344,
+  "raw_minus_ground_on_buildings_mean_m": 1.5,
+  "raw_minus_ground_on_buildings_p95_m": 7.4,
+  "raw_minus_ground_open_mean_m": 0.0,
+  "raw_minus_ground_open_std_m": 0.65,
+  "ground_slope_mean_pct": 12.05,
+  "ground_slope_max_pct": 92.1,
+  "raw_roughness_std_over_100m_m": 2.0,
+  "ground_roughness_std_over_100m_m": 1.66,
+  "plan_rule_80m_open_std_m": 2.67,
+  "plan_rule_80m_open_p95_abs_m": 5.91,
+  "variant_30m_open_p95_abs_m": 1.38,
+  "building_area_km2": 6.69,
+  "low_percentile_minus_ground_mean_m": -6.73
+ }
+}

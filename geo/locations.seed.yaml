@@ -1,0 +1,274 @@
+# Starter list for TZ item 4 "Locations". Put this file at geo/locations.seed.yaml.
+#
+# STATUS: PROPOSAL. Only Astana, Almaty, Shymkent and Kyzylorda are fixed by the TZ.
+# The other six cities, the three natural sites, every district and every landmark list
+# are suggestions for the customer to confirm (LOCATIONS_PLAN.md, section 16).
+#
+# COORDINATES ARE APPROXIMATE (approx: true). In milestone L0 the agent finds each place by name
+# in the OpenStreetMap extract (and Wikidata), writes exact values to geo/locations.yaml and sets
+# approx: false. Do not build anything from the numbers in this file.
+#
+# Kazakh names are marked for native review. Years and "rights" values are a first guess:
+#   old     = built long ago, copyright expired (author died more than 70 years ago)
+#   soviet  = Soviet period; status unclear, treat as protected until checked
+#   modern  = protected; permission of the rights holder needed for a faithful copy
+#   natural = natural object, no copyright
+# Tier: A = hero object people name first, B = well-known building or big monument, C = small object.
+
+schema: 1
+
+defaults:
+  city:
+    core_min_area_km2: 1.0      # TZ: "от 1 кв. км"
+    ring_radius_m: 2500
+    far_radius_m: 12000
+    ceiling_agl_m: 500
+  nature:
+    hero_size_m: [2000, 2000]   # 4 km2 flyable hero area
+    ring_radius_m: 10000
+    far_radius_m: 50000
+    ceiling_agl_m: 1500
+
+locations:
+
+  # ---------- Cities named in the TZ ----------
+
+  - id: kz_kyzylorda_centre
+    kind: city
+    tz: named
+    pilot: true                 # proposed first city: compact, flat, two old landmarks free of copyright
+    name: {kk: "Қызылорда", ru: "Кызылорда", en: "Kyzylorda"}
+    district:
+      ru: "Центр: Центральная площадь, мечеть Айтбая, набережная Сырдарьи"
+      en: "Centre: Central Square, Aitbay mosque, Syr Darya embankment"
+    centre: {lat: 44.85, lon: 65.50, approx: true}
+    find: ["Центральная площадь", "мечеть Айтбая", "вокзал Кызылорда", "набережная Сырдарьи", "Коркыт ата"]
+    landmarks:
+      - {ru: "Мечеть Айтбая", en: "Aitbay mosque", tier: A, built: "1878", rights: old}
+      - {ru: "Железнодорожный вокзал", en: "Railway station", tier: A, built: "1905", rights: old, note: "island if outside the core"}
+      - {ru: "Центральная площадь", en: "Central Square", tier: B, rights: unknown}
+      - {ru: "Набережная Сырдарьи и мосты", en: "Syr Darya embankment and bridges", tier: B, rights: unknown}
+      - {ru: "Памятник Коркыт ата", en: "Korkyt Ata monument", tier: B, rights: modern, note: "check which monument stands in the city itself"}
+      - {ru: "Драмтеатр им. Н. Бекежанова", en: "Bekezhanov drama theatre", tier: B, rights: unknown}
+      - {ru: "Областной музей (ул. Ауэзова, 20)", en: "Regional museum", tier: C, rights: unknown}
+      - {ru: "Городской парк", en: "City park", tier: C, rights: unknown}
+    character: "flat, river, low-rise centre, large private-house areas"
+
+  - id: kz_astana_nurzhol
+    kind: city
+    tz: named
+    name: {kk: "Астана", ru: "Астана", en: "Astana"}
+    district:
+      ru: "Бульвар Нуржол: от Хан Шатыра до Акорды"
+      en: "Nurzhol Boulevard: from Khan Shatyr to Ak Orda"
+    centre: {lat: 51.1283, lon: 71.4305, approx: true}     # Baiterek
+    core_hint: "elongated, about 3.3 x 0.5 km along the boulevard axis"
+    find: ["Байтерек", "Хан Шатыр", "Акорда", "бульвар Нуржол", "мечеть Нур-Астана"]
+    landmarks:
+      - {ru: "Монумент «Байтерек»", en: "Baiterek tower", tier: A, built: "2002", rights: modern}
+      - {ru: "Хан Шатыр", en: "Khan Shatyr", tier: A, built: "2010", rights: modern}
+      - {ru: "Акорда", en: "Ak Orda", tier: B, built: "2004", rights: modern, note: "exterior massing only; state residence"}
+      - {ru: "Мечеть Нур-Астана", en: "Nur-Astana mosque", tier: B, built: "2005", rights: modern}
+      - {ru: "Концертный зал «Казахстан»", en: "Kazakhstan Central Concert Hall", tier: B, rights: modern}
+      - {ru: "Две золотые башни у Акорды", en: "Two golden towers framing Ak Orda", tier: B, rights: modern, note: "check the names"}
+      - {ru: "Здание «КазМунайГаз» с аркой", en: "KazMunayGas building with the arch", tier: B, rights: modern}
+      - {ru: "ЖК «Северное сияние»", en: "Northern Lights towers", tier: B, rights: modern}
+      - {ru: "Фонтаны и скульптуры бульвара", en: "Boulevard fountains and sculptures", tier: C, rights: modern}
+    skyline: ["Нур Алем (reuse the Track_expo sphere)", "Abu Dhabi Plaza", "мечеть Хазрет Султан", "Дворец мира и согласия"]
+    character: "flat steppe, strong wind, wide boulevards, glass towers"
+    fallback: "if time is short, the existing EXPO district (Track_expo) is extended to 1 km2 and serves as Astana first"
+
+  - id: kz_almaty_centre
+    kind: city
+    tz: named
+    name: {kk: "Алматы", ru: "Алматы", en: "Almaty"}
+    district:
+      ru: "Площадь Абая, проспект Достык, площадь Республики"
+      en: "Abay Square, Dostyk Avenue, Republic Square"
+    centre: {lat: 43.2456, lon: 76.9575, approx: true}     # Hotel Kazakhstan
+    find: ["гостиница Казахстан", "Дворец Республики", "площадь Абая", "площадь Республики", "Кок-Тобе"]
+    landmarks:
+      - {ru: "Гостиница «Казахстан»", en: "Hotel Kazakhstan", tier: A, built: "1977", rights: soviet}
+      - {ru: "Дворец Республики", en: "Palace of the Republic", tier: B, built: "1970", rights: soviet}
+      - {ru: "Площадь и памятник Абая", en: "Abay Square and monument", tier: B, rights: soviet}
+      - {ru: "Канатная дорога на Кок-Тобе", en: "Kok-Tobe cable car", tier: B, rights: modern, note: "cables and cabins are obstacles"}
+      - {ru: "Монумент Независимости, площадь Республики", en: "Independence Monument, Republic Square", tier: B, built: "1996", rights: modern}
+      - {ru: "Центральный государственный музей", en: "Central State Museum", tier: B, built: "1985", rights: soviet}
+      - {ru: "Телебашня Кок-Тобе", en: "Kok-Tobe TV tower", tier: A, built: "1983", rights: soviet, note: "island on the hill"}
+    far: "Ile-Alatau mountain panorama from real elevation data: the signature view of the city"
+    alternative_core:
+      ru: "Исторический центр: парк 28 панфиловцев"
+      landmarks: ["Вознесенский собор (1907, old)", "Мемориал Славы", "Зелёный базар", "Театр оперы и балета им. Абая (1941)", "Арбат"]
+    character: "steady slope from south to north, tree-lined streets, aryks, trolleybus wires, mountains"
+
+  - id: kz_shymkent_centre
+    kind: city
+    tz: named
+    name: {kk: "Шымкент", ru: "Шымкент", en: "Shymkent"}
+    district:
+      ru: "Площадь Ордабасы, цитадель (Шымқала), парк Независимости, Арбат"
+      en: "Ordabasy Square, the citadel (Shymkala), Independence Park, Arbat"
+    centre: {lat: 42.317, lon: 69.59, approx: true}
+    find: ["площадь Ордабасы", "Шымқала", "парк Независимости", "Арбат", "площадь Аль-Фараби", "Байдибек би"]
+    landmarks:
+      - {ru: "Площадь Ордабасы и монумент", en: "Ordabasy Square and monument", tier: A, rights: modern}
+      - {ru: "Комплекс «Шымқала» (цитадель)", en: "Shymkala citadel complex", tier: A, rights: modern, note: "old site, modern reconstruction"}
+      - {ru: "Парк Независимости, монумент «Шанырак»", en: "Independence Park, Shanyrak monument", tier: B, rights: modern}
+      - {ru: "Арбат", en: "Arbat pedestrian street", tier: B, rights: unknown}
+      - {ru: "Площадь Аль-Фараби", en: "Al-Farabi Square", tier: B, rights: unknown}
+      - {ru: "Монумент «Байдибек би»", en: "Baidibek Bi monument", tier: A, rights: modern, note: "island on the hill in the north"}
+    character: "hilly in places, large private-house areas, aryks, hot and dusty light"
+
+  # ---------- Six more cities (proposal) ----------
+
+  - id: kz_karaganda_centre
+    kind: city
+    tz: proposed
+    name: {kk: "Қарағанды", ru: "Караганда", en: "Karaganda"}
+    district:
+      ru: "Проспект Бухар-Жырау: Дворец культуры горняков, Центральный парк"
+      en: "Bukhar-Zhyrau Avenue: Miners' Palace of Culture, Central Park"
+    centre: {lat: 49.80, lon: 73.10, approx: true}
+    find: ["Дворец культуры горняков", "Шахтёрская слава", "проспект Бухар-Жырау", "Центральный парк"]
+    landmarks:
+      - {ru: "Дворец культуры горняков", en: "Miners' Palace of Culture", tier: A, built: "1952", rights: soviet}
+      - {ru: "Монумент «Шахтёрская слава»", en: "Miner's Glory monument", tier: A, rights: soviet}
+      - {ru: "Центральный парк с озером", en: "Central Park with the lake", tier: B, rights: unknown}
+      - {ru: "Гостиница «Караганда»", en: "Karaganda hotel", tier: B, rights: soviet}
+      - {ru: "Стела Независимости", en: "Independence Stele", tier: B, built: "2006", rights: modern}
+    character: "Stalin-era centre, wide main avenue, steppe, long winter"
+
+  - id: kz_aktobe_centre
+    kind: city
+    tz: proposed
+    name: {kk: "Ақтөбе", ru: "Актобе", en: "Aktobe"}
+    district:
+      ru: "Проспект Абулхаир хана: мечеть «Нур Гасыр», собор, парк Первого Президента"
+      en: "Abulkhair Khan Avenue: Nur Gasyr mosque, cathedral, First President's Park"
+    centre: {lat: 50.28, lon: 57.17, approx: true}
+    find: ["мечеть Нур Гасыр", "Свято-Никольский собор", "парк Первого Президента", "бульвар Единства и Согласия"]
+    landmarks:
+      - {ru: "Мечеть «Нур Гасыр»", en: "Nur Gasyr mosque", tier: A, built: "2008", rights: modern}
+      - {ru: "Свято-Никольский собор", en: "St Nicholas Cathedral", tier: A, rights: modern}
+      - {ru: "Ансамбль «Шанырак», бульвар Единства и Согласия", en: "Shanyrak ensemble, Unity and Accord boulevard", tier: B, rights: modern}
+      - {ru: "Парк им. Первого Президента с фонтаном", en: "First President's Park with the fountain", tier: B, rights: unknown}
+    character: "steppe city, mosque and cathedral facing each other across the park"
+
+  - id: kz_aktau_seafront
+    kind: city
+    tz: proposed
+    name: {kk: "Ақтау", ru: "Актау", en: "Aktau"}
+    district:
+      ru: "Набережная и Скальная тропа, микрорайоны 1–4"
+      en: "Seafront and the Rock Trail, microdistricts 1–4"
+    centre: {lat: 43.65, lon: 51.16, approx: true}
+    find: ["маяк Меловой", "Скальная тропа", "Вечный огонь", "площадь Ынтымак", "мыс Меловой"]
+    landmarks:
+      - {ru: "Маяк «Меловой» на крыше жилого дома (4 мкр)", en: "Melovoy lighthouse on an apartment block roof", tier: A, built: "1974", rights: soviet}
+      - {ru: "Скальная тропа и берег", en: "Rock Trail and the shore cliffs", tier: A, rights: natural, note: "cliffs sculpted by hand over the elevation data"}
+      - {ru: "Вечный огонь", en: "Eternal Flame memorial", tier: B, rights: soviet}
+      - {ru: "Площадь Ынтымак, памятник Курмангазы", en: "Yntymak Square, Kurmangazy monument", tier: B, built: "2011", rights: modern}
+      - {ru: "Самолёт МиГ-21", en: "MiG-21 monument", tier: C, rights: unknown}
+      - {ru: "Памятник Тарасу Шевченко", en: "Taras Shevchenko monument", tier: C, rights: soviet}
+    labels: "most of the city is addressed by microdistrict and building number, not street names"
+    character: "Caspian shore and cliffs, panel microdistricts, sparse trees"
+
+  - id: kz_oskemen_strelka
+    kind: city
+    tz: proposed
+    name: {kk: "Өскемен", ru: "Усть-Каменогорск", en: "Oskemen (Ust-Kamenogorsk)"}
+    district:
+      ru: "Стрелка (слияние Иртыша и Ульбы), набережная, площадь Республики"
+      en: "The Strelka (where the Ulba meets the Irtysh), embankment, Republic Square"
+    centre: {lat: 49.95, lon: 82.61, approx: true}
+    find: ["Стрелка", "мемориал Победа", "набережная Славского", "площадь Республики", "парк Жастар"]
+    landmarks:
+      - {ru: "Стрелка: мемориал «Победа» со стелой", en: "Strelka: Victory memorial with the stele", tier: A, rights: soviet}
+      - {ru: "Набережная им. Славского", en: "Slavsky embankment", tier: B, rights: unknown}
+      - {ru: "Площадь Республики", en: "Republic Square", tier: B, rights: unknown}
+      - {ru: "Парк «Жастар» с этнодеревней", en: "Zhastar park with the ethnographic village", tier: B, rights: unknown}
+      - {ru: "Городская мечеть с голубым куполом", en: "City mosque with the blue dome", tier: B, rights: modern}
+      - {ru: "Дворец культуры металлургов", en: "Metallurgists' Palace of Culture", tier: B, rights: soviet}
+    character: "two rivers, hills around, trams, industrial skyline"
+
+  - id: kz_pavlodar_embankment
+    kind: city
+    tz: proposed
+    name: {kk: "Павлодар", ru: "Павлодар", en: "Pavlodar"}
+    district:
+      ru: "Набережная Иртыша, мечеть Машхура Жусупа, Благовещенский собор"
+      en: "Irtysh embankment, Mashkhur Zhusup mosque, Annunciation Cathedral"
+    centre: {lat: 52.2865, lon: 76.9622, approx: true}     # the mosque
+    find: ["мечеть Машхура Жусупа", "Благовещенский собор", "набережная Иртыша", "Обелиск Славы"]
+    landmarks:
+      - {ru: "Мечеть им. Машхура Жусупа", en: "Mashkhur Zhusup mosque", tier: A, built: "2001", rights: modern}
+      - {ru: "Благовещенский кафедральный собор", en: "Annunciation Cathedral", tier: A, rights: modern}
+      - {ru: "Набережная Иртыша: центральная аллея, лестницы, фонтаны", en: "Irtysh embankment: central alley, stairs, fountains", tier: B, rights: unknown}
+      - {ru: "Купеческие дома старого центра", en: "Merchant houses of the old centre", tier: B, rights: old}
+      - {ru: "Обелиск Славы", en: "Obelisk of Glory", tier: C, rights: soviet}
+    character: "wide river with a high bank, flat steppe, trams, long winter"
+
+  - id: kz_turkistan_azret_sultan
+    kind: city
+    tz: proposed
+    name: {kk: "Түркістан", ru: "Туркестан", en: "Turkistan"}
+    district:
+      ru: "Заповедник-музей «Азрет-Султан» и комплекс «Караван-сарай»"
+      en: "Azret-Sultan reserve-museum and the Karavan-Saray complex"
+    centre: {lat: 43.2977, lon: 68.2707, approx: true}     # Yasawi mausoleum
+    find: ["мавзолей Ходжи Ахмеда Ясави", "мавзолей Рабии Султан Бегим", "Хильвет", "Культобе", "Караван-сарай"]
+    landmarks:
+      - {ru: "Мавзолей Ходжи Ахмеда Ясави", en: "Mausoleum of Khoja Ahmed Yasawi", tier: A, built: "late 14th century", rights: old}
+      - {ru: "Крепостные стены цитадели", en: "Citadel walls", tier: A, rights: old, note: "partly restored"}
+      - {ru: "Мавзолей Рабии Султан Бегим", en: "Rabia Sultan Begim mausoleum", tier: B, rights: old}
+      - {ru: "Мавзолей Есим-хана", en: "Yesim Khan mausoleum", tier: C, rights: old}
+      - {ru: "Подземная мечеть Хильвет", en: "Hilvet underground mosque", tier: C, rights: old}
+      - {ru: "Городище Культобе", en: "Kultobe settlement site", tier: C, rights: old}
+      - {ru: "Комплекс «Караван-сарай»", en: "Karavan-Saray complex", tier: B, built: "2021", rights: modern}
+    character: "flat, low-rise, historic core with one dominant monument"
+
+  # ---------- Three natural locations (proposal) ----------
+
+  - id: kz_nature_charyn
+    kind: nature
+    tz: proposed
+    name: {kk: "Шарын шатқалы", ru: "Чарынский каньон", en: "Charyn Canyon"}
+    district: {ru: "Долина замков", en: "Valley of Castles"}
+    centre: {lat: 43.35, lon: 79.08, approx: true}
+    signature:
+      - {ru: "Башни и стены Долины замков", en: "Towers and walls of the Valley of Castles", tier: A, rights: natural}
+      - {ru: "Тропа по дну до реки Чарын", en: "Valley-floor trail down to the Charyn river", tier: B, rights: natural}
+    facts: "the valley is about 2-3 km long and 20-80 m wide; walls of 150-300 m (check)"
+    data_note: "30 m elevation data cannot show the towers: sculpt by hand, rock kits, photogrammetry if the customer can shoot there"
+    character: "red sandstone, desert light, strong thermals"
+
+  - id: kz_nature_burabay
+    kind: nature
+    tz: proposed
+    name: {kk: "Бурабай", ru: "Бурабай (Боровое)", en: "Burabay"}
+    district: {ru: "Голубой залив", en: "Blue Bay"}
+    centre: {lat: 53.08, lon: 70.28, approx: true}
+    signature:
+      - {ru: "Скала Жумбактас", en: "Zhumbaktas rock island", tier: A, rights: natural}
+      - {ru: "Гора Окжетпес", en: "Okzhetpes cliff", tier: A, rights: natural}
+      - {ru: "Гора Болектау (смотровая)", en: "Bolektau viewpoint hill", tier: B, rights: natural}
+    data_note: "tree positions and heights from the 1 m canopy map; granite boulders from a rock kit"
+    character: "lake, granite, pine and birch forest"
+
+  - id: kz_nature_ile_alatau
+    kind: nature
+    tz: proposed
+    name: {kk: "Іле Алатауы", ru: "Иле-Алатау", en: "Ile-Alatau"}
+    district: {ru: "Большое Алматинское озеро", en: "Big Almaty Lake"}
+    centre: {lat: 43.0506, lon: 76.9850, approx: true}
+    signature:
+      - {ru: "Озеро и плотина", en: "The lake and its dam", tier: A, rights: natural}
+      - {ru: "Пик над озером", en: "The peak above the lake", tier: A, rights: natural}
+    alternative: {ru: "Медеу — Шымбулак", en: "Medeu to Shymbulak valley", centre: {lat: 43.1575, lon: 77.0586, approx: true}}
+    data_note: "check whether the 8 m High Mountain Asia elevation data cover it; otherwise 30 m data plus detail"
+    character: "about 2,500 m above sea level: thin air, about a fifth less thrust; spruce, scree, snow peaks"
+
+# ---------- Alternates for the customer to choose from ----------
+alternates:
+  cities: ["Атырау", "Семей", "Тараз", "Костанай", "Уральск", "Петропавловск", "Талдыкорган", "Кокшетау", "Жезказган", "Темиртау", "Экибастуз"]
+  nature: ["Бозжыра (Мангистау)", "Кольсайские озёра и Каинды", "Алтын-Эмель (Поющий бархан)", "Баянаул", "Катон-Карагай", "Аральское море (бывшее дно)"]
