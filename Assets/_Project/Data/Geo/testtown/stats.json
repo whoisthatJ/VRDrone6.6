@@ -1,0 +1,96 @@
+{
+ "buildings": {
+  "height_source": {
+   "default": 0,
+   "neighbours": 2,
+   "osm_height": 1,
+   "osm_levels": 5,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "height_source_in_core": {
+   "default": 0,
+   "neighbours": 0,
+   "osm_height": 1,
+   "osm_levels": 3,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "kits": {
+   "office": 1,
+   "panel5": 2,
+   "panel9": 1,
+   "private_house": 3,
+   "public_soviet": 1
+  },
+  "landmarks": [],
+  "osm": 8,
+  "overture_added": 0,
+  "overture_dropped": {
+   "in_osm": 0,
+   "not_accepted_dataset": 0,
+   "too_small": 0,
+   "too_thin": 0
+  }
+ },
+ "counts": {
+  "areas": 1,
+  "buildings": 8,
+  "buildings_in_core": 4,
+  "graph_edges": 19,
+  "graph_nodes": 20,
+  "labels": 8,
+  "lines": 2,
+  "points": 17,
+  "roads": 12,
+  "trees": 13,
+  "water": 2
+ },
+ "names": {
+  "streets_kk": 7,
+  "streets_named": 8,
+  "streets_ru": 4
+ },
+ "override_orphans": [],
+ "overrides": 0,
+ "roads": {
+  "bridges": 1,
+  "carriageway_m2": 11743.2,
+  "length_km": 2.32,
+  "median_m2": 1760.2,
+  "named": 8,
+  "tunnels": 0,
+  "width_source": {
+   "class": 8,
+   "lanes": 3,
+   "width": 1
+  }
+ },
+ "skipped": [],
+ "terrain": {
+  "bridges_raised": [
+   {
+    "id": "osm:w103",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   }
+  ],
+  "built_share": 0.0158,
+  "fallback_share": 0.0,
+  "open_share": 0.9265,
+  "relief_share": 0.7167,
+  "roofs_removed_mean_m": 0.0,
+  "steepest_road_pct": 6.5
+ },
+ "trees": {
+  "canopy": 0,
+  "canopy_share_over_min": null,
+  "look": 0,
+  "map": 3,
+  "map_row": 10
+ },
+ "water_outlines_not_read": []
+}

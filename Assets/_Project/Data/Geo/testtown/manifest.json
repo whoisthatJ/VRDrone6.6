@@ -1,0 +1,167 @@
+{
+ "axes": "east, north in metres from the origin; heights in metres above sea level",
+ "cell_m": 200.0,
+ "cells": [
+  [
+   -1,
+   -1
+  ],
+  [
+   -1,
+   0
+  ],
+  [
+   0,
+   -1
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   1,
+   -1
+  ],
+  [
+   1,
+   0
+  ]
+ ],
+ "content_hash": "659ebed123959f24ef62efc4adf9c1063258d2c32cd628ce54801f1ca116d37e",
+ "counts": {
+  "areas": 1,
+  "buildings": 8,
+  "buildings_in_core": 4,
+  "graph_edges": 19,
+  "graph_nodes": 20,
+  "labels": 8,
+  "lines": 2,
+  "points": 17,
+  "roads": 12,
+  "trees": 13,
+  "water": 2
+ },
+ "generator": "grgeo 0.1",
+ "id": "testtown",
+ "kind": "test",
+ "name": {
+  "en": "testtown",
+  "kk": "testtown",
+  "ru": "testtown"
+ },
+ "origin": {
+  "alt_msl": 100.0,
+  "lat": 45.0,
+  "lon": 65.0
+ },
+ "rasters": {
+  "height_core": {
+   "file": "rasters/height_core.r16.gz",
+   "height": 302,
+   "min_height": 91,
+   "south": -151,
+   "step_m": 1.0,
+   "type": "uint16 little-endian, gzip; height = min_height + value * unit_m; row 0 is the north edge",
+   "unit_m": 0.01,
+   "west": -151,
+   "width": 302
+  },
+  "height_ring": {
+   "file": "rasters/height_ring.r16.gz",
+   "height": 100,
+   "min_height": 88,
+   "south": -200.0,
+   "step_m": 4.0,
+   "type": "uint16 little-endian, gzip; height = min_height + value * unit_m; row 0 is the north edge",
+   "unit_m": 0.01,
+   "west": -200.0,
+   "width": 100
+  },
+  "surface_core": {
+   "file": "rasters/surface_core.png",
+   "height": 302,
+   "south": -151,
+   "step_m": 1.0,
+   "type": "8-bit grey PNG; the value is an index into surface_classes; row 0 is the north edge",
+   "west": -151,
+   "width": 302
+  },
+  "surface_ring": {
+   "file": "rasters/surface_ring.png",
+   "height": 100,
+   "south": -200.0,
+   "step_m": 4.0,
+   "type": "8-bit grey PNG; the value is an index into surface_classes; row 0 is the north edge",
+   "west": -200.0,
+   "width": 100
+  }
+ },
+ "schema": 1,
+ "sources": [],
+ "surface_classes": [
+  "ground",
+  "carriageway",
+  "sidewalk",
+  "footway",
+  "median",
+  "building",
+  "water",
+  "grass",
+  "forest",
+  "bare",
+  "crop",
+  "yard",
+  "shrub",
+  "paved",
+  "wetland",
+  "rock",
+  "snow",
+  "sand",
+  "park"
+ ],
+ "zones": {
+  "core": [
+   [
+    -100.14,
+    -100.02
+   ],
+   [
+    100.14,
+    -100.02
+   ],
+   [
+    100.13,
+    100.02
+   ],
+   [
+    -100.13,
+    100.02
+   ]
+  ],
+  "core_area_m2": 40061.6,
+  "core_latlon": [
+   [
+    44.9991,
+    64.99873
+   ],
+   [
+    44.9991,
+    65.00127
+   ],
+   [
+    45.0009,
+    65.00127
+   ],
+   [
+    45.0009,
+    64.99873
+   ]
+  ],
+  "far_radius_m": 280.0,
+  "ring_radius_m": 200.0
+ }
+}
