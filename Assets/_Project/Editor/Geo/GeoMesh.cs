@@ -49,6 +49,18 @@ namespace Ushqyr.EditorTools.Geo
             Triangles.Add(i); Triangles.Add(i + 2); Triangles.Add(i + 3);
         }
 
+        /// <summary>A flat quad with its own texture place at every corner.</summary>
+        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+        {
+            Vector3 n = Vector3.Cross(b - a, c - a).normalized;
+            int i = Vertex(a, n, ua);
+            Vertex(b, n, ub);
+            Vertex(c, n, uc);
+            Vertex(d, n, ud);
+            Triangles.Add(i); Triangles.Add(i + 1); Triangles.Add(i + 2);
+            Triangles.Add(i); Triangles.Add(i + 2); Triangles.Add(i + 3);
+        }
+
         public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name, indexFormat = Vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
@@ -244,12 +256,15 @@ namespace Ushqyr.EditorTools.Geo
     }
 
     /// <summary>
-    /// The colours of generated geometry: one small texture, one material, and a UV per colour. Everything generated
-    /// shares this material, so a city is drawn in few batches (the L0 performance spike: draw calls are the limit).
+    /// The colours and façades of generated geometry: one texture, one material. The lower part of the texture is plain
+    /// colour swatches (one row each); above them lie the façade bands, one per building kit and colour variant. A band
+    /// is four window bays wide and repeats sideways; upwards it holds the ground floor and the floors over it, so a
+    /// wall takes as many floors of its band as it is high. Everything generated shares this material, so a city is
+    /// drawn in few batches (the L0 performance spike: draw calls are the limit). The texture is drawn by this code.
     /// </summary>
     public static class GeoPalette
     {
-        public const int Side = 8;
+        public const int Width = 256, Height = 8192, SwatchPx = 32, SwatchSlots = 64, FloorPx = 36, Bays = 4;
         public const string TexturePath = "Assets/_Project/Art/Materials/Geo/GeoPalette.png";
         public const string MaterialPath = "Assets/_Project/Art/Materials/Geo/M_GeoPalette.mat";
 
@@ -273,18 +288,49 @@ namespace Ushqyr.EditorTools.Geo
             ("trunk", new Color32(92, 74, 58, 255)), ("leaf_poplar", new Color32(86, 128, 66, 255)), ("leaf_elm", new Color32(72, 112, 60, 255)),
             ("leaf_ash", new Color32(98, 132, 72, 255)), ("leaf_birch", new Color32(112, 144, 78, 255)), ("leaf_pine", new Color32(46, 84, 58, 255)),
             ("concrete", new Color32(168, 166, 160, 255)), ("metal", new Color32(96, 100, 106, 255)), ("marking", new Color32(232, 232, 226, 255)),
+            ("plate", new Color32(22, 70, 150, 255)),
+            ("wall_shop_a", new Color32(206, 200, 190, 255)), ("wall_shop_b", new Color32(188, 180, 170, 255)), ("wall_shop_c", new Color32(214, 206, 186, 255)),
+            ("wall_office_a", new Color32(150, 158, 164, 255)), ("wall_office_b", new Color32(96, 100, 106, 255)), ("wall_office_c", new Color32(170, 160, 140, 255)),
+        };
+
+        /// <summary>A building kit's façade: which swatch family colours its walls, how many floors its band holds, and its measures.</summary>
+        public sealed class Kit
+        {
+            public string Name, Family;
+            public int Floors;
+            public float FloorM, BayM;
+            public int Row0;                 // the first pixel row of variant a; variants b and c follow
+        }
+
+        public static readonly Kit[] Kits =
+        {
+            new Kit { Name = "panel5", Family = "wall_brick", Floors = 6, FloorM = 2.8f, BayM = 3.2f },
+            new Kit { Name = "panel9", Family = "wall_panel", Floors = 16, FloorM = 2.8f, BayM = 3.2f },
+            new Kit { Name = "private_house", Family = "wall_house", Floors = 2, FloorM = 2.9f, BayM = 3.4f },
+            new Kit { Name = "public_soviet", Family = "wall_public", Floors = 5, FloorM = 3.6f, BayM = 3.6f },
+            new Kit { Name = "generic", Family = "wall_generic", Floors = 9, FloorM = 3.0f, BayM = 3.2f },
+            new Kit { Name = "office", Family = "wall_office", Floors = 16, FloorM = 3.4f, BayM = 3.0f },
+            new Kit { Name = "shop", Family = "wall_shop", Floors = 2, FloorM = 4.0f, BayM = 4.0f },
         };
 
         private static readonly Dictionary<string, Vector2> uvs = new();
+        private static readonly Dictionary<string, Kit> kits = new();
         private static Material material;
 
-        public static Vector2 Uv(string name)
+        static GeoPalette()
         {
-            if (uvs.Count == 0)
-                for (int i = 0; i < Entries.Length; i++)
-                    uvs[Entries[i].name] = new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
-            return uvs.TryGetValue(name, out Vector2 uv) ? uv : uvs["ground"];
+            int row = SwatchSlots * SwatchPx;
+            foreach (var k in Kits)
+            {
+                k.Row0 = row;
+                row += 3 * k.Floors * FloorPx;
+                kits[k.Name] = k;
+            }
+            if (row > Height) throw new InvalidOperationException("the façade bands do not fit the texture");
+            for (int i = 0; i < Entries.Length; i++) uvs[Entries[i].name] = new Vector2(0.5f, (i + 0.5f) * SwatchPx / Height);
         }
+
+        public static Vector2 Uv(string name) => uvs.TryGetValue(name, out Vector2 uv) ? uv : uvs["ground"];
 
         public static Color32 Colour(string name)
         {
@@ -292,17 +338,130 @@ namespace Ushqyr.EditorTools.Geo
             return Entries[0].colour;
         }
 
+        public static Kit KitOf(string name) => kits.TryGetValue(name ?? "", out var k) ? k : kits["generic"];
+
+        /// <summary>
+        /// The texture place of a point on a wall: <paramref name="along"/> metres along the outline and
+        /// <paramref name="up"/> metres over the wall's foot, on a wall <paramref name="wallHeight"/> metres high.
+        /// A wall higher than its band has floors is stretched to fit, so the top floor is never cut off the band.
+        /// </summary>
+        public static Vector2 WallUv(Kit kit, int variant, float along, float up, float wallHeight)
+        {
+            float floors = up / kit.FloorM, all = wallHeight / kit.FloorM;
+            if (all > kit.Floors) floors *= kit.Floors / all;
+            float row = kit.Row0 + variant * kit.Floors * FloorPx + Mathf.Clamp(floors, 0f, kit.Floors) * FloorPx;
+            // half a pixel inside the band at both ends, so a neighbouring band never shows
+            row = Mathf.Clamp(row, kit.Row0 + variant * kit.Floors * FloorPx + 0.5f, kit.Row0 + (variant + 1) * kit.Floors * FloorPx - 0.5f);
+            return new Vector2(along / (kit.BayM * Bays), row / Height);
+        }
+
         public static Texture2D Texture()
         {
-            var tex = new Texture2D(Side, Side, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "GeoPalette" };
-            var px = new Color32[Side * Side];
-            for (int i = 0; i < px.Length; i++) px[i] = i < Entries.Length ? Entries[i].colour : new Color32(255, 0, 255, 255);
+            var px = new Color32[Width * Height];
+            var none = new Color32(255, 0, 255, 255);
+            for (int i = 0; i < px.Length; i++) px[i] = none;
+            for (int i = 0; i < Entries.Length; i++) Fill(px, 0, i * SwatchPx, Width, (i + 1) * SwatchPx, Entries[i].colour);
+            foreach (var k in Kits)
+                for (int v = 0; v < 3; v++)
+                    Band(px, k, v);
+            var tex = new Texture2D(Width, Height, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, anisoLevel = 8, name = "GeoPalette" };
+            tex.wrapModeU = TextureWrapMode.Repeat;
+            tex.wrapModeV = TextureWrapMode.Clamp;
             tex.SetPixels32(px);
-            tex.Apply();
+            tex.Apply(true);
             return tex;
         }
 
-        /// <summary>The shared material: the saved asset when it exists, otherwise one made in memory (tests).</summary>
+        private static void Fill(Color32[] px, int x0, int y0, int x1, int y1, Color32 c)
+        {
+            for (int y = Mathf.Max(0, y0); y < Mathf.Min(Height, y1); y++)
+                for (int x = Mathf.Max(0, x0); x < Mathf.Min(Width, x1); x++)
+                    px[y * Width + x] = c;
+        }
+
+        private static Color32 Shade(Color32 c, float f) =>
+            new((byte)Mathf.Clamp(c.r * f, 0, 255), (byte)Mathf.Clamp(c.g * f, 0, 255), (byte)Mathf.Clamp(c.b * f, 0, 255), 255);
+
+        private static int Noise(int a, int b, int c)
+        {
+            uint h = (uint)(a * 73856093) ^ (uint)(b * 19349663) ^ (uint)(c * 83492791);
+            h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+            return (int)(h & 0xff);
+        }
+
+        /// <summary>Paints one band: the wall, and on every floor of every bay a window, with what the kit adds (entrances, balconies, shop fronts, glass).</summary>
+        private static void Band(Color32[] px, Kit k, int variant)
+        {
+            Color32 wall = Colour(k.Family + "_" + "abc"[variant]);
+            int y0 = k.Row0 + variant * k.Floors * FloorPx, bay = Width / Bays;
+            Fill(px, 0, y0, Width, y0 + k.Floors * FloorPx, wall);
+            Color32 frame = new Color32(236, 236, 230, 255), door = new Color32(78, 62, 52, 255);
+            bool panel = k.Name == "panel5" || k.Name == "panel9";
+            Color32[] officeGlass = { new Color32(70, 110, 140, 255), new Color32(52, 62, 74, 255), new Color32(150, 126, 72, 255) };
+            for (int f = 0; f < k.Floors; f++)
+            {
+                int fy = y0 + f * FloorPx;
+                for (int b = 0; b < Bays; b++)
+                {
+                    int bx = b * bay, n = Noise(b, f, variant * 7 + k.Floors);
+                    // a pane: dark, some with a pale curtain, a few warm
+                    Color32 glass = n < 150 ? new Color32(56, 68, 82, 255) : n < 225 ? new Color32(104, 114, 120, 255) : new Color32(150, 136, 104, 255);
+                    void Window(float x0, float y0f, float x1, float y1f, Color32 g, bool cross)
+                    {
+                        int ax = bx + Mathf.RoundToInt(x0 * bay), bx1 = bx + Mathf.RoundToInt(x1 * bay), ay = fy + Mathf.RoundToInt(y0f * FloorPx), by = fy + Mathf.RoundToInt(y1f * FloorPx);
+                        Fill(px, ax - 1, ay - 1, bx1 + 1, by + 1, frame);
+                        Fill(px, ax, ay, bx1, by, g);
+                        if (cross) Fill(px, (ax + bx1) / 2, ay, (ax + bx1) / 2 + 1, by, frame);
+                    }
+                    void Box(float x0, float y0f, float x1, float y1f, Color32 c) =>
+                        Fill(px, bx + Mathf.RoundToInt(x0 * bay), fy + Mathf.RoundToInt(y0f * FloorPx), bx + Mathf.RoundToInt(x1 * bay), fy + Mathf.RoundToInt(y1f * FloorPx), c);
+
+                    if (panel)
+                    {
+                        Box(0f, 0f, 1f, 0.03f, Shade(wall, 0.86f));                              // the seam between floors
+                        Box(0f, 0f, 0.016f, 1f, Shade(wall, 0.86f));                             // and between panels
+                        if (f == 0 && b == 0) { Box(0.3f, 0f, 0.7f, 0.78f, door); Box(0.2f, 0.8f, 0.8f, 0.88f, Shade(wall, 0.7f)); }       // an entrance under its canopy
+                        else if (f > 0 && (b % 2 == 1))
+                        {
+                            Window(0.2f, 0.36f, 0.8f, 0.84f, glass, true);
+                            Box(0.1f, 0.04f, 0.9f, 0.4f, Shade(wall, n % 3 == 0 ? 0.8f : 1.08f));   // a balcony, glazed or painted as its owner liked
+                            Box(0.1f, 0.38f, 0.9f, 0.41f, Shade(wall, 0.6f));
+                        }
+                        else Window(0.24f, 0.3f, 0.76f, 0.8f, glass, true);
+                    }
+                    else if (k.Name == "office")
+                    {
+                        Box(0f, 0f, 1f, 1f, Shade(officeGlass[variant], 0.85f + (n % 5) * 0.05f));
+                        Box(0f, 0f, 1f, 0.1f, wall);                                             // the floor slab
+                        Box(0f, 0f, 0.03f, 1f, wall);                                            // a mullion
+                    }
+                    else if (k.Name == "shop")
+                    {
+                        if (f == 0) { Window(0.06f, 0.06f, 0.94f, 0.72f, new Color32(64, 80, 92, 255), true); Box(0.03f, 0.78f, 0.97f, 0.95f, Shade(wall, 0.72f)); }   // a shop front under a blank sign band
+                        else Window(0.2f, 0.25f, 0.8f, 0.75f, glass, true);
+                    }
+                    else if (k.Name == "public_soviet")
+                    {
+                        if (f == 0 && b == 0) { Box(0.25f, 0f, 0.75f, 0.8f, door); Box(0.49f, 0f, 0.51f, 0.8f, Shade(door, 0.6f)); Box(0.15f, 0.82f, 0.85f, 0.9f, Shade(wall, 0.75f)); }
+                        else Window(0.25f, 0.2f, 0.75f, 0.86f, glass, true);
+                        Box(0f, 0.96f, 1f, 1f, Shade(wall, 0.9f));                               // a string course
+                    }
+                    else if (k.Name == "private_house")
+                    {
+                        if (f == 0 && b == 0) Box(0.36f, 0f, 0.64f, 0.72f, door);
+                        else Window(0.3f, 0.3f, 0.7f, 0.76f, glass, true);
+                        if (f == 0) Box(0f, 0f, 1f, 0.1f, Shade(wall, 0.72f));                   // a painted base
+                    }
+                    else
+                    {
+                        if (f == 0 && b == 0) Box(0.34f, 0f, 0.66f, 0.76f, door);
+                        else Window(0.25f, 0.3f, 0.75f, 0.78f, glass, true);
+                    }
+                }
+            }
+        }
+
+        /// <summary>The shared material: the saved asset when it exists, otherwise one made in memory (tests, a clean clone).</summary>
         public static Material Material()
         {
             if (material != null) return material;
@@ -322,7 +481,7 @@ namespace Ushqyr.EditorTools.Geo
             return m;
         }
 
-        /// <summary>Writes the palette texture and the material into the project (once; run again after changing the colours).</summary>
+        /// <summary>Writes the texture and the material into the project (run again after changing the colours or the façades).</summary>
         [UnityEditor.MenuItem("Ushqyr/Locations/Write Palette Material")]
         public static void WriteAssets()
         {
@@ -332,10 +491,14 @@ namespace Ushqyr.EditorTools.Geo
             UnityEngine.Object.DestroyImmediate(tex);
             UnityEditor.AssetDatabase.ImportAsset(TexturePath);
             var importer = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(TexturePath);
-            importer.filterMode = FilterMode.Point;
-            importer.mipmapEnabled = false;
-            importer.textureCompression = UnityEditor.TextureImporterCompression.Uncompressed;
-            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.maxTextureSize = 8192;
+            importer.npotScale = UnityEditor.TextureImporterNPOTScale.None;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = 8;
+            importer.mipmapEnabled = true;
+            importer.textureCompression = UnityEditor.TextureImporterCompression.CompressedHQ;
+            importer.wrapModeU = TextureWrapMode.Repeat;
+            importer.wrapModeV = TextureWrapMode.Clamp;
             importer.SaveAndReimport();
             var saved = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath);
             var existing = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);

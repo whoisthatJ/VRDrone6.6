@@ -13,19 +13,24 @@ namespace Ushqyr.EditorTools.Geo
     [Flags]
     public enum LocationLayers
     {
-        None = 0, Terrain = 1, Streets = 2, Buildings = 4, Vegetation = 8, Water = 16,
-        All = Terrain | Streets | Buildings | Vegetation | Water,
+        None = 0, Terrain = 1, Streets = 2, Buildings = 4, Vegetation = 8, Water = 16, Names = 32, Furniture = 64,
+        All = Terrain | Streets | Buildings | Vegetation | Water | Names | Furniture,
     }
 
     public sealed class BuildOptions
     {
         /// <summary>Metres between ground samples in the Core and in the Ring.</summary>
         public float CoreStep = 2f, RingStep = 8f;
+        /// <summary>Flat ground gets a coarser mesh: each step may double this many times while the mesh stays this close to the data (metres).</summary>
+        public int Coarsen = 2;
+        public float CoreError = 0.06f, RingError = 0.25f;
         /// <summary>Generate features and Ring ground out to this distance from the origin; 0 = the whole Ring.</summary>
         public float RingLimit = 0f;
         public bool FarZone = true;
         public bool Colliders = true;
         public float ChunkSize = 200f;
+        /// <summary>Outside the Core chunks are this many times larger.</summary>
+        public float RingChunks = 2f;
     }
 
     public sealed class LayerReport
@@ -63,9 +68,9 @@ namespace Ushqyr.EditorTools.Geo
         public Geodatabase Db;
         public BuildOptions Options;
         public BuildReport Report;
-        public Transform Root;
+        public Transform Root;                 // a generator may point this at its own child while it flushes
         public readonly List<string> StreetIds = new(), BuildingIds = new();
-        private readonly Dictionary<(int, int), GeoMeshBuilder> chunks = new();
+        private readonly Dictionary<(int, int, int), GeoMeshBuilder> chunks = new();
 
         public float Limit => Options.RingLimit > 0 ? Mathf.Min(Options.RingLimit, Db.RingRadius) : Db.RingRadius;
         public bool InReach(float x, float z) => Mathf.Abs(x) <= Limit && Mathf.Abs(z) <= Limit;
@@ -74,28 +79,50 @@ namespace Ushqyr.EditorTools.Geo
         /// <summary>The collector of the chunk that holds (x, z). A feature goes whole into the chunk of its first point.</summary>
         public GeoMeshBuilder Chunk(float x, float z)
         {
-            var key = (Mathf.FloorToInt(x / Options.ChunkSize), Mathf.FloorToInt(z / Options.ChunkSize));
+            var key = ChunkKey(x, z);
             if (!chunks.TryGetValue(key, out var b)) chunks[key] = b = new GeoMeshBuilder();
             return b;
         }
 
+        /// <summary>Chunks are <see cref="BuildOptions.ChunkSize"/> across over the Core's ground and twice that outside it, where things are only seen from afar.</summary>
+        public (int, int, int) ChunkKey(float x, float z)
+        {
+            var c = Db.HeightCore;
+            bool core = x >= c.West && z >= c.South && x < c.West + c.Width * c.Step && z < c.South + c.Height * c.Step;
+            float size = core ? Options.ChunkSize : Options.ChunkSize * Options.RingChunks;
+            return (core ? 0 : 1, Mathf.FloorToInt(x / size), Mathf.FloorToInt(z / size));
+        }
+
         /// <summary>Turns the collected chunks into objects under a child named after the layer, and clears them.</summary>
-        public void Flush(string layer, LayerReport report, Material material, bool collider)
+        public void Flush(string layer, LayerReport report, Material material, bool collider, float hideBeyond = 0f)
         {
             var parent = new GameObject(layer).transform;
             parent.SetParent(Root, false);
             ulong hash = 1469598103934665603UL;
-            foreach (var key in chunks.Keys.OrderBy(k => k.Item1).ThenBy(k => k.Item2))
+            foreach (var key in chunks.Keys.OrderBy(k => k.Item1).ThenBy(k => k.Item2).ThenBy(k => k.Item3))
             {
                 var b = chunks[key];
                 if (b.IsEmpty) continue;
-                AddObject(parent, $"{layer}_{key.Item1}_{key.Item2}", b, material, collider);
+                var go = AddObject(parent, $"{layer}_{(key.Item1 == 0 ? "c" : "r")}_{key.Item2}_{key.Item3}", b, material, collider);
+                if (hideBeyond > 0f) HideBeyond(go, hideBeyond);
                 report.Objects++;
                 report.Triangles += b.TriangleCount;
                 unchecked { hash = (hash ^ b.Hash()) * 1099511628211UL; }
             }
             report.MeshHash = hash.ToString("x16");
             chunks.Clear();
+        }
+
+        /// <summary>Stops drawing an object when the camera is further than about <paramref name="metres"/> from it (at a 60° view).</summary>
+        public static void HideBeyond(GameObject go, float metres)
+        {
+            var renderer = go.GetComponent<Renderer>();
+            if (renderer == null) return;
+            var group = go.AddComponent<LODGroup>();
+            float size = Mathf.Max(renderer.bounds.size.x, renderer.bounds.size.y, renderer.bounds.size.z);
+            float share = Mathf.Clamp(size / (metres * 1.1547f), 0.01f, 0.9f);          // the object's height on screen at that distance
+            group.SetLODs(new[] { new LOD(share, new[] { renderer }) });
+            group.RecalculateBounds();
         }
 
         public static GameObject AddObject(Transform parent, string name, GeoMeshBuilder b, Material material, bool collider)
@@ -126,7 +153,7 @@ namespace Ushqyr.EditorTools.Geo
 
         public static readonly ILayerGenerator[] Generators =
         {
-            new TerrainLayer(), new WaterLayer(), new StreetLayer(), new BuildingLayer(), new VegetationLayer(),
+            new TerrainLayer(), new WaterLayer(), new StreetLayer(), new BuildingLayer(), new VegetationLayer(), new NamesLayer(), new FurnitureLayer(),
         };
 
         public static BuildReport Build(string locationId, LocationLayers layers = LocationLayers.All, BuildOptions options = null) =>
@@ -148,6 +175,7 @@ namespace Ushqyr.EditorTools.Geo
                 lr.Seconds = sw.Elapsed.TotalSeconds;
                 report.Layers.Add(lr);
             }
+            report.Notes.Sort(StringComparer.Ordinal);
             if (db.Roads.Any(r => r.Tunnel)) report.Notes.Add($"{db.Roads.Count(r => r.Tunnel)} tunnels are not generated");
             var marker = root.AddComponent<GeoLocationRoot>();
             marker.locationId = db.Id;

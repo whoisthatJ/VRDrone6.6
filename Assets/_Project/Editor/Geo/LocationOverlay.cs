@@ -89,6 +89,62 @@ namespace Ushqyr.EditorTools.Geo
             }
         }
 
+        /// <summary>A picture of a generated location from a place in it (metres east, up, north of the origin; up is over the ground there).</summary>
+        public static string Picture(string locationId, Vector3 from, Vector3 euler, string path, float reach = 700f, int width = 1920, int height = 1080)
+        {
+            var db = Geodatabase.Load(Geodatabase.FolderOf(locationId));
+            var report = LocationBuilder.Build(db, LocationLayers.All, new BuildOptions { RingLimit = reach, FarZone = false, Colliders = false });
+            Scene home = report.Root.scene;
+            Scene stage = EditorSceneManager.NewPreviewScene();
+            var made = new List<Object>();
+            try
+            {
+                SceneManager.MoveGameObjectToScene(report.Root, stage);
+                var camGo = new GameObject("PictureCamera");
+                SceneManager.MoveGameObjectToScene(camGo, stage);
+                var cam = camGo.AddComponent<Camera>();
+                cam.scene = stage;
+                cam.fieldOfView = 60f;
+                cam.nearClipPlane = 0.3f;
+                cam.farClipPlane = 6000f;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.62f, 0.74f, 0.88f);
+                cam.enabled = false;
+                from.y += db.Y(db.Ground(from.x, from.z));
+                cam.transform.SetPositionAndRotation(from, Quaternion.Euler(euler));
+                var sunGo = new GameObject("PictureSun");
+                SceneManager.MoveGameObjectToScene(sunGo, stage);
+                var sun = sunGo.AddComponent<Light>();
+                sun.type = LightType.Directional;
+                sun.intensity = 1.5f;
+                sun.shadows = LightShadows.Soft;
+                sun.transform.rotation = Quaternion.Euler(42f, 150f, 0f);
+                var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+                made.Add(rt);
+                cam.targetTexture = rt;
+                bool fog = RenderSettings.fog;
+                Unsupported.SetRenderSettingsUseFogNoDirty(false);
+                try { cam.Render(); }
+                finally { Unsupported.SetRenderSettingsUseFogNoDirty(fog); }
+                var prev = RenderTexture.active;
+                RenderTexture.active = rt;
+                var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+                made.Add(tex);
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                RenderTexture.active = prev;
+                cam.targetTexture = null;
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllBytes(path, tex.EncodeToJPG(88));
+                return path;
+            }
+            finally
+            {
+                foreach (var o in made) Object.DestroyImmediate(o);
+                if (report.Root != null) Object.DestroyImmediate(report.Root);
+                EditorSceneManager.ClosePreviewScene(stage);
+            }
+        }
+
         /// <summary>Draws the map into a picture whose lower left corner is (-half, -half) metres and whose side is 2 × half.</summary>
         public static void Draw(Geodatabase db, Color32[] px, int size, float half)
         {

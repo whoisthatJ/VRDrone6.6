@@ -79,7 +79,7 @@ namespace Ushqyr.Tests.EditMode.Geo
         [Test]
         public void BuildsEveryLayerAndSaysWhatItBuilt()
         {
-            CollectionAssert.AreEqual(new[] { "Terrain", "Water", "Streets", "Buildings", "Vegetation" }, report.Layers.Select(l => l.Layer).ToArray());
+            CollectionAssert.AreEqual(new[] { "Terrain", "Water", "Streets", "Buildings", "Vegetation", "Names", "Furniture" }, report.Layers.Select(l => l.Layer).ToArray());
             foreach (var l in report.Layers) Assert.Greater(l.Triangles, 0, l.Layer);
             var marker = report.Root.GetComponent<GeoLocationRoot>();
             Assert.AreEqual("testtown", marker.locationId);
@@ -323,6 +323,189 @@ namespace Ushqyr.Tests.EditMode.Geo
                 Assert.GreaterOrEqual(dirty.Root.GetComponent<GeoLocationRoot>().buildingIds.Length, 8);
             }
             finally { UnityEngine.Object.DestroyImmediate(dirty.Root); }
+        }
+
+        [Test]
+        public void PlatesCarryTheSnapshotsNames()
+        {
+            // acceptance test 5: every named street has a plate that says its Kazakh and its Russian name
+            var names = report.Root.transform.Find("Names").GetComponent<GeoLabels>();
+            var plates = names.plates;
+            Assert.Greater(plates.Length, 0);
+            int named = 0;
+            foreach (var r in db.Roads.Where(r => r.Name != null && r.Level == 0 && !r.Tunnel))
+            {
+                named++;
+                string want = string.Join("\n", GeoNames.PlateLines(r.Name));
+                Assert.IsTrue(plates.Any(p => p.text == want), $"{r.Id}: no plate says {want}");
+            }
+            Assert.GreaterOrEqual(named, 4);
+            Assert.IsTrue(plates.Any(p => p.text == "Абай көшесі\nулица Абая"));
+            Assert.IsTrue(plates.Any(p => p.text == "Сырдария көшесі"), "a street with a Kazakh name only has one line");
+            var font = NamesLayer.Font();
+            var holder = new GameObject("PlateFit");
+            try
+            {
+                foreach (string text in plates.Select(p => p.text).Distinct())
+                {
+                    Assert.IsTrue(font.HasCharacters(text.Replace("\n", ""), out var missing, true, false), text + ": the font lacks " + (missing == null ? "" : string.Join(",", missing)));
+                    var t = NamesLayer.Text(holder.transform, font, "fit", Vector3.zero, Vector3.right, text);
+                    Assert.LessOrEqual(t.textBounds.size.x, NamesLayer.TextWidth + 0.01f, text);
+                    Assert.LessOrEqual(t.textBounds.size.y, NamesLayer.BoardHeight, text);
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(holder); }
+            // the lettering is in the scene as plain meshes, on the boards: no text components are left
+            var letters = report.Root.transform.Find("Names/Plates").GetComponentsInChildren<MeshFilter>();
+            Assert.Greater(letters.Length, 0);
+            Assert.IsEmpty(report.Root.GetComponentsInChildren<TMPro.TMP_Text>());
+            var all = letters[0].sharedMesh.bounds;
+            foreach (var m in letters) all.Encapsulate(m.sharedMesh.bounds);
+            foreach (var p in plates) Assert.IsTrue(all.Contains(p.position), p.id);
+            Assert.Greater(letters.Sum(m => m.sharedMesh.vertexCount), plates.Length * 2 * 4 * 8, "two sides, at least eight letters each");
+            // the map's names are the snapshot's
+            var labels = names.entries;
+            Assert.AreEqual(db.Labels.Count, labels.Length);
+            var river = labels.Single(l => l.kind == "river");
+            Assert.AreEqual("Сырдария", river.kk);
+            Assert.AreEqual("Сырдарья", river.ru);
+        }
+
+        [Test]
+        public void NamesFallBackAndShorten()
+        {
+            // review focus 5: kk → ru → en; every Kazakh letter; long names shorten or shrink
+            var onlyRu = new Geodatabase.Name { Ru = "улица Мира" };
+            var onlyEn = new Geodatabase.Name { En = "Mira Street" };
+            Assert.AreEqual("улица Мира", GeoNames.Kazakh(onlyRu));
+            Assert.AreEqual("Mira Street", GeoNames.Kazakh(onlyEn));
+            Assert.AreEqual("Mira Street", GeoNames.Russian(onlyEn));
+            CollectionAssert.AreEqual(new[] { "улица Мира" }, GeoNames.PlateLines(onlyRu));
+            CollectionAssert.IsEmpty(GeoNames.PlateLines(null));
+            CollectionAssert.IsEmpty(GeoNames.PlateLines(new Geodatabase.Name()));
+            var both = new Geodatabase.Name { Kk = "Тәуелсіздік даңғылы", Ru = "проспект Независимости" };
+            CollectionAssert.AreEqual(new[] { "Тәуелсіздік даңғылы", "проспект Независимости" }, GeoNames.PlateLines(both));
+            Assert.AreEqual("Нұрсұлтан Назарбаев даңғ.", GeoNames.Abbreviate("Нұрсұлтан Назарбаев даңғылы"));
+            Assert.AreEqual("ул. Ыбырая Алтынсарина", GeoNames.Abbreviate("улица Ыбырая Алтынсарина", 22));
+            Assert.AreEqual("Әбілқайыр хан к-сі", GeoNames.Abbreviate("Әбілқайыр хан көшесі", 18));
+            Assert.AreEqual("Абай көшесі", GeoNames.Abbreviate("Абай көшесі"), "short names stay whole");
+            Assert.AreEqual("улицам", GeoNames.Abbreviate("улицам", 3), "only whole words are shortened");
+
+            var font = NamesLayer.Font();
+            Assert.IsNotNull(font);
+            Assert.IsTrue(font.HasCharacters(GeoNames.KazakhLetters + "№«»-/.0123456789", out var missing, true, false), "the font lacks " + (missing == null ? "" : string.Join(",", missing)));
+
+            var holder = new GameObject("PlateTest");
+            try
+            {
+                var plate = NamesLayer.Text(holder.transform, font, "long", Vector3.zero, Vector3.right, "Қазақстан Республикасының Тұңғыш Президенті атындағы даңғыл\nпроспект имени Первого Президента Республики Казахстан");
+                Assert.LessOrEqual(plate.textBounds.size.x, NamesLayer.TextWidth + 0.01f);
+                Assert.Greater(plate.textInfo.characterCount, 20);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(holder); }
+        }
+
+        [Test]
+        public void TheFacadeTextureHoldsEveryKit()
+        {
+            Assert.LessOrEqual(GeoPalette.Entries.Length, GeoPalette.SwatchSlots);
+            Assert.AreEqual(GeoPalette.Entries.Length, GeoPalette.Entries.Select(e => e.name).Distinct().Count(), "a colour name is used twice");
+            int row = GeoPalette.SwatchSlots * GeoPalette.SwatchPx;
+            foreach (var k in GeoPalette.Kits)
+            {
+                Assert.AreEqual(row, k.Row0, k.Name + ": bands follow each other without a gap");
+                row += 3 * k.Floors * GeoPalette.FloorPx;
+                foreach (char v in "abc") Assert.AreNotEqual(GeoPalette.Uv("ground"), GeoPalette.Uv(k.Family + "_" + v), k.Name + " has no wall colour " + v);
+            }
+            Assert.LessOrEqual(row, GeoPalette.Height);
+            foreach (string kit in new[] { "panel5", "panel9", "private_house", "public_soviet" }) Assert.AreEqual(kit, GeoPalette.KitOf(kit).Name);
+            Assert.AreEqual("generic", GeoPalette.KitOf("something new").Name);
+            var tex = GeoPalette.Texture();
+            try
+            {
+                var px = tex.GetPixels32();
+                for (int y = 0; y < row; y++)
+                {
+                    if (y >= GeoPalette.Entries.Length * GeoPalette.SwatchPx && y < GeoPalette.SwatchSlots * GeoPalette.SwatchPx) continue;       // spare swatch rows
+                    var c = px[y * GeoPalette.Width + 17];
+                    Assert.IsFalse(c.r == 255 && c.g == 0 && c.b == 255, "row " + y + " is not painted");
+                }
+                // a window is darker than the wall around it: the middle of a bay on an upper floor against the pier beside it
+                var house = GeoPalette.KitOf("generic");
+                int fy = house.Row0 + GeoPalette.FloorPx + GeoPalette.FloorPx / 2, bay = GeoPalette.Width / GeoPalette.Bays;
+                Color32 glass = px[fy * GeoPalette.Width + bay + bay / 3], pier = px[fy * GeoPalette.Width + bay + 4];
+                Assert.Less(glass.r + glass.g + glass.b, pier.r + pier.g + pier.b - 100);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(tex); }
+        }
+
+        [Test]
+        public void WallsShowWholeBaysOfTheirOwnKit()
+        {
+            // every wall vertex of a building lies in a colour swatch or in the bands of that building's kit
+            foreach (var b in db.Buildings.Where(b => !b.HasParts))
+            {
+                var kit = GeoPalette.KitOf(b.Kit);
+                float v0 = kit.Row0 / (float)GeoPalette.Height, v1 = (kit.Row0 + 3 * kit.Floors * GeoPalette.FloorPx) / (float)GeoPalette.Height;
+                float swatches = GeoPalette.SwatchSlots * GeoPalette.SwatchPx / (float)GeoPalette.Height;
+                int walls = 0;
+                foreach (var mf in report.Root.transform.Find("Buildings").GetComponentsInChildren<MeshFilter>())
+                {
+                    var vs = mf.sharedMesh.vertices;
+                    var uv = mf.sharedMesh.uv;
+                    for (int i = 0; i + 3 < vs.Length; i++)
+                    {
+                        if (uv[i].y < swatches) continue;
+                        var p = new Vector2(vs[i].x, vs[i].z);
+                        if (!b.Outer.Any(o => (o - p).sqrMagnitude < 0.0004f)) continue;
+                        if (db.Buildings.Count(o => o.Outer.Any(q => (q - p).sqrMagnitude < 0.0004f)) > 1) continue;      // a corner shared with a neighbour
+                        Assert.GreaterOrEqual(uv[i].y, v0, b.Id + " shows another kit's façade");
+                        Assert.LessOrEqual(uv[i].y, v1, b.Id + " shows another kit's façade");
+                        walls++;
+                    }
+                }
+                Assert.Greater(walls, 0, b.Id + " has no façade");
+            }
+            // the school's 40 m wall: a whole number of bays, close to the kit's bay width
+            var kitOfSchool = GeoPalette.KitOf(db.Buildings.Single(b => b.Id == "osm:w118").Kit);
+            float bays = Mathf.Round(40f / kitOfSchool.BayM);
+            Assert.AreEqual(40f / bays, kitOfSchool.BayM, kitOfSchool.BayM * 0.1f);
+            Vector2 foot = GeoPalette.WallUv(kitOfSchool, 1, 0f, 0f, 9f), head = GeoPalette.WallUv(kitOfSchool, 1, bays * kitOfSchool.BayM, 9f, 9f);
+            Assert.AreEqual(bays / GeoPalette.Bays, head.x - foot.x, 1e-4f);
+            Assert.AreEqual(9f / kitOfSchool.FloorM * GeoPalette.FloorPx / GeoPalette.Height, head.y - foot.y, 1.5f / GeoPalette.Height);
+            // a tower taller than its band is stretched, not cut
+            var tall = GeoPalette.KitOf("panel5");
+            Assert.LessOrEqual(GeoPalette.WallUv(tall, 2, 0f, 60f, 60f).y, (tall.Row0 + 3 * tall.Floors * GeoPalette.FloorPx) / (float)GeoPalette.Height);
+            Assert.Greater(GeoPalette.WallUv(tall, 2, 0f, 60f, 60f).y, GeoPalette.WallUv(tall, 2, 0f, 30f, 60f).y);
+        }
+
+        [Test]
+        public void LampsWiresAndFencesStandOnTheGround()
+        {
+            var furniture = report.Layers.Single(l => l.Layer == "Furniture");
+            int expected = db.Points.Count(p => p.Kind == "street_lamp" || p.Kind == "traffic_signals" || p.Kind == "bus_stop" || p.Kind == "power_pole")
+                           + db.Lines.Count(l => l.Kind != "rail" && l.Kind != "tram" || l.Height <= 0.5f);
+            Assert.AreEqual(expected, furniture.Features);
+            Assert.Greater(furniture.Features, 5);
+            // every lamp: its post starts in the ground and its head is about 8 m over it
+            foreach (var p in db.Points.Where(p => p.Kind == "street_lamp"))
+            {
+                float ground = probe.GroundY(p.Position.x, p.Position.y);
+                var ys = Hits("Furniture", p.Position.x + 0.01f, p.Position.y + 0.01f);
+                Assert.IsNotEmpty(ys, p.Id);
+                Assert.AreEqual(ground + 8.5f, ys[0], 0.3f, p.Id);
+                Assert.AreEqual(ground, ys[^1], 0.05f, p.Id);
+            }
+            // a power line's wire hangs between its poles, lower in the middle than at the ends
+            var line = db.Lines.First(l => l.Kind.StartsWith("power"));
+            Vector2 a = line.Path[0], b = line.Path[1], mid = (a + b) * 0.5f, across = new Vector2(b.y - a.y, a.x - b.x).normalized;
+            float off = line.Kind == "power_line" ? 3f : 0.5f;
+            var wire = Hits("Furniture", mid.x + across.x * off, mid.y + across.y * off);
+            Assert.IsNotEmpty(wire, "no wire at mid-span");
+            float height = line.Height > 3f ? line.Height : 9f;
+            float chord = 0.5f * (probe.GroundY(a.x, a.y) + probe.GroundY(b.x, b.y)) + height - 0.3f;
+            Assert.Less(wire[0], chord);
+            Assert.Greater(wire[0], chord - Vector2.Distance(a, b) * 0.04f - 0.1f);
         }
 
         [Test]

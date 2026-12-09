@@ -91,10 +91,13 @@ namespace Ushqyr.EditorTools.Geo
             var ringRect = new Rect(-limit, -limit, 2 * limit, 2 * limit);
             bool coreFits = ringRect.Contains(coreRect.min) && ringRect.Contains(coreRect.max);
             var coreArea = coreFits ? coreRect : Intersect(coreRect, ringRect);
-            Zone("Core", core, db.SurfaceCore, ctx.Options.CoreStep, coreArea, null, CoreLift);
-            Skirt("Core", core, coreArea, ctx.Options.CoreStep, CoreLift);
+            float coreStep = StepFor(core, coreArea, ctx.Options.CoreStep, ctx.Options.CoreError, ctx.Options.Coarsen);
+            Zone("Core", core, db.SurfaceCore, coreStep, coreArea, null, CoreLift);
+            Skirt("Core", core, coreArea, coreStep, CoreLift);
+            ctx.Report.Notes.Add($"ground mesh: Core every {coreStep:0.#} m");
             // the Ring leaves out the cells that lie wholly under the Core mesh
-            float rs = ctx.Options.RingStep;
+            float rs = db.HeightRing != null ? StepFor(db.HeightRing, ringRect, ctx.Options.RingStep, ctx.Options.RingError, ctx.Options.Coarsen) : ctx.Options.RingStep;
+            if (db.HeightRing != null) ctx.Report.Notes.Add($"ground mesh: Ring every {rs:0.#} m");
             var inner = new Rect(coreRect.xMin + rs, coreRect.yMin + rs, coreRect.width - 2 * rs, coreRect.height - 2 * rs);
             if (db.HeightRing != null && limit > Mathf.Max(coreRect.xMax, coreRect.yMax))
             {
@@ -110,6 +113,34 @@ namespace Ushqyr.EditorTools.Geo
             }
             report.Features = report.Objects;
             report.MeshHash = hash.ToString("x16");
+        }
+
+        /// <summary>
+        /// The mesh step for a zone: the wanted step, doubled (at most <paramref name="doublings"/> times) while a mesh
+        /// that coarse still lies within <paramref name="tolerance"/> metres of the data at 97% of places.
+        /// </summary>
+        public static float StepFor(Geodatabase.HeightRaster h, Rect area, float step, float tolerance, int doublings)
+        {
+            for (int d = 0; d < doublings; d++)
+            {
+                float coarse = step * 2f;
+                if (area.width < coarse * 8f || area.height < coarse * 8f) break;
+                // a regular lattice of cell middles, where a coarser mesh is furthest from the data
+                int nx = Mathf.Min(96, Mathf.FloorToInt(area.width / coarse)), nz = Mathf.Min(96, Mathf.FloorToInt(area.height / coarse));
+                int bad = 0, all = 0;
+                for (int j = 0; j < nz; j++)
+                    for (int i = 0; i < nx; i++)
+                    {
+                        float x0 = area.xMin + Mathf.Floor(i * (area.width / coarse) / nx) * coarse, z0 = area.yMin + Mathf.Floor(j * (area.height / coarse) / nz) * coarse;
+                        float mid = h.Sample(x0 + step, z0 + step);
+                        float flat = 0.25f * (h.Sample(x0, z0) + h.Sample(x0 + coarse, z0) + h.Sample(x0, z0 + coarse) + h.Sample(x0 + coarse, z0 + coarse));
+                        all++;
+                        if (Mathf.Abs(mid - flat) > tolerance) bad++;
+                    }
+                if (all == 0 || bad > all * 0.03f) break;
+                step = coarse;
+            }
+            return step;
         }
 
         private static Rect Intersect(Rect a, Rect b)
@@ -322,11 +353,6 @@ namespace Ushqyr.EditorTools.Geo
         public const float PlinthTop = 0.6f;
         public LocationLayers Layer => LocationLayers.Buildings;
 
-        private static readonly Dictionary<string, string> WallFamily = new()
-        {
-            { "panel5", "wall_brick" }, { "panel9", "wall_panel" }, { "private_house", "wall_house" }, { "public_soviet", "wall_public" },
-            { "generic", "wall_generic" }, { "shop", "wall_generic" }, { "office", "wall_panel" },
-        };
         private static readonly string[] HouseRoofs = { "roof_red", "roof_green", "roof_grey", "roof_blue" };
 
         public static int Pick(string id, int count)
@@ -363,18 +389,19 @@ namespace Ushqyr.EditorTools.Geo
                 Levels(ctx, bd, out float bottom, out float floor, out float top);
                 float wallFrom = floor + (bd.MinHeight > 0 ? bd.MinHeight : PlinthTop);
                 if (wallFrom > top - 0.5f) wallFrom = Mathf.Max(floor, top - 0.5f);
-                string family = WallFamily.TryGetValue(bd.Kit, out string f) ? f : "wall_generic";
-                Vector2 wall = GeoPalette.Uv(family + "_" + "abc"[Pick(bd.Id, 3)]);
+                var kit = GeoPalette.KitOf(bd.Kit);
+                int variant = Pick(bd.Id, 3);
+                Vector2 wall = GeoPalette.Uv(kit.Family + "_" + "abc"[variant]);
                 Vector2 plinth = GeoPalette.Uv("plinth");
 
                 var outer = new List<Vector2>(bd.Outer);
                 if (GeoPolygon.SignedArea(outer) < 0) outer.Reverse();
-                Walls(mesh, outer, bottom, wallFrom, top, plinth, wall, bd.MinHeight > 0);
+                Walls(mesh, outer, bottom, wallFrom, top, plinth, kit, variant, bd.MinHeight > 0);
                 foreach (var hole in bd.Holes)
                 {
                     var h = new List<Vector2>(hole);
                     if (GeoPolygon.SignedArea(h) > 0) h.Reverse();
-                    Walls(mesh, h, bottom, wallFrom, top, plinth, wall, bd.MinHeight > 0);
+                    Walls(mesh, h, bottom, wallFrom, top, plinth, kit, variant, bd.MinHeight > 0);
                 }
                 bool gabled = bd.RoofShape == "gabled" && outer.Count == 4 && bd.Holes.Length == 0 && bd.RoofHeight > 0.2f;
                 if (gabled) Gable(mesh, outer, top, bd.RoofHeight, wall, GeoPalette.Uv(HouseRoofs[Pick(bd.Id + "roof", HouseRoofs.Length)]));
@@ -391,15 +418,25 @@ namespace Ushqyr.EditorTools.Geo
 
         private static Vector3 At(Vector2 p, float y) => new(p.x, y, p.y);
 
-        /// <summary>Walls around a ring that runs anticlockwise seen from above (clockwise for a courtyard): faces look away from the solid.</summary>
-        private static void Walls(GeoMeshBuilder mesh, List<Vector2> ring, float bottom, float wallFrom, float top, Vector2 plinth, Vector2 wall, bool raised)
+        /// <summary>
+        /// Walls around a ring that runs anticlockwise seen from above (clockwise for a courtyard): faces look away from
+        /// the solid. The façade runs on around the corners, and every wall starts on a whole bay.
+        /// </summary>
+        private static void Walls(GeoMeshBuilder mesh, List<Vector2> ring, float bottom, float wallFrom, float top, Vector2 plinth, GeoPalette.Kit kit, int variant, bool raised)
         {
+            float height = top - wallFrom;
             for (int i = 0; i < ring.Count; i++)
             {
                 Vector2 a = ring[i], b = ring[(i + 1) % ring.Count];
-                if ((a - b).sqrMagnitude < 1e-6f) continue;
+                float length = (a - b).magnitude;
+                if (length < 1e-3f) continue;
                 if (!raised) mesh.Quad(At(a, bottom), At(a, wallFrom), At(b, wallFrom), At(b, bottom), plinth);
-                mesh.Quad(At(a, wallFrom), At(a, top), At(b, top), At(b, wallFrom), wall);
+                // a whole number of bays on every wall, so no window is cut by a corner; a wall too short for a bay shows the pier between windows
+                float bays = Mathf.Round(length / kit.BayM), u0 = 0f, u1 = bays * kit.BayM;
+                if (bays < 1f) { u0 = -0.08f * kit.BayM; u1 = 0.08f * kit.BayM; }
+                mesh.Quad(At(a, wallFrom), At(a, top), At(b, top), At(b, wallFrom),
+                          GeoPalette.WallUv(kit, variant, u0, 0f, height), GeoPalette.WallUv(kit, variant, u0, height, height),
+                          GeoPalette.WallUv(kit, variant, u1, height, height), GeoPalette.WallUv(kit, variant, u1, 0f, height));
             }
         }
 
