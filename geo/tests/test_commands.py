@@ -44,7 +44,14 @@ def test_check_passes_then_names_each_fault(town, tmp_path):
 def test_check_core_too_small_and_orphans(town, tmp_path):
     loc = LOCS['testtown']
     city = config.Location(id=loc.id, kind='city', origin=loc.origin, core=loc.core, ring_radius=200, far_radius=280)
-    assert any('smaller than the 1.00 km²' in p for p in check.check(city, town))
+    faults = check.check(city, town)
+    assert any('smaller than the 1.00 km²' in p for p in faults)
+    assert sum('built without' in p for p in faults) == len(check.REQUIRED_SOURCES)     # a real location with no sources at all
+    m = json.load(open(os.path.join(town, 'manifest.json'), encoding='utf-8'))
+    m['sources'] = [{'id': i, 'files': [{'path': 'geo/cache/x', 'sha256': '0'}]} for i in check.REQUIRED_SOURCES if i != 'overture']
+    json.dump(m, open(os.path.join(town, 'manifest.json'), 'w', encoding='utf-8'))
+    faults = check.check(city, town)
+    assert [p for p in faults if 'built without' in p] == ['built without overture: fetch the location again, then build']
     ov = tmp_path / 'ov'
     ov.mkdir()
     (ov / 'testtown.yaml').write_text('- {kind: building, id: "osm:w424242", at: [900, 900], set: {height: 5}, reason: gone, source: test}\n', encoding='utf-8')

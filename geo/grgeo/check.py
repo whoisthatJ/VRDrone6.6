@@ -4,6 +4,8 @@ import os
 
 from . import config, export, lock
 
+# what every real location is built from (the canopy map has no tile in some places, so it is not in this list)
+REQUIRED_SOURCES = ('osm', 'copernicus-dem-30m', 'esa-worldcover', 'overture')
 MANIFEST_KEYS = ('schema', 'id', 'origin', 'zones', 'sources', 'content_hash', 'cells', 'rasters', 'cell_m')
 
 
@@ -44,6 +46,11 @@ def check(loc, out_dir, lock_path=None):
     if loc.kind != 'test':
         if not m.get('sources'):
             problems.append('the manifest names no sources')
+        # a build from a fetch that stopped half-way has all its files and a right hash, and is still not the location
+        have = {s['id'] for s in m.get('sources', []) if s.get('files')}
+        for need in REQUIRED_SOURCES:
+            if need not in have:
+                problems.append('built without %s: fetch the location again, then build' % need)
         locked = {f['path']: f['sha256'] for s in lock.read(lock_path)['sources'] for f in s.get('files', [])}
         for s in m.get('sources', []):
             for f in s['files']:
