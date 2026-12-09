@@ -4,7 +4,7 @@ Written by `LocationAcceptance.Run` from the generated scene. Do not edit: build
 
 - Geodatabase: `5c31645b9993b9f4c4ee732a1538ea4b670afa77877c35fb1bfc6c441b50d660`
 - Generator version: 1
-- Generated: 648874 triangles in 473 objects
+- Generated: 581845 triangles in 473 objects
 
 | # | Test | Measured | Result |
 |---|---|---|---|

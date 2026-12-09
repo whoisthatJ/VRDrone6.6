@@ -187,8 +187,8 @@ scripts in `geo/l0/`, `locations.yaml`, `sources.lock.json`, `requirements.txt`)
 - One command from a clean clone: `-executeMethod Ushqyr.EditorTools.Geo.LocationScenes.SaveFromCommandLine -location testtown`
   (or `…LocationBuilder.BuildFromCommandLine -location <id> -layers all`). Generated scenes go to
   `Assets/_Project/Locations/<id>/Generated/` and are not in the repository.
-- The pilot city generates whole in about 5 seconds: 1.59 M triangles in about 1,070 objects. Benchmark flight in
-  the editor: High 154 frames a second, Low 166 (`Docs/locations/kz_kyzylorda_centre/performance.md`).
+- The pilot city generates whole in about 5 seconds: 1.42 M triangles in about 1,070 objects. Benchmark flight in
+  the editor: High 156 frames a second, Low 177 (`Docs/locations/kz_kyzylorda_centre/performance.md`).
 - Tests (`Tests/EditMode/Geo`): 8 for the reader, 26 for the generators, on TestTown, DirtyTown and the pilot
   city. They cover acceptance tests 2–7 of the plan and its review-focus items on slopes, levels and names.
 - `LocationAcceptance.Run(id)` measures acceptance tests 2–7 on the generated meshes and writes
@@ -197,7 +197,8 @@ scripts in `geo/l0/`, `locations.yaml`, `sources.lock.json`, `requirements.txt`)
   capsule colliders.
 - Done at this stage as painted bands, not modelled modules: the façade kits. Not done yet in L2: lane-by-lane
   markings and crossings, near-detail building geometry, tree detail levels, tunnels (skipped with a note), the
-  nature locations' terrain budget (Burabay is 6.1 M triangles as generated now; that is L6).
+  nature locations' terrain budget (Burabay is 6.1 M triangles as generated now; that is L6). Almaty generates and
+  passes tests 2–6, but at about 4.3 M triangles and 1,400 objects it is over the budgets: that is its own milestone.
 - Nothing of this is in the player yet: no location can be chosen in the menu until L3.
 
 Unity tests: 575 pass (539 before the Locations plan, 2 projection, 8 reader, 26 generators).

@@ -96,6 +96,7 @@ Items marked ❓ are my defaults; the customer should confirm them (§16). Each 
 | D-L34 | L2 | **Wires, poles, lamps and signals get capsule colliders** (radius 0.15 m for wires, 0.2 m for posts; a wire's capsules are at most 20 m long and follow its sag), on top of the chunk's mesh collider | §11 of the plan: a quad at 40 m/s must not pass through a wire. A thin mesh can be missed between two physics steps |
 | D-L35 | L2 | **Sidewalks with kerbs (0.15 m) and a broken centre-line are built over the Core only,** in their own chunk objects not drawn beyond 350 m, and without colliders. A sidewalk stops where another street's carriageway begins. Lane-by-lane markings and crossings are left for later | The "Should" level of §9 for streets, at a cost that stays inside the budgets |
 | D-L36 | L2 | **`LocationAcceptance.Run` measures tests 2–7 of §13 on the generated meshes** and writes `Docs/locations/<id>/acceptance.md`. Test 4 is measured more strictly than worded: the generated surface must lie under the map's centre-line point itself | The tests are proposed to the customer; a measured file per location is what will be shown |
+| D-L37 | L2 | **A tree outside the Core's square has four sides, not six, and a three-sided trunk;** tops hidden inside another shape are not built anywhere | Trees were a quarter of the pilot city's triangles and 2 M in Almaty; outside the Core they are only seen from afar |
 
 ## 3. Global constraints
 Every task inherits these.

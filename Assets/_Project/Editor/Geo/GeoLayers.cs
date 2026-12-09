@@ -580,23 +580,26 @@ namespace Ushqyr.EditorTools.Geo
                 float turn = BuildingLayer.Pick(t.Position.x.ToString("F2") + t.Position.y.ToString("F2"), 360) * Mathf.Deg2Rad;
                 bool pine = t.Species == "pine" || t.Species == "spruce" || t.Species == "fir";
                 float bare = pine ? 0.25f * h : t.Species == "poplar" ? 0.18f * h : 0.35f * h;
-                Cone(b, foot, 0.12f + 0.012f * h, 0.08f + 0.008f * h, bare + 0.5f, 5, turn, trunk);
+                // over the Core a tree is seen from beside and below; outside it only from afar, and gets half the triangles
+                bool near = ctx.OverCore(t.Position.x, t.Position.y);
+                int around = near ? 6 : 4;
+                Cone(b, foot, 0.12f + 0.012f * h, 0.08f + 0.008f * h, bare + 0.5f, near ? 5 : 3, turn, trunk, false);
                 Vector2 leaf = GeoPalette.Uv(pine ? "leaf_pine" : "leaf_" + (t.Species == "poplar" || t.Species == "elm" || t.Species == "ash" || t.Species == "birch" ? t.Species : "elm"));
                 Vector3 from = foot + Vector3.up * bare;
-                if (pine) Cone(b, from, crown * 0.5f, 0.05f, h - bare, 6, turn, leaf);
+                if (pine) Cone(b, from, crown * 0.5f, 0.05f, h - bare, around, turn, leaf, true);
                 else
                 {
                     float radius = (t.Species == "poplar" ? 0.3f : 0.5f) * crown, mid = bare + (h - bare) * (t.Species == "poplar" ? 0.4f : 0.5f);
-                    Cone(b, from, radius * 0.45f, radius, mid - bare, 6, turn, leaf);                  // widening up to the middle of the crown
-                    Cone(b, foot + Vector3.up * mid, radius, radius * 0.2f, h - mid, 6, turn, leaf);    // closing to the top
+                    Cone(b, from, radius * 0.45f, radius, mid - bare, around, turn, leaf, false);                  // widening up to the middle of the crown
+                    Cone(b, foot + Vector3.up * mid, radius, radius * 0.2f, h - mid, around, turn, leaf, true);     // closing to the top
                 }
                 report.Features++;
             }
             ctx.Flush("Vegetation", report, GeoPalette.Material(), false);
         }
 
-        /// <summary>A cut cone standing on <paramref name="foot"/>, closed at the top.</summary>
-        private static void Cone(GeoMeshBuilder b, Vector3 foot, float r0, float r1, float height, int sides, float turn, Vector2 uv)
+        /// <summary>A cut cone standing on <paramref name="foot"/>, closed at the top if <paramref name="cap"/> (a top inside another shape is never seen).</summary>
+        private static void Cone(GeoMeshBuilder b, Vector3 foot, float r0, float r1, float height, int sides, float turn, Vector2 uv, bool cap)
         {
             Vector3 top = foot + Vector3.up * height;
             for (int i = 0; i < sides; i++)
@@ -605,7 +608,7 @@ namespace Ushqyr.EditorTools.Geo
                 var d0 = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0));
                 var d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1));
                 b.Quad(foot + d0 * r0, top + d0 * r1, top + d1 * r1, foot + d1 * r0, uv);
-                b.Triangle(top, top + d1 * r1, top + d0 * r1, uv);
+                if (cap) b.Triangle(top, top + d1 * r1, top + d0 * r1, uv);
             }
         }
     }
