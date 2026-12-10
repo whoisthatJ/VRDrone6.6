@@ -46,8 +46,8 @@ were still being set: 84 (the first of a session), 104, 103, 103, then 105.
 
 **What this run is and is not.** In the Unity editor, in play mode, on this development PC (GeForce GTX 1650 Ti),
 on 10 December 2026, geodatabase `c0e04152…`. Not a player build; no drone, no interface, no weather. Load time,
-the Intel-graphics preset and memory against their budgets were not measured. The location is not yet offered in
-the menu: it has no flight scene, no profile and no card.
+the Intel-graphics preset and memory against their budgets were not measured. The flight scene that the menu
+loads (with the drone and the interface) was flown once by hand at about 120 frames a second, not benchmarked.
 
 **Seen and not put right.** A canal (aryk) drawn as a ribbon shows blue through the ground at the foot of a house
 at about (−100, 0). Some streets stand a metre or two over the street beside them on a steep side slope; whether

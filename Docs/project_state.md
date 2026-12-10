@@ -227,6 +227,7 @@ Unity tests: 602 pass. Python tests: 81 pass.
 - Almaty (`kz_almaty_centre`) generates from its committed geodatabase: slopes, Kok Tobe, the mountain far view. Its benchmark scene is written by `LocationScenes.Save` (git-ignored, 480 MB).
 - **Detail by distance (D-L52)**: far stand-ins for ground and trees, straightened street runs, no shadows from what lies on the ground. Almaty: High 159 fps (slowest 1% 105), Low 171 (106), inside §12; the pilot got lighter too. Editor play mode, not a player build.
 - The pilot's free flight was flown with the drone in play mode and its card seen on the menu; its track row has a picture.
-- **Not done for Almaty:** flight scene, profile, card, landmarks (rights undecided; the cable car), the glass and modern kits, tunnels.
+- Almaty is offered for free flight: flight scene (git-ignored, 418 MB), track with 7 start points, profile (6.7 ha of open ground from the start, 40 tall structures, 870 m, air 1.126 kg/m³) and card. Flown with the drone in play mode and its card seen on the menu.
+- **Not done for Almaty:** landmarks (rights undecided; the cable car), the glass and modern kits, tunnels, the §13 acceptance run, a look by locals.
 
 Unity tests: 608 pass. Python tests: 81 pass.

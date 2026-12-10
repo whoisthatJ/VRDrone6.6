@@ -6617,6 +6617,10 @@ MonoBehaviour:
     m_Key: 'Landmarks (stand-ins for now): {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 13447853562798080
+    m_Key: Almaty
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

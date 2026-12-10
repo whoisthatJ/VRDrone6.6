@@ -1,0 +1,87 @@
+{
+    "Version": 1,
+    "Id": "free-kz_almaty_centre",
+    "Name": "kz_almaty_centre",
+    "Author": "Ushqyr",
+    "Environment": "kz_almaty_centre",
+    "Laps": 1,
+    "Spawn": {
+        "Position": {
+            "x": 0.0,
+            "y": 0.17000000178813934,
+            "z": 0.0
+        },
+        "Yaw": 22.0,
+        "Name": "City centre"
+    },
+    "Gates": [],
+    "Props": [],
+    "Route": {
+        "Knots": [],
+        "Closed": true,
+        "CorridorWidth": 4.0,
+        "OuterLineGap": 0.3499999940395355,
+        "FlightHeight": 1.5,
+        "GroundHeight": 0.0,
+        "FinishObstacle": -1,
+        "Obstacles": [],
+        "AirCourse": false
+    },
+    "FreeFlight": true,
+    "ExtraSpawns": [
+        {
+            "Position": {
+                "x": -19.139999389648438,
+                "y": 0.38999998569488525,
+                "z": -32.630001068115234
+            },
+            "Yaw": 338.0,
+            "Name": "Town square"
+        },
+        {
+            "Position": {
+                "x": 88.7300033569336,
+                "y": -3.3399999141693115,
+                "z": 135.61000061035156
+            },
+            "Yaw": 22.0,
+            "Name": "Park"
+        },
+        {
+            "Position": {
+                "x": 125.9000015258789,
+                "y": 68.80999755859375,
+                "z": -299.7300109863281
+            },
+            "Yaw": 0.0,
+            "Name": "Rooftop"
+        },
+        {
+            "Position": {
+                "x": -352.95001220703125,
+                "y": 5.5,
+                "z": 275.57000732421875
+            },
+            "Yaw": 270.0,
+            "Name": "Building view"
+        },
+        {
+            "Position": {
+                "x": -246.67999267578125,
+                "y": -5.679999828338623,
+                "z": 97.95999908447266
+            },
+            "Yaw": 355.0,
+            "Name": "Street"
+        },
+        {
+            "Position": {
+                "x": 0.0,
+                "y": 120.0199966430664,
+                "z": 0.0
+            },
+            "Yaw": 0.0,
+            "Name": "Overview"
+        }
+    ]
+}

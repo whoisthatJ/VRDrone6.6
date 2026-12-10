@@ -21,7 +21,7 @@ namespace Ushqyr.EditorTools.Geo
     public static class LocationFlight
     {
         /// <summary>Locations offered for free flight, in menu order.</summary>
-        public static readonly string[] Offered = { "kz_kyzylorda_centre" };
+        public static readonly string[] Offered = { "kz_kyzylorda_centre", "kz_almaty_centre" };
 
         public const float CeilingOverGround = 250f, EdgeMargin = 50f, MinSpawns = 6;
 
@@ -166,6 +166,9 @@ namespace Ushqyr.EditorTools.Geo
 
         [MenuItem("Ushqyr/Locations/Save Flight Scene (Pilot City)")]
         private static void SavePilot() => Debug.Log(Save("kz_kyzylorda_centre"));
+
+        [MenuItem("Ushqyr/Locations/Save Flight Scene (Almaty)")]
+        private static void SaveAlmaty() => Debug.Log(Save("kz_almaty_centre"));
 
         // ---------- the free-flight track ----------
 
