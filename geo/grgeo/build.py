@@ -7,7 +7,7 @@ import numpy as np
 from scipy import ndimage
 from shapely.geometry import Point, Polygon
 
-from . import buildings, config, export, features, fetch, lock, osmread, overrides, rasters, streets, terrain, trees
+from . import buildings, config, export, features, fetch, landmarks, lock, osmread, overrides, rasters, streets, terrain, trees
 
 READER_VERSION = 3
 
@@ -67,6 +67,8 @@ def layers_of(loc, overrides_dir=None):
     for b in blds:
         if not b['landmark'] and b['id'] in slugs:
             b['landmark'] = slugs[b['id']]
+    marks = landmarks.load(loc)
+    landmark_problems = landmarks.attach(marks, blds)
     st = streets.build(raw, cfg, skipped)
     feats = features.build(raw, st, cfg, skipped)
 
@@ -115,6 +117,7 @@ def layers_of(loc, overrides_dir=None):
         'buildings': dict(bcounts, kits={k: sum(1 for b in blds if b['kit'] == k) for k in sorted({b['kit'] for b in blds})},
                           height_source_in_core={s: sum(1 for b in core_b if b['height_source'] == s) for s in buildings.HEIGHT_SOURCES},
                           landmarks=sorted(b['landmark'] for b in blds if b['landmark'])),
+        'landmark_problems': landmark_problems,
         'roads': {'width_source': {s: sum(1 for r in st.roads if r['width_source'] == s) for s in ('width', 'lanes', 'class')},
                   'length_km': round(sum(e['length'] for e in st.graph['edges']) / 1000.0, 2),
                   'named': sum(1 for r in st.roads if r['name']), 'bridges': sum(1 for r in st.roads if r['bridge']), 'tunnels': sum(1 for r in st.roads if r['tunnel']),
@@ -129,7 +132,7 @@ def layers_of(loc, overrides_dir=None):
     }
     for r in st.roads:
         del r['tags_kk'], r['tags_ru'], r['lit_tag']
-    return {'cfg': cfg, 'buildings': blds, 'streets': st, 'trees': tr_, 'features': feats, 'heights': heights, 'canopy': canopy,
+    return {'landmarks': landmarks.exported(marks), 'cfg': cfg, 'buildings': blds, 'streets': st, 'trees': tr_, 'features': feats, 'heights': heights, 'canopy': canopy,
             'landcover_at': landcover_at, 'stats': stats, 'sources': _sources(loc)}
 
 

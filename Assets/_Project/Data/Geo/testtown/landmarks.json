@@ -1,0 +1,1 @@
+[{"east":40.0,"heading":90.0,"height_m":12.0,"id":"school","lat":45.00067487,"lon":65.00050732,"mode":"mass","model":"Assets/_Project/Locations/testtown/Landmarks/school/school.fbx","name":{"en":"School","kk":"Мектеп","ru":"Школа"},"north":75.0,"outline":[[15.0,-20.0],[15.0,20.0],[-15.01,20.0],[-15.01,-20.0]],"replaces":["osm:w118"],"route":"stand-in","tier":"C"}]

@@ -1,6 +1,7 @@
 """grgeo: open map data -> one geodatabase per location.
 
     python -m grgeo fetch|build|report|check|release <id|all> [--locations FILE] [--out DIR]
+    python -m grgeo landmarks <id> [--only NAME]      make the landmark models of a built location with Blender
     python -m grgeo credits
 Run from the geo/ folder with the project's environment (geo/.venv). Exit codes: 0 done, 1 a check failed, 2 usage.
 """
@@ -10,7 +11,7 @@ import sys
 
 from . import config
 
-COMMANDS = ('fetch', 'build', 'report', 'check', 'credits', 'release')
+COMMANDS = ('fetch', 'build', 'report', 'check', 'credits', 'release', 'landmarks')
 
 
 def main(argv=None):
@@ -19,6 +20,7 @@ def main(argv=None):
     ap.add_argument('target', nargs='?', default='all')
     ap.add_argument('--locations', default=None, help='a locations file (default geo/locations.yaml)')
     ap.add_argument('--out', default=None, help='where geodatabases are written (default Assets/_Project/Data/Geo)')
+    ap.add_argument('--only', default=None, help='landmarks: make this one only')
     a = ap.parse_args(argv)
     if a.command not in COMMANDS:
         print('grgeo: unknown command %r. Commands: %s' % (a.command, ', '.join(COMMANDS)), file=sys.stderr)
@@ -51,6 +53,14 @@ def main(argv=None):
             for p in problems:
                 print('%s: %s' % (loc.id, p))
             code = code or (1 if problems else 0)
+        elif a.command == 'landmarks':
+            from . import landmarks
+            try:
+                for name, fbx, stats in landmarks.make(loc, out_dir, a.only):
+                    print('%s/%s: %s %s' % (loc.id, name, os.path.relpath(fbx, config.ROOT).replace(os.sep, '/'), stats))
+            except landmarks.LandmarkError as e:
+                print('grgeo: %s' % e, file=sys.stderr)
+                code = 1
         elif a.command == 'release':
             from . import release
             print(release.write(loc, out_dir))

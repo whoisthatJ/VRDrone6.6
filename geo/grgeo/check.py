@@ -41,6 +41,7 @@ def check(loc, out_dir, lock_path=None):
             stats = json.load(f)
         for o in stats.get('override_orphans', []):
             problems.append('an override matches nothing: %s %s (%s)' % (o.get('kind'), o.get('id') or o.get('at'), o.get('reason')))
+        problems += stats.get('landmark_problems', [])
     else:
         problems.append('stats.json is missing')
     if loc.kind != 'test':

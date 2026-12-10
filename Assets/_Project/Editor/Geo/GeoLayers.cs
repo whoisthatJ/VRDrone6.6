@@ -492,6 +492,7 @@ namespace Ushqyr.EditorTools.Geo
             foreach (var bd in ctx.Db.Buildings.OrderBy(b => b.Id, StringComparer.Ordinal))
             {
                 if (bd.Outer.Length < 3 || !bd.Outer.Any(c => ctx.InReach(c.x, c.y))) continue;
+                if (ctx.ReplacedByLandmarks.Contains(bd.Id)) continue;      // the landmark's own model stands here
                 ctx.BuildingIds.Add(bd.Id);
                 report.Features++;
                 if (bd.HasParts) continue;                               // drawn by its parts

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 using Ushqyr.Edu;
@@ -30,6 +31,7 @@ namespace Ushqyr.EditorTools.Geo
         public readonly List<Water> Waters = new();
         public readonly List<Area> Areas = new();
         public readonly List<Label> Labels = new();
+        public readonly List<Landmark> Landmarks = new();
         public HeightRaster HeightCore, HeightRing, HeightFar, Canopy;
         public SurfaceRaster SurfaceCore, SurfaceRing;
 
@@ -61,6 +63,18 @@ namespace Ushqyr.EditorTools.Geo
         public sealed class PointFeature { public string Id, Kind, Source; public Vector2 Position; public float Heading; public Name Name; }
         public sealed class LineFeature { public string Id, Kind; public Vector2[] Path; public float Height; }
         public sealed class Area { public string Id, Kind; public Vector2[] Outer; public Vector2[][] Holes; public Name Name; }
+        /// <summary>An object made by hand. Its outline is in its own axes: x to its right, y to its front, around its anchor.</summary>
+        public sealed class Landmark
+        {
+            public string Id, Tier, Route, Mode, Model;
+            public Name Name;
+            public double Latitude, Longitude;
+            public Vector2 Position;
+            public float Heading, Height;
+            public string[] Replaces;
+            public Vector2[] Outline;
+        }
+
         public sealed class Label { public string Id, Kind; public Vector2 Position; public float Heading; public Name Name; }
 
         public sealed class Water
@@ -174,6 +188,21 @@ namespace Ushqyr.EditorTools.Geo
                 {
                     var l = (Dictionary<string, object>)o;
                     db.Labels.Add(new Label { Id = Json.Str(l, "id"), Kind = Json.Str(l, "kind"), Position = XZ(l), Heading = (float)Json.Num(l, "heading", 0), Name = NameOf(l) });
+                }
+            string landmarks = Path.Combine(folder, "landmarks.json");
+            if (File.Exists(landmarks))
+                foreach (object o in (List<object>)Json.Parse(File.ReadAllText(landmarks, Encoding.UTF8)))
+                {
+                    var l = (Dictionary<string, object>)o;
+                    db.Landmarks.Add(new Landmark
+                    {
+                        Id = Json.Str(l, "id"), Tier = Json.Str(l, "tier"), Route = Json.Str(l, "route"), Mode = Json.Str(l, "mode"), Model = Json.Str(l, "model", ""),
+                        Name = NameOf(l), Latitude = Json.Num(l, "lat", 0), Longitude = Json.Num(l, "lon", 0),
+                        Position = new Vector2((float)Json.Num(l, "east", 0), (float)Json.Num(l, "north", 0)), Heading = (float)Json.Num(l, "heading", 0),
+                        Height = (float)Json.Num(l, "height_m", 0),
+                        Replaces = l.TryGetValue("replaces", out object r) && r is List<object> ids ? ids.Select(i => i.ToString()).ToArray() : new string[0],
+                        Outline = l.TryGetValue("outline", out object ol) && ol is List<object> ? Points2(ol) : new Vector2[0],
+                    });
                 }
             return db;
         }

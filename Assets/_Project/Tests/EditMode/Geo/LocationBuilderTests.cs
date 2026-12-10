@@ -23,7 +23,8 @@ namespace Ushqyr.Tests.EditMode.Geo
         public void Build()
         {
             db = Geodatabase.Load(Geodatabase.FolderOf("testtown"));
-            report = LocationBuilder.Build(db, LocationLayers.All, new BuildOptions());
+            // the generic layers; the landmark that stands in place of the school has its own tests (LandmarkTests)
+            report = LocationBuilder.Build(db, LocationLayers.All & ~LocationLayers.Landmarks, new BuildOptions());
             probe = new BuildContext { Db = db, Options = new BuildOptions() };
             Physics.SyncTransforms();
         }
@@ -93,7 +94,7 @@ namespace Ushqyr.Tests.EditMode.Geo
         [Test]
         public void TheSameGeodatabaseGivesTheSameMeshes()
         {
-            var again = LocationBuilder.Build(db, LocationLayers.All, new BuildOptions());
+            var again = LocationBuilder.Build(db, LocationLayers.All & ~LocationLayers.Landmarks, new BuildOptions());
             try { Assert.AreEqual(report.MeshHash, again.MeshHash); }
             finally { UnityEngine.Object.DestroyImmediate(again.Root); }
         }

@@ -13,8 +13,8 @@ namespace Ushqyr.EditorTools.Geo
     [Flags]
     public enum LocationLayers
     {
-        None = 0, Terrain = 1, Streets = 2, Buildings = 4, Vegetation = 8, Water = 16, Names = 32, Furniture = 64,
-        All = Terrain | Streets | Buildings | Vegetation | Water | Names | Furniture,
+        None = 0, Terrain = 1, Streets = 2, Buildings = 4, Vegetation = 8, Water = 16, Names = 32, Furniture = 64, Landmarks = 128,
+        All = Terrain | Streets | Buildings | Vegetation | Water | Names | Furniture | Landmarks,
     }
 
     public sealed class BuildOptions
@@ -70,6 +70,8 @@ namespace Ushqyr.EditorTools.Geo
         public BuildReport Report;
         public Transform Root;                 // a generator may point this at its own child while it flushes
         public readonly List<string> StreetIds = new(), BuildingIds = new();
+        /// <summary>Buildings a landmark's model stands in place of (empty when the landmarks are not being built).</summary>
+        public HashSet<string> ReplacedByLandmarks = new();
         private readonly Dictionary<(int, int, int), GeoMeshBuilder> chunks = new();
 
         public float Limit => Options.RingLimit > 0 ? Mathf.Min(Options.RingLimit, Db.RingRadius) : Db.RingRadius;
@@ -208,7 +210,7 @@ namespace Ushqyr.EditorTools.Geo
 
         public static readonly ILayerGenerator[] Generators =
         {
-            new TerrainLayer(), new WaterLayer(), new StreetLayer(), new BuildingLayer(), new VegetationLayer(), new NamesLayer(), new FurnitureLayer(),
+            new TerrainLayer(), new WaterLayer(), new StreetLayer(), new BuildingLayer(), new VegetationLayer(), new NamesLayer(), new FurnitureLayer(), new LandmarkLayer(),
         };
 
         public static BuildReport Build(string locationId, LocationLayers layers = LocationLayers.All, BuildOptions options = null) =>
@@ -221,6 +223,7 @@ namespace Ushqyr.EditorTools.Geo
             var root = new GameObject("Location_" + db.Id);
             report.Root = root;
             var ctx = new BuildContext { Db = db, Options = options, Report = report, Root = root.transform };
+            if ((layers & LocationLayers.Landmarks) != 0) ctx.ReplacedByLandmarks = LandmarkLayer.Replaced(db);
             foreach (var g in Generators)
             {
                 if ((layers & g.Layer) == 0) continue;

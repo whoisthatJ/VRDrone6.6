@@ -6,6 +6,7 @@
     rasters/                 heights (16-bit, little-endian, gzip), surface classes (8-bit PNG), canopy heights
     roads.graph.json         the centre-line graph
     labels.json              names with positions
+    landmarks.json           the objects made by hand: anchor, what they replace, where their model is
 
 Axes: a 2-D point is [east, north] in metres from the origin; a road's centre point is [east, north, height above
 sea level]; `x` and `z` of trees, points and labels are east and north (Unity's X and Z).
@@ -231,6 +232,7 @@ def write(loc, layers, out_dir):
 
     _write(os.path.join(out_dir, 'roads.graph.json'), dumps(layers['streets'].graph))
     _write(os.path.join(out_dir, 'labels.json'), dumps(feats['labels']))
+    _write(os.path.join(out_dir, 'landmarks.json'), dumps(layers.get('landmarks', [])))
     _write(os.path.join(out_dir, 'stats.json'), json.dumps(layers['stats'], ensure_ascii=False, sort_keys=True, indent=1).encode('utf-8'))
 
     proj = loc.projection

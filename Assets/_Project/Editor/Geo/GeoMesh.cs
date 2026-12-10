@@ -330,6 +330,8 @@ namespace Ushqyr.EditorTools.Geo
             for (int i = 0; i < Entries.Length; i++) uvs[Entries[i].name] = new Vector2(0.5f, (i + 0.5f) * SwatchPx / Height);
         }
 
+        public static bool Has(string name) => uvs.ContainsKey(name);
+
         public static Vector2 Uv(string name) => uvs.TryGetValue(name, out Vector2 uv) ? uv : uvs["ground"];
 
         public static Color32 Colour(string name)

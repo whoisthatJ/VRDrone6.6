@@ -131,19 +131,29 @@ namespace Ushqyr.EditorTools.Geo
 
             // 6: building outlines present within 1 m (every corner of the outline has a wall corner within 1 m)
             var corners = new PointIndex(report.Root.transform.Find("Buildings"), 2f);
-            int outlines = 0, present = 0, real = 0;
+            int outlines = 0, present = 0, real = 0, models = 0;
+            // an outline a landmark's model stands on is present if that model shares 0.8 of its ground with it
+            var modelled = new Dictionary<string, float>();
+            foreach (var a in report.Root.GetComponentsInChildren<Ushqyr.Geo.GeoAnchor>())
+                foreach (string id in a.replaces) modelled[id] = a.outlineOverlap;
             foreach (var b in db.Buildings)
             {
                 if (b.HasParts || !b.Outer.Any(p => InCore(p.x, p.y))) continue;
                 outlines++;
-                if (b.Outer.All(p => corners.Near(p, 1f))) present++;
+                if (modelled.TryGetValue(b.Id, out float common))
+                {
+                    models++;
+                    if (common >= LandmarkLayer.MinOverlap) present++;
+                }
+                else if (b.Outer.All(p => corners.Near(p, 1f))) present++;
                 if (b.HeightSource != "neighbours" && b.HeightSource != "default") real++;
             }
             float presentShare = outlines == 0 ? 1f : present / (float)outlines;
             result.Rows.Add(new Row
             {
                 Number = 6, Test = "Buildings", Pass = presentShare >= 0.98f,
-                Measured = $"{present} of {outlines} Core outlines ({F(presentShare * 100f)}%) are present with every corner within 1 m (98% is required); {real} ({F(outlines == 0 ? 0 : real * 100f / outlines)}%) have a height from data, the rest from neighbours or the default of their kind",
+                Measured = $"{present} of {outlines} Core outlines ({F(presentShare * 100f)}%) are present with every corner within 1 m (98% is required); {real} ({F(outlines == 0 ? 0 : real * 100f / outlines)}%) have a height from data, the rest from neighbours or the default of their kind"
+                           + (models > 0 ? $"; {models} of the outlines carry a landmark's model" : ""),
             });
 
             // 7: the overlay picture

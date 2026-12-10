@@ -1,0 +1,7 @@
+# DirtyTown holds all of TestTown, so it has the same landmark. Its model is never made: the generator must cope.
+name: {kk: "Мектеп", ru: "Школа", en: "School"}
+tier: C
+route: stand-in
+mode: mass
+replaces: ["osm:w118"]
+anchor: {lat: 45.00067487, lon: 65.00050732, heading: 90}

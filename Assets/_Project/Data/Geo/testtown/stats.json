@@ -25,7 +25,9 @@
    "private_house": 3,
    "public_soviet": 1
   },
-  "landmarks": [],
+  "landmarks": [
+   "school"
+  ],
   "osm": 8,
   "overture_added": 0,
   "overture_dropped": {
@@ -48,6 +50,7 @@
   "trees": 13,
   "water": 2
  },
+ "landmark_problems": [],
  "names": {
   "streets_kk": 7,
   "streets_named": 8,

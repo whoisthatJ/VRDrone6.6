@@ -1,7 +1,7 @@
 # Written by geo/l0/coverage.py from geo/locations.seed.yaml and the map extract. Do not edit by hand:
 # change the seed file or the PICKS table and run the script again.
 schema: 1
-status: 'proposal: exact coordinates from the map, Core outlines placed by rule; waits for the customer'
+status: 'confirmed 10 Dec 2026: the 13 locations, their Core outlines and landmark lists. Not decided: the rights register (faithful or inspired, per landmark)'
 extract: kazakhstan-261209.osm.pbf
 defaults:
   city:

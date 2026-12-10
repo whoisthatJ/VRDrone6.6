@@ -136,3 +136,4 @@ InitTestScene*.unity*
 /geo/.venv/
 /Assets/_Project/Locations/*/Generated/
 /Assets/_Project/Locations/*/Generated.meta
+__pycache__/
