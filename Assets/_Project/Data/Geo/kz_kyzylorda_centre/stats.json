@@ -28,7 +28,7 @@
    "shop": 47
   },
   "landmarks": [
-   "bekezhanov_drama_theatre",
+   "drama_theatre",
    "railway_station"
   ],
   "osm": 9184,
@@ -53,6 +53,7 @@
   "trees": 7091,
   "water": 30
  },
+ "landmark_problems": [],
  "names": {
   "streets_kk": 1,
   "streets_named": 344,

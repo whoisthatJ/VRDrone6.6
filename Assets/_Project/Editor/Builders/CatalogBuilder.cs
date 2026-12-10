@@ -124,6 +124,8 @@ namespace Ushqyr.EditorTools.Builders
                 catalog.Tracks.Add(Frozen("expo-free", "Classic Free Flight", "Expo Classic Free Flight", "Free flight in the original district (Track_Expo_v1)."));
                 catalog.Environments.Add(new TrackCatalog.EnvironmentScene { Environment = Ushqyr.EditorTools.SphereDistrict.TrackFreezer.Environment, SceneName = "Track_Expo_v1", DisplayName = "Expo Astana Classic", Description = "The first version of the Expo district, with its original routes and records." });
             }
+            // Locations: a generated city is listed on a PC where its flight scene has been generated.
+            Ushqyr.EditorTools.Geo.LocationFlight.AddToCatalog(catalog);
             EditorUtility.SetDirty(catalog);
             return catalog;
         }

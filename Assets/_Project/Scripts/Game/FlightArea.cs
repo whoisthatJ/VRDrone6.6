@@ -70,6 +70,13 @@ namespace Ushqyr.Game
             Current = enabled ? this : null;
         }
 
+        /// <summary>A venue's own boundary in place of the usual one (a generated city ends at its Ring).</summary>
+        public void SetBounds(float radius, float ceiling)
+        {
+            if (radius > 0f) Radius = radius;
+            if (ceiling > 0f) Ceiling = ceiling;
+        }
+
         private void OnDisable()
         {
             if (Current == this) Current = null;

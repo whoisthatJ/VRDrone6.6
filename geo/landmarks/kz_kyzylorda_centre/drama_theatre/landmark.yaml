@@ -1,0 +1,10 @@
+# Bekezhanov drama theatre, Kyzylorda. A STAND-IN: the plain mass of the mapped outline, not a model of the real building.
+# The rights register has not been decided for it (Docs/locations/RIGHTS_REGISTER.md), so no likeness is made and
+# no reference image is used. Height: the default of its kind (the map gives none).
+# Its address is on Aiteke bi street, which runs along its south side (map), so its front is taken to face south. The map names the outline only "Regional theatre": a candidate match, to be confirmed by locals.
+name: {kk: "Н. Бекежанов атындағы драма театры", ru: "Драмтеатр им. Н. Бекежанова", en: "Bekezhanov drama theatre"}
+tier: B
+route: stand-in
+mode: mass
+replaces: ["osm:w216733354"]
+anchor: {lat: 44.84272557, lon: 65.50568534, heading: 172.2}

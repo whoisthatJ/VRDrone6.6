@@ -1,0 +1,87 @@
+{
+    "Version": 1,
+    "Id": "free-kz_kyzylorda_centre",
+    "Name": "kz_kyzylorda_centre",
+    "Author": "Ushqyr",
+    "Environment": "kz_kyzylorda_centre",
+    "Laps": 1,
+    "Spawn": {
+        "Position": {
+            "x": 4.0,
+            "y": 0.12999999523162842,
+            "z": -4.0
+        },
+        "Yaw": 158.0,
+        "Name": "City centre"
+    },
+    "Gates": [],
+    "Props": [],
+    "Route": {
+        "Knots": [],
+        "Closed": true,
+        "CorridorWidth": 4.0,
+        "OuterLineGap": 0.3499999940395355,
+        "FlightHeight": 1.5,
+        "GroundHeight": 0.0,
+        "FinishObstacle": -1,
+        "Obstacles": [],
+        "AirCourse": false
+    },
+    "FreeFlight": true,
+    "ExtraSpawns": [
+        {
+            "Position": {
+                "x": -25.399999618530273,
+                "y": -2.690000057220459,
+                "z": 356.5899963378906
+            },
+            "Yaw": 45.0,
+            "Name": "Town square"
+        },
+        {
+            "Position": {
+                "x": 33.599998474121094,
+                "y": -2.7799999713897705,
+                "z": 436.3299865722656
+            },
+            "Yaw": 202.0,
+            "Name": "Park"
+        },
+        {
+            "Position": {
+                "x": 325.4200134277344,
+                "y": 25.610000610351563,
+                "z": 458.8299865722656
+            },
+            "Yaw": 0.0,
+            "Name": "Rooftop"
+        },
+        {
+            "Position": {
+                "x": 1159.010009765625,
+                "y": 14.279999732971191,
+                "z": 72.38999938964844
+            },
+            "Yaw": 352.0,
+            "Name": "Landmark view"
+        },
+        {
+            "Position": {
+                "x": 357.989990234375,
+                "y": -0.4699999988079071,
+                "z": 300.29998779296875
+            },
+            "Yaw": 355.0,
+            "Name": "Street"
+        },
+        {
+            "Position": {
+                "x": 4.0,
+                "y": 119.9800033569336,
+                "z": -4.0
+            },
+            "Yaw": 0.0,
+            "Name": "Overview"
+        }
+    ]
+}

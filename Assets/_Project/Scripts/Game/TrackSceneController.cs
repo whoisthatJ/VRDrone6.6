@@ -331,7 +331,9 @@ namespace Ushqyr.Game
             // E7: open venues have a flyable area with a soft boundary; free-flight tracks have no race at all.
             var area = GetComponent<FlightArea>();
             if (area == null) area = gameObject.AddComponent<FlightArea>();
-            area.Configure(vehicle, data, Track.Spawn, environment.StartsWith("expo"));
+            var city = FindAnyObjectByType<Ushqyr.Geo.GeoLocationRoot>();          // a generated location ends at its Ring
+            area.Configure(vehicle, data, Track.Spawn, environment.StartsWith("expo") || city != null);
+            if (city != null) area.SetBounds(city.flightRadius, city.flightCeiling);
             race.enabled = !data.FreeFlight;
             ApplyGuidance(SaveSystem.Settings);
             Debug.Log($"[Ushqyr] Track '{data.Name}' loaded: {Track.Gates.Length} gates, {data.Props.Count} props, {data.Laps} laps");

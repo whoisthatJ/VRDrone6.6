@@ -6552,6 +6552,74 @@ MonoBehaviour:
     m_Localized: School PC
     m_Metadata:
       m_Items: []
+  - m_Id: 13371246451097600
+    m_Localized: City centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789376
+    m_Localized: Town square
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789377
+    m_Localized: Rooftop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789378
+    m_Localized: Landmark view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789379
+    m_Localized: Building view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789380
+    m_Localized: Street
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789381
+    m_Localized: Overview 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789382
+    m_Localized: Overview 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789383
+    m_Localized: Overview 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789384
+    m_Localized: Overview 5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789385
+    m_Localized: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789386
+    m_Localized: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789387
+    m_Localized: "{0} m above sea level  \xB7  Core {1} km\xB2  \xB7  map data of {2}  \xB7  {3} MB on disk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789388
+    m_Localized: 'Landmarks: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789389
+    m_Localized: 'Landmarks: none modelled yet'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789390
+    m_Localized: 'Landmarks (plain stand-ins for now): {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789391
+    m_Localized: Kyzylorda
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

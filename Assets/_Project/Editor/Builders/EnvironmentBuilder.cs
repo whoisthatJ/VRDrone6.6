@@ -11,6 +11,12 @@ namespace Ushqyr.EditorTools.Builders
     {
         public static void Build(string environment, Transform parent, int layer, Material grid)
         {
+            if (Ushqyr.EditorTools.Geo.LocationFlight.IsLocation(environment))
+            {
+                // a generated city (LOCATIONS_PLAN.md): its own light, nothing baked
+                Ushqyr.EditorTools.Geo.LocationFlight.BuildWorld(environment, parent, layer);
+                return;
+            }
             switch (environment)
             {
                 case "hangar": Hangar(parent, layer, grid); break;

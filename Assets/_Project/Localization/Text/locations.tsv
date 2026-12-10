@@ -1,0 +1,18 @@
+# Locations (real cities built from open map data): the menu card and free-flight start points. Columns: English (key) <TAB> Kazakh <TAB> Russian. Kazakh needs native review.
+City centre	Қала орталығы	Центр города
+Town square	Алаң	Площадь
+Rooftop	Шатыр	Крыша
+Landmark view	Көрікті жерге көрініс	Вид на достопримечательность
+Building view	Үлкен ғимаратқа көрініс	Вид на большое здание
+Street	Көше	Улица
+Overview 2	Жалпы көрініс 2	Общий вид 2
+Overview 3	Жалпы көрініс 3	Общий вид 3
+Overview 4	Жалпы көрініс 4	Общий вид 4
+Overview 5	Жалпы көрініс 5	Общий вид 5
+No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.	Қақпа жоқ: қала үстінде кез келген жерде ұшыңыз. F / D-pad жоғары бастау нүктелерін ауыстырады, T қайта бастайды.	Без ворот: летайте где угодно над городом. F / крестовина вверх переключает точки старта, T возвращает на старт.
+A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.	Ашық карта деректерінен жасалған нақты қала орталығы. Көшелер мен ғимарат сұлбалары картаға сәйкес; қарапайым ғимараттар типтік, көшірме емес.	Настоящий центр города, построенный по открытым картографическим данным. Улицы и контуры зданий соответствуют карте; обычные здания типовые, а не копии.
+{0} m above sea level  ·  Core {1} km²  ·  map data of {2}  ·  {3} MB on disk	Теңіз деңгейінен {0} м  ·  Өзегі {1} км²  ·  карта деректері: {2}  ·  дискіде {3} МБ	{0} м над уровнем моря  ·  ядро {1} км²  ·  данные карты от {2}  ·  {3} МБ на диске
+Landmarks: {0}	Көрікті жерлер: {0}	Достопримечательности: {0}
+Landmarks: none modelled yet	Көрікті жерлер: әзірге модельденбеген	Достопримечательности: пока не смоделированы
+Landmarks (plain stand-ins for now): {0}	Көрікті жерлер (әзірге қарапайым пішіндер): {0}	Достопримечательности (пока простые объёмы): {0}
+Kyzylorda	Қызылорда	Кызылорда

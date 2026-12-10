@@ -127,6 +127,8 @@ namespace Ushqyr.EditorTools.Geo
         }
 
         /// <summary>Scene height of a height above sea level: the ground at the origin is 0.</summary>
+        public bool InCore(Vector2 p) => GeoPolygon.Contains(Core, p);
+
         public float Y(float aboveSeaLevel) => (float)(aboveSeaLevel - OriginAlt);
 
         /// <summary>Ground height above sea level from the finest raster that covers the point.</summary>

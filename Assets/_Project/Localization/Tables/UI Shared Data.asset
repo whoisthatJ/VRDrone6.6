@@ -6549,6 +6549,74 @@ MonoBehaviour:
     m_Key: School PC
     m_Metadata:
       m_Items: []
+  - m_Id: 13371246451097600
+    m_Key: City centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789376
+    m_Key: Town square
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789377
+    m_Key: Rooftop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789378
+    m_Key: Landmark view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789379
+    m_Key: Building view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789380
+    m_Key: Street
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789381
+    m_Key: Overview 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789382
+    m_Key: Overview 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789383
+    m_Key: Overview 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789384
+    m_Key: Overview 5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789385
+    m_Key: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789386
+    m_Key: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789387
+    m_Key: "{0} m above sea level  \xB7  Core {1} km\xB2  \xB7  map data of {2}  \xB7  {3} MB on disk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789388
+    m_Key: 'Landmarks: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789389
+    m_Key: 'Landmarks: none modelled yet'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789390
+    m_Key: 'Landmarks (plain stand-ins for now): {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13371246530789391
+    m_Key: Kyzylorda
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

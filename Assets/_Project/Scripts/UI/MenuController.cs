@@ -214,7 +214,7 @@ namespace Ushqyr.UI
                 lr.sizeDelta = new Vector2(-24f, 72f);
                 label.alignment = TextAlignmentOptions.BottomLeft;
                 label.fontSize = 24f;
-                string name = L.T(string.IsNullOrEmpty(v.DisplayName) ? EnvironmentName(env) : v.DisplayName);
+                string name = VenueName(v);
                 string count = (list.Count == 1 ? L.T("1 variation") : L.F("{0} variations", list.Count)) + (mine > 0 ? "  " + L.F("+{0} yours", mine) : "");
                 label.text = $"<size=34><b>{name}</b></size>\n<color=#bbb>{count}</color>";
             }
@@ -222,6 +222,10 @@ namespace Ushqyr.UI
         }
 
         /// <summary>Choose track, step 2: the variations of one venue (and your tracks there), with previews.</summary>
+        /// <summary>A real place is named in the language of the menu; a venue by its translated name.</summary>
+        private static string VenueName(TrackCatalog.EnvironmentScene v) =>
+            v.Card != null && v.Card.Has ? v.Card.Name(L.Current) : L.T(string.IsNullOrEmpty(v.DisplayName) ? EnvironmentName(v.Environment) : v.DisplayName);
+
         private void ShowVenue()
         {
             var v = tracks.Venue(_venue);
@@ -230,7 +234,7 @@ namespace Ushqyr.UI
                 ShowTracks();
                 return;
             }
-            var p = NewPage(L.T(string.IsNullOrEmpty(v.DisplayName) ? EnvironmentName(v.Environment) : v.DisplayName));
+            var p = NewPage(VenueName(v));
             var board = new LocalLeaderboard();
             board.Load(LocalLeaderboard.DefaultPath);
             if (!string.IsNullOrEmpty(v.Description))
@@ -247,6 +251,18 @@ namespace Ushqyr.UI
             _trackPage = Mathf.Clamp(_trackPage, 0, pages - 1);
             const float rowH = 168f, thumbW = 268f;
             float y = -160f;
+            if (v.Card != null && v.Card.Has)
+            {
+                // the location card: its names in the three languages, then the facts, then what was made by hand
+                var c = v.Card;
+                string marks = c.Landmarks(L.Current).Length == 0 ? L.T("Landmarks: none modelled yet")
+                    : L.F(c.StandIns ? "Landmarks (plain stand-ins for now): {0}" : "Landmarks: {0}", string.Join(", ", c.Landmarks(L.Current)));
+                UiKit.Label(p, $"<b>{c.NameKk}  ·  {c.NameRu}  ·  {c.NameEn}</b>\n"
+                               + L.F("{0} m above sea level  ·  Core {1} km²  ·  map data of {2}  ·  {3} MB on disk", c.HeightM.ToString("0"), c.CoreKm2.ToString("0.00"), c.DataDate, c.SizeMb.ToString("0.#"))
+                               + "\n" + marks,
+                    new Vector2(Margin, -150f), new Vector2(ContentWidth, 100f), 22f, TextAlignmentOptions.TopLeft, UiKit.DimTextColor);
+                y -= 104f;
+            }
             for (int i = _trackPage * TracksPerPage; i < rows.Count && i < (_trackPage + 1) * TracksPerPage; i++)
             {
                 var row = rows[i];

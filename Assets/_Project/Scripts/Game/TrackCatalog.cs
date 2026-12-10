@@ -32,6 +32,27 @@ namespace Ushqyr.Game
             /// <summary>Venue name in the menu (one entry per scene).</summary>
             public string DisplayName;
             [TextArea] public string Description;
+            /// <summary>Facts of a real place (generated locations only).</summary>
+            public LocationCard Card = new LocationCard();
+        }
+
+        /// <summary>What the menu says about a real place: its names, height, size and where its data come from.</summary>
+        [Serializable]
+        public sealed class LocationCard
+        {
+            public bool Has;
+            /// <summary>Every listed landmark is still a plain mass, not a model of the real object.</summary>
+            public bool StandIns;
+            public string NameKk, NameRu, NameEn;
+            /// <summary>Metres above sea level at the origin.</summary>
+            public float HeightM;
+            public float CoreKm2, SizeMb;
+            /// <summary>The day the map data were taken, as 2026-12-08.</summary>
+            public string DataDate;
+            public string[] LandmarksKk = new string[0], LandmarksRu = new string[0], LandmarksEn = new string[0];
+
+            public string Name(string language) => language == "kk" ? NameKk : language == "ru" ? NameRu : NameEn;
+            public string[] Landmarks(string language) => language == "kk" ? LandmarksKk : language == "ru" ? LandmarksRu : LandmarksEn;
         }
 
         public List<Entry> Tracks = new List<Entry>();

@@ -14,6 +14,8 @@ namespace Ushqyr.Geo
         public int generatorVersion;
         public double originLat, originLon, originAlt;
         public float coreAreaM2;
+        /// <summary>Free flight: metres from the origin where the world ends, and the highest the pilot may fly (scene height); 0 = not set.</summary>
+        public float flightRadius, flightCeiling;
         public string[] streetIds = new string[0];
         public string[] buildingIds = new string[0];
         public string[] skippedNotes = new string[0];

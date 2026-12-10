@@ -30,6 +30,9 @@ namespace Ushqyr.EditorTools.Builders
             var order = new System.Collections.Generic.List<string> { Build(), MenuSceneBuilder.Build(), GarageSceneBuilder.Build() };
             foreach (var env in TrackSceneBuilder.Environments) order.Add(TrackSceneBuilder.Build(env));
             order.Add(DiagnosticsSceneBuilder.Build());
+            // generated cities keep their place if their scene is on this PC (it is not rebuilt here: that takes minutes)
+            foreach (string id in Ushqyr.EditorTools.Geo.LocationFlight.Offered)
+                if (System.IO.File.Exists(Ushqyr.EditorTools.Geo.LocationFlight.ScenePath(id))) order.Add(Ushqyr.EditorTools.Geo.LocationFlight.ScenePath(id));
 
             EditorBuildSettings.scenes = order.ConvertAll(p => new EditorBuildSettingsScene(p, true)).ToArray();
             AssetDatabase.SaveAssets();
