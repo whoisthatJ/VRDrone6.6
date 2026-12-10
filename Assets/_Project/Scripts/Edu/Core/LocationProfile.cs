@@ -44,6 +44,50 @@ namespace Ushqyr.Edu
         public bool[] Reach = new bool[0];
         public readonly List<LocationStructure> Structures = new List<LocationStructure>();
 
+        // ---- what only a real place has (LOCATIONS_PLAN §11); a hand-built venue's file leaves all of it out ----
+
+        /// <summary>True when the file says where on Earth the start point is.</summary>
+        public bool HasGeo;
+        /// <summary>The start point: degrees north and east, metres above sea level; and where "ahead" points, degrees clockwise from north.</summary>
+        public double Latitude, Longitude, AltitudeMsl, NorthHeadingDeg;
+        /// <summary>The air's density at that height in the standard atmosphere, kg/m³.</summary>
+        public double AirDensity = SeaLevelDensity;
+        public const double SeaLevelDensity = 1.225;
+        /// <summary>What the place is and allows, as plain words: "generated", "real_place", "outdoor", "free_flight".</summary>
+        public readonly List<string> Flags = new List<string>();
+        /// <summary>
+        /// The obstacle map: cells <see cref="ObstacleStep"/> metres wide, <see cref="ObstacleHalf"/> each way from the
+        /// start; per cell the top of the highest thing standing there, in half metres above its own ground (255 = 127.5 m or more).
+        /// </summary>
+        public double ObstacleStep = 2;
+        public int ObstacleHalf;
+        public byte[] Obstacles = new byte[0];
+        /// <summary>Teaching no-fly zones: outlines in the place's frame (x, z pairs) with a name each.</summary>
+        public readonly List<NoFlyZone> NoFly = new List<NoFlyZone>();
+
+        public sealed class NoFlyZone
+        {
+            public string Name = "";
+            public double[] Outline = new double[0];
+        }
+
+        public int ObstacleSide => 2 * ObstacleHalf + 1;
+
+        /// <summary>The top of the highest thing at a point, metres above the ground there; 0 in the open and outside the map.</summary>
+        public double ObstacleAt(double x, double z)
+        {
+            if (Obstacles.Length == 0) return 0;
+            int i = (int)Math.Round(x / ObstacleStep) + ObstacleHalf, j = (int)Math.Round(z / ObstacleStep) + ObstacleHalf;
+            return i < 0 || j < 0 || i >= ObstacleSide || j >= ObstacleSide ? 0 : Obstacles[j * ObstacleSide + i] * 0.5;
+        }
+
+        /// <summary>The standard atmosphere's density at a height above sea level (the troposphere's formula).</summary>
+        public static double StandardDensity(double altitudeMsl)
+        {
+            double t = 288.15 - 0.0065 * altitudeMsl, p = 101325.0 * Math.Pow(t / 288.15, 5.25588);
+            return p / (287.058 * t);
+        }
+
         public int Side => 2 * Half + 1;
 
         public int Cell(double x, double z)
@@ -264,6 +308,25 @@ namespace Ushqyr.Edu
             Rows("top", c => (int)Math.Round(Top[c] * 10));
             Rows("wall_e", c => (int)Math.Round(WallE[c] * 10));
             Rows("wall_n", c => (int)Math.Round(WallN[c] * 10));
+            if (HasGeo)
+            {
+                sb.Append("  \"geo\": {\"lat\": ").Append(Latitude.ToString("0.0000000", inv)).Append(", \"lon\": ").Append(Longitude.ToString("0.0000000", inv))
+                    .Append(", \"alt_msl\": ").Append(AltitudeMsl.ToString("0.0", inv)).Append(", \"north_heading\": ").Append(NorthHeadingDeg.ToString("0.##", inv))
+                    .Append(", \"air_density\": ").Append(AirDensity.ToString("0.0000", inv)).Append("},\n");
+                sb.Append("  \"flags\": [");
+                for (int i = 0; i < Flags.Count; i++) sb.Append(i > 0 ? ", " : "").Append('"').Append(Flags[i]).Append('"');
+                sb.Append("],\n");
+                sb.Append("  \"obstacles\": {\"step\": ").Append(ObstacleStep.ToString("0.###", inv)).Append(", \"half\": ").Append(ObstacleHalf)
+                    .Append(", \"half_metres\": \"").Append(Convert.ToBase64String(Obstacles)).Append("\"},\n");
+                sb.Append("  \"no_fly\": [");
+                for (int i = 0; i < NoFly.Count; i++)
+                {
+                    sb.Append(i > 0 ? ", " : "").Append("{\"name\": \"").Append(NoFly[i].Name.Replace("\\", "").Replace("\"", "'")).Append("\", \"outline\": [");
+                    for (int k = 0; k < NoFly[i].Outline.Length; k++) sb.Append(k > 0 ? ", " : "").Append(NoFly[i].Outline[k].ToString("0.#", inv));
+                    sb.Append("]}");
+                }
+                sb.Append("],\n");
+            }
             sb.Length -= 2;
             sb.Append("\n}\n");
             return sb.ToString();
@@ -296,6 +359,41 @@ namespace Ushqyr.Edu
                 p.Ground[i] = p.Ground[i] <= -9999 ? double.NaN : p.Ground[i] / 10.0;
                 p.Ceiling[i] = p.Ceiling[i] >= 9990 ? OpenSky : p.Ceiling[i] / 10.0;
                 p.Top[i] /= 10.0;
+            }
+            Dictionary<string, object> geo = Json.Obj(o, "geo");
+            if (geo != null)
+            {
+                p.HasGeo = true;
+                p.Latitude = Json.Num(geo, "lat", 0);
+                p.Longitude = Json.Num(geo, "lon", 0);
+                p.AltitudeMsl = Json.Num(geo, "alt_msl", 0);
+                p.NorthHeadingDeg = Json.Num(geo, "north_heading", 0);
+                p.AirDensity = Json.Num(geo, "air_density", SeaLevelDensity);
+                if (Math.Abs(p.Latitude) > 90 || Math.Abs(p.Longitude) > 180 || p.AirDensity <= 0.3 || p.AirDensity > 1.5)
+                    throw new FormatException("location " + p.Place + ": \"geo\" holds a place that is not on Earth or air that is not air");
+                List<object> flags = Json.Arr(o, "flags");
+                if (flags != null) foreach (object f in flags) if (f is string word) p.Flags.Add(word);
+                Dictionary<string, object> obstacles = Json.Obj(o, "obstacles");
+                if (obstacles != null)
+                {
+                    p.ObstacleStep = Json.Num(obstacles, "step", 2);
+                    p.ObstacleHalf = (int)Json.Num(obstacles, "half", 0);
+                    try { p.Obstacles = Convert.FromBase64String(Json.Str(obstacles, "half_metres", "")); }
+                    catch (FormatException) { throw new FormatException("location " + p.Place + ": the obstacle map cannot be read"); }
+                    if (p.ObstacleStep <= 0 || p.ObstacleHalf < 1 || p.Obstacles.Length != p.ObstacleSide * p.ObstacleSide)
+                        throw new FormatException("location " + p.Place + ": the obstacle map must hold " + p.ObstacleSide * p.ObstacleSide + " cells");
+                }
+                List<object> zones = Json.Arr(o, "no_fly");
+                if (zones != null)
+                    foreach (object z in zones)
+                    {
+                        if (!(z is Dictionary<string, object> zone)) continue;
+                        List<object> outline = Json.Arr(zone, "outline");
+                        if (outline == null || outline.Count < 6 || outline.Count % 2 != 0) throw new FormatException("location " + p.Place + ": a no-fly zone needs an outline of three points or more");
+                        var points = new double[outline.Count];
+                        for (int i = 0; i < points.Length; i++) points[i] = outline[i] is double v ? v : throw new FormatException("location " + p.Place + ": a no-fly outline holds something that is not a number");
+                        p.NoFly.Add(new NoFlyZone { Name = Json.Str(zone, "name", ""), Outline = points });
+                    }
             }
             p.FindReach();
             p.FindStructures();
