@@ -9,6 +9,7 @@ namespace Ushqyr.EditorTools.Geo
     public sealed class TerrainLayer : ILayerGenerator
     {
         public const float CoreLift = 0.02f;      // the Core mesh lies this much over the data, so nothing coarser shows through
+        public const float ChunkSkirt = 1.5f;     // the wall under a Ring chunk's edge, where a neighbour of another step may not meet it
         public const float Sunk = 0.75f;          // a coarser zone lies this far under the finer zone that covers it
         public LocationLayers Layer => LocationLayers.Terrain;
 
@@ -19,9 +20,11 @@ namespace Ushqyr.EditorTools.Geo
             parent.SetParent(ctx.Root, false);
             ulong hash = 1469598103934665603UL;
 
-            void Zone(string name, Geodatabase.HeightRaster h, Geodatabase.SurfaceRaster s, float step, Rect area, Rect? hole, float lift,
-                      Geodatabase.HeightRaster finer = null, Rect finerRect = default)
+            int coarsened = 0, standIns = 0;
+            void Zone(string name, Geodatabase.HeightRaster h, Geodatabase.SurfaceRaster s, float zoneStep, Rect area, Rect? hole, float lift,
+                      Geodatabase.HeightRaster finer = null, Rect finerRect = default, float tolerance = 0f, float farBeyond = 0f)
             {
+                float step = zoneStep;
                 if (h == null) return;
                 Material material = s != null ? GeoCityLook.Terrain(SurfaceTexture(db, s, name), SurfaceKinds(db, s, name), "M_Terrain_" + name) : GeoPalette.Material();
                 Vector2 flat = GeoPalette.Uv("ground");
@@ -31,33 +34,92 @@ namespace Ushqyr.EditorTools.Geo
                     {
                         float x1 = Mathf.Min(x0 + chunk, area.xMax), z1 = Mathf.Min(z0 + chunk, area.yMax);
                         if (hole.HasValue && x0 >= hole.Value.xMin && x1 <= hole.Value.xMax && z0 >= hole.Value.yMin && z1 <= hole.Value.yMax) continue;
-                        int nx = Mathf.Max(1, Mathf.RoundToInt((x1 - x0) / step)), nz = Mathf.Max(1, Mathf.RoundToInt((z1 - z0) / step));
-                        var b = new GeoMeshBuilder();
-                        for (int j = 0; j <= nz; j++)
-                            for (int i = 0; i <= nx; i++)
+                        // On a slope the zone as a whole keeps its fine step; a chunk of it that is even ground still gets a coarser
+                        // one. Not beside the finer zone, whose edge the zone's own step is cut to.
+                        step = zoneStep;
+                        var own = new Rect(x0, z0, x1 - x0, z1 - z0);
+                        bool free = tolerance > 0f && !(finer != null && own.xMax > finerRect.xMin - chunk && own.xMin < finerRect.xMax + chunk && own.yMax > finerRect.yMin - chunk && own.yMin < finerRect.yMax + chunk);
+                        if (free) step = StepFor(h, own, zoneStep, tolerance, ctx.Options.Coarsen, 4f);
+                        if (step > zoneStep) coarsened++;
+
+                        // The chunk's mesh at a step. Inner points may be sunk (a far stand-in must never rise over what stands on the ground).
+                        GeoMeshBuilder Lattice(float at, float sink)
+                        {
+                            int nx = Mathf.Max(1, Mathf.RoundToInt((x1 - x0) / at)), nz = Mathf.Max(1, Mathf.RoundToInt((z1 - z0) / at));
+                            var b = new GeoMeshBuilder();
+                            for (int j = 0; j <= nz; j++)
+                                for (int i = 0; i <= nx; i++)
+                                {
+                                    float x = Mathf.Lerp(x0, x1, i / (float)nx), z = Mathf.Lerp(z0, z1, j / (float)nz);
+                                    Vector2 uv = s != null ? new Vector2((x - s.West) / (s.Width * s.Step), (z - s.South) / (s.Height * s.Step)) : flat;
+                                    // under a finer zone this mesh follows that zone's own heights, sunk out of sight
+                                    bool under = finer != null && x > finerRect.xMin && x < finerRect.xMax && z > finerRect.yMin && z < finerRect.yMax;
+                                    float y = under ? db.Y(finer.Sample(x, z)) - Sunk : db.Y(h.Sample(x, z)) + lift;
+                                    if (i > 0 && i < nx && j > 0 && j < nz) y -= sink;
+                                    b.Vertex(new Vector3(x, y, z), Vector3.up, uv);
+                                }
+                            for (int j = 0; j < nz; j++)
+                                for (int i = 0; i < nx; i++)
+                                {
+                                    float cx = Mathf.Lerp(x0, x1, (i + 0.5f) / nx), cz = Mathf.Lerp(z0, z1, (j + 0.5f) / nz);
+                                    if (hole.HasValue && hole.Value.Contains(new Vector2(cx, cz))) continue;
+                                    int a = j * (nx + 1) + i, c = a + nx + 1;
+                                    b.Triangles.Add(a); b.Triangles.Add(c); b.Triangles.Add(a + 1);
+                                    b.Triangles.Add(a + 1); b.Triangles.Add(c); b.Triangles.Add(c + 1);
+                                }
+                            if (b.IsEmpty || (tolerance <= 0f && farBeyond <= 0f)) return b;
+                            // chunks of different steps meet at edges that do not match point for point: a short wall under each edge closes the slits
+                            void Hang(int a, int c)
                             {
-                                float x = Mathf.Lerp(x0, x1, i / (float)nx), z = Mathf.Lerp(z0, z1, j / (float)nz);
-                                Vector2 uv = s != null ? new Vector2((x - s.West) / (s.Width * s.Step), (z - s.South) / (s.Height * s.Step)) : flat;
-                                // under a finer zone this mesh follows that zone's own heights, sunk out of sight
-                                bool under = finer != null && x > finerRect.xMin && x < finerRect.xMax && z > finerRect.yMin && z < finerRect.yMax;
-                                float y = under ? db.Y(finer.Sample(x, z)) - Sunk : db.Y(h.Sample(x, z)) + lift;
-                                b.Vertex(new Vector3(x, y, z), Vector3.up, uv);
+                                Vector3 pa = b.Vertices[a], pc = b.Vertices[c];
+                                // its own corners, so that the ground's shading at the edge is not bent by the wall
+                                int ta = b.Vertex(pa, Vector3.up, b.Uvs[a]), tc = b.Vertex(pc, Vector3.up, b.Uvs[c]);
+                                int v = b.Vertex(pa + Vector3.down * (ChunkSkirt + sink), Vector3.up, b.Uvs[a]), w = b.Vertex(pc + Vector3.down * (ChunkSkirt + sink), Vector3.up, b.Uvs[c]);
+                                b.Triangles.Add(ta); b.Triangles.Add(tc); b.Triangles.Add(v);
+                                b.Triangles.Add(tc); b.Triangles.Add(w); b.Triangles.Add(v);
                             }
-                        for (int j = 0; j < nz; j++)
-                            for (int i = 0; i < nx; i++)
-                            {
-                                float cx = Mathf.Lerp(x0, x1, (i + 0.5f) / nx), cz = Mathf.Lerp(z0, z1, (j + 0.5f) / nz);
-                                if (hole.HasValue && hole.Value.Contains(new Vector2(cx, cz))) continue;
-                                int a = j * (nx + 1) + i, c = a + nx + 1;
-                                b.Triangles.Add(a); b.Triangles.Add(c); b.Triangles.Add(a + 1);
-                                b.Triangles.Add(a + 1); b.Triangles.Add(c); b.Triangles.Add(c + 1);
-                            }
-                        if (b.IsEmpty) continue;
-                        var go = BuildContext.AddObject(parent, $"Terrain_{name}_{Mathf.RoundToInt(x0)}_{Mathf.RoundToInt(z0)}", b, material, ctx.Options.Colliders);
+                            // each wall faces out of its chunk
+                            for (int i = 0; i < nx; i++) { Hang(i, i + 1); Hang(nz * (nx + 1) + i + 1, nz * (nx + 1) + i); }
+                            for (int j = 0; j < nz; j++) { Hang((j + 1) * (nx + 1), j * (nx + 1)); Hang(j * (nx + 1) + nx, (j + 1) * (nx + 1) + nx); }
+                            return b;
+                        }
+
+                        var near = Lattice(step, 0f);
+                        if (near.IsEmpty) continue;
+                        string chunkName = $"Terrain_{name}_{Mathf.RoundToInt(x0)}_{Mathf.RoundToInt(z0)}";
+                        var go = BuildContext.AddObject(parent, chunkName, near, material, ctx.Options.Colliders);
+                        BuildContext.NoShadow(go);
                         go.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
                         report.Objects++;
-                        report.Triangles += b.TriangleCount;
-                        unchecked { hash = (hash ^ b.Hash()) * 1099511628211UL; }
+                        report.Triangles += near.TriangleCount;
+                        unchecked { hash = (hash ^ near.Hash()) * 1099511628211UL; }
+
+                        // A chunk on a slope keeps the fine step where it is flown over, and from afar is drawn four times
+                        // coarser, lowered by as much as that mesh would otherwise rise over the data.
+                        float wide = zoneStep * 4f;
+                        if ((free || tolerance <= 0f) && step == zoneStep && farBeyond > 0f && own.width >= wide * 4f && own.height >= wide * 4f)
+                        {
+                            int fx = Mathf.Max(1, Mathf.RoundToInt(own.width / wide)), fz = Mathf.Max(1, Mathf.RoundToInt(own.height / wide));
+                            float cw = own.width / fx, cd = own.height / fz, over = 0f;
+                            for (float z = z0 + zoneStep; z < z1; z += zoneStep)
+                                for (float x = x0 + zoneStep; x < x1; x += zoneStep)
+                                {
+                                    int i = Mathf.Min(fx - 1, Mathf.FloorToInt((x - x0) / cw)), j = Mathf.Min(fz - 1, Mathf.FloorToInt((z - z0) / cd));
+                                    float u = (x - x0) / cw - i, v = (z - z0) / cd - j;
+                                    float coarse = Mathf.Lerp(Mathf.Lerp(h.Sample(x0 + i * cw, z0 + j * cd), h.Sample(x0 + (i + 1) * cw, z0 + j * cd), u),
+                                                              Mathf.Lerp(h.Sample(x0 + i * cw, z0 + (j + 1) * cd), h.Sample(x0 + (i + 1) * cw, z0 + (j + 1) * cd), u), v);
+                                    over = Mathf.Max(over, coarse - h.Sample(x, z));
+                                }
+                            var far = Lattice(wide, over * 1.15f + 0.1f);
+                            var stand = BuildContext.AddObject(go.transform, chunkName + "_far", far, material, false);
+                            BuildContext.NoShadow(stand);
+                            stand.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
+                            BuildContext.SwapBeyond(go, stand, farBeyond);
+                            report.Objects++;
+                            report.Triangles += far.TriangleCount;
+                            unchecked { hash = (hash ^ far.Hash()) * 1099511628211UL; }
+                            standIns++;
+                        }
                     }
             }
 
@@ -79,7 +141,7 @@ namespace Ushqyr.EditorTools.Geo
                         b.Quad(pt + Vector3.down * (Sunk * 2f), pt, qt, qt + Vector3.down * (Sunk * 2f), uv);
                     }
                 }
-                BuildContext.AddObject(parent, $"Terrain_{name}_Skirt", b, GeoPalette.Material(), false);
+                BuildContext.NoShadow(BuildContext.AddObject(parent, $"Terrain_{name}_Skirt", b, GeoPalette.Material(), false));
                 report.Objects++;
                 report.Triangles += b.TriangleCount;
                 unchecked { hash = (hash ^ b.Hash()) * 1099511628211UL; }
@@ -92,7 +154,10 @@ namespace Ushqyr.EditorTools.Geo
             bool coreFits = ringRect.Contains(coreRect.min) && ringRect.Contains(coreRect.max);
             var coreArea = coreFits ? coreRect : Intersect(coreRect, ringRect);
             float coreStep = StepFor(core, coreArea, ctx.Options.CoreStep, ctx.Options.CoreError, ctx.Options.Coarsen);
-            Zone("Core", core, db.SurfaceCore, coreStep, coreArea, null, CoreLift);
+            Zone("Core", core, db.SurfaceCore, coreStep, coreArea, null, CoreLift, null, default, 0f, coreStep < 4f ? ctx.Options.CoreFarBeyond : 0f);
+            int coreStandIns = standIns;
+            standIns = 0;
+            if (coreStandIns > 0) ctx.Report.Notes.Add($"ground mesh: {coreStandIns} chunks of the Core are drawn every {coreStep * 4f:0.#} m from beyond {ctx.Options.CoreFarBeyond:0} m");
             Skirt("Core", core, coreArea, coreStep, CoreLift);
             ctx.Report.Notes.Add($"ground mesh: Core every {coreStep:0.#} m");
             // the Ring leaves out the cells that lie wholly under the Core mesh
@@ -101,7 +166,9 @@ namespace Ushqyr.EditorTools.Geo
             var inner = new Rect(coreRect.xMin + rs, coreRect.yMin + rs, coreRect.width - 2 * rs, coreRect.height - 2 * rs);
             if (db.HeightRing != null && limit > Mathf.Max(coreRect.xMax, coreRect.yMax))
             {
-                Zone("Ring", db.HeightRing, db.SurfaceRing, rs, ringRect, inner.width > 0 && inner.height > 0 ? inner : null, 0f, core, coreArea);
+                Zone("Ring", db.HeightRing, db.SurfaceRing, rs, ringRect, inner.width > 0 && inner.height > 0 ? inner : null, 0f, core, coreArea, ctx.Options.RingError, ctx.Options.RingFarBeyond);
+                if (coarsened > 0) ctx.Report.Notes.Add($"ground mesh: {coarsened} even chunks of the Ring are coarser");
+                if (standIns > 0) ctx.Report.Notes.Add($"ground mesh: {standIns} chunks of the Ring are drawn every {rs * 4f:0.#} m from beyond {ctx.Options.RingFarBeyond:0} m");
                 Skirt("Ring", db.HeightRing, ringRect, rs, 0f);
             }
             if (ctx.Options.FarZone && db.HeightFar != null && ctx.Options.RingLimit <= 0)
@@ -119,12 +186,12 @@ namespace Ushqyr.EditorTools.Geo
         /// The mesh step for a zone: the wanted step, doubled (at most <paramref name="doublings"/> times) while a mesh
         /// that coarse still lies within <paramref name="tolerance"/> metres of the data at 97% of places.
         /// </summary>
-        public static float StepFor(Geodatabase.HeightRaster h, Rect area, float step, float tolerance, int doublings)
+        public static float StepFor(Geodatabase.HeightRaster h, Rect area, float step, float tolerance, int doublings, float least = 8f)
         {
             for (int d = 0; d < doublings; d++)
             {
                 float coarse = step * 2f;
-                if (area.width < coarse * 8f || area.height < coarse * 8f) break;
+                if (area.width < coarse * least || area.height < coarse * least) break;
                 // a regular lattice of cell middles, where a coarser mesh is furthest from the data
                 int nx = Mathf.Min(96, Mathf.FloorToInt(area.width / coarse)), nz = Mathf.Min(96, Mathf.FloorToInt(area.height / coarse));
                 int bad = 0, all = 0;
@@ -219,7 +286,7 @@ namespace Ushqyr.EditorTools.Geo
                     report.Features++;
                 }
             }
-            ctx.Flush("Water", report, GeoPalette.Material(), false);
+            ctx.Flush("Water", report, GeoPalette.Material(), false, 0f, false);
         }
 
         private static Vector3 At(Vector2 p, float y) => new(p.x, y, p.y);
@@ -252,14 +319,21 @@ namespace Ushqyr.EditorTools.Geo
         public void Generate(BuildContext ctx, LayerReport report)
         {
             Vector2 road = GeoPalette.Uv("carriageway"), walk = GeoPalette.Uv("footway"), paved = GeoPalette.Uv("paved"), concrete = GeoPalette.Uv("concrete");
+            string onGround = "0";
+            foreach (bool bridges in new[] { false, true })
+            {
             foreach (var r in ctx.Db.Roads.OrderBy(r => r.Id, StringComparer.Ordinal))
             {
                 if (r.Centre.Length < 2 || !r.Centre.Any(c => ctx.InReach(c.x, c.z))) continue;   // a street that only passes through still counts
                 if (r.Tunnel) continue;                                  // counted in the report's notes
+                if (!bridges) { ctx.StreetIds.Add(r.Id); report.Features++; }
+                if (r.Level > 0 != bridges) continue;
                 var b = ctx.Chunk(r.Centre[0].x, r.Centre[0].z);
                 var centre = new Vector3[r.Centre.Length];
                 for (int i = 0; i < centre.Length; i++)
                     centre[i] = new Vector3(r.Centre[i].x, ctx.Db.Y(r.Centre[i].y) + (r.Level > 0 ? 0f : LiftAt(ctx.Db, r.Centre[i].x, r.Centre[i].z)), r.Centre[i].z);
+                // a run of points in one line says no more than its two ends; a bridge keeps every point of its deck
+                if (r.Level <= 0) centre = Straighten(centre, 0.5f * LiftAt(ctx.Db, centre[0].x, centre[0].z));
                 Vector2 uv = IsWalk(r.Class) ? walk : r.Class == "pedestrian" ? paved : road;
                 if (r.Level > 0)
                 {
@@ -271,13 +345,21 @@ namespace Ushqyr.EditorTools.Geo
                     Ribbon(b, centre, r.Width, 0f, uv);
                     Batter(ctx, b, centre, r.Width, GeoPalette.Uv("ground"));
                 }
-                ctx.StreetIds.Add(r.Id);
-                report.Features++;
             }
-            ctx.Flush("Streets", report, GeoPalette.Material(), ctx.Options.Colliders);
-            string streets = report.MeshHash;
+            // a street lying on the ground throws no shadow; a bridge does
+            if (bridges)
+            {
+                // under "Streets", so that whatever looks the streets up by that name finds the bridges with them
+                Transform root = ctx.Root;
+                ctx.Root = root.Find("Streets");
+                ctx.Flush("Bridges", report, GeoPalette.Material(), ctx.Options.Colliders);
+                ctx.Root = root;
+            }
+            else { ctx.Flush("Streets", report, GeoPalette.Material(), ctx.Options.Colliders, 0f, false); onGround = report.MeshHash; }
+            }
+            string streets = (Convert.ToUInt64(onGround, 16) ^ (Convert.ToUInt64(report.MeshHash, 16) * 131UL)).ToString("x16");
             Detail(ctx, report);
-            ctx.Flush("StreetDetail", report, GeoPalette.Material(), false, DetailSeenTo);
+            ctx.Flush("StreetDetail", report, GeoPalette.Material(), false, DetailSeenTo, false);
             report.MeshHash = (Convert.ToUInt64(streets, 16) ^ (Convert.ToUInt64(report.MeshHash, 16) * 31UL)).ToString("x16");
         }
 
@@ -413,6 +495,38 @@ namespace Ushqyr.EditorTools.Geo
         {
             var d = new Vector2(b.x - a.x, b.z - a.z);
             return d.sqrMagnitude < 1e-8f ? Vector2.zero : d.normalized;
+        }
+
+        /// <summary>
+        /// The line without the points that lie within <paramref name="tolerance"/> metres of the straight between
+        /// their kept neighbours (in all three directions). The ends stay, and no stretch grows longer than 24 m, so that the side slopes still find the dips beside it.
+        /// </summary>
+        public static Vector3[] Straighten(Vector3[] line, float tolerance)
+        {
+            if (line.Length < 3) return line;
+            var keep = new bool[line.Length];
+            keep[0] = keep[line.Length - 1] = true;
+            var todo = new Stack<(int, int)>();
+            todo.Push((0, line.Length - 1));
+            while (todo.Count > 0)
+            {
+                var (a, c) = todo.Pop();
+                if (c - a < 2) continue;
+                Vector3 along = line[c] - line[a];
+                float length = along.magnitude, worst = -1f;
+                int at = -1;
+                for (int i = a + 1; i < c; i++)
+                {
+                    float off = length < 1e-4f ? Vector3.Distance(line[i], line[a]) : Vector3.Cross(along, line[i] - line[a]).magnitude / length;
+                    if (off > worst) { worst = off; at = i; }
+                }
+                if (worst <= tolerance && length <= 24f) continue;
+                if (worst <= tolerance) at = (a + c) / 2;
+                keep[at] = true;
+                todo.Push((a, at));
+                todo.Push((at, c));
+            }
+            return line.Where((_, i) => keep[i]).ToArray();
         }
 
         public static void Ribbon(GeoMeshBuilder b, Vector3[] centre, float width, float lift, Vector2 uv)
@@ -596,6 +710,7 @@ namespace Ushqyr.EditorTools.Geo
             {
                 if (!ctx.InReach(t.Position.x, t.Position.y)) continue;
                 var b = ctx.Chunk(t.Position.x, t.Position.y);
+                var simple = ctx.ChunkFar(t.Position.x, t.Position.y);
                 float h = Mathf.Clamp(t.Height, 2f, 45f), crown = Mathf.Clamp(t.Crown, 1.5f, 14f);
                 var foot = new Vector3(t.Position.x, ctx.GroundY(t.Position.x, t.Position.y) - 0.1f, t.Position.y);
                 float turn = BuildingLayer.Pick(t.Position.x.ToString("F2") + t.Position.y.ToString("F2"), 360) * Mathf.Deg2Rad;
@@ -603,9 +718,12 @@ namespace Ushqyr.EditorTools.Geo
                 float bare = pine ? 0.25f * h : t.Species == "poplar" ? 0.18f * h : 0.35f * h;
                 // over the Core a tree is seen from beside and below; outside it only from afar, and gets half the triangles
                 bool near = ctx.OverCore(t.Position.x, t.Position.y);
+                var cg = ctx.Db.HeightCore;
+                bool far = Mathf.Max(Mathf.Max(cg.West - t.Position.x, t.Position.x - (cg.West + cg.Width * cg.Step)), Mathf.Max(cg.South - t.Position.y, t.Position.y - (cg.South + cg.Height * cg.Step))) > ctx.Options.SimpleTreesBeyond;
                 int around = near ? 6 : 4;
                 int seed = BuildingLayer.Pick(t.Position.y.ToString("F2") + t.Position.x.ToString("F2"), 100000);
                 Cone(b, foot, 0.12f + 0.012f * h, 0.08f + 0.008f * h, bare + 0.5f, near ? 5 : 3, turn, trunk, false);
+                Cone(simple, foot, 0.12f + 0.012f * h, 0.08f + 0.008f * h, bare + 0.5f, 3, turn, trunk, false);
                 Vector2 leaf = GeoPalette.Uv(pine ? "leaf_pine" : "leaf_" + (t.Species == "poplar" || t.Species == "elm" || t.Species == "ash" || t.Species == "birch" ? t.Species : "elm"));
                 Vector3 from = foot + Vector3.up * bare;
                 if (pine)
@@ -618,6 +736,7 @@ namespace Ushqyr.EditorTools.Geo
                         float y0 = span * k / (tiers + 0.6f), y1 = k == tiers - 1 ? span : span * (k + 1.7f) / (tiers + 0.6f);
                         Cone(b, from + Vector3.up * y0, crown * 0.5f * (1f - 0.22f * k), 0.05f, y1 - y0, around, turn + k, leaf, true);
                     }
+                    Cone(simple, from, crown * 0.5f, 0.05f, span, 4, turn, leaf, true);
                 }
                 else
                 {
@@ -625,7 +744,9 @@ namespace Ushqyr.EditorTools.Geo
                     bool poplar = t.Species == "poplar";
                     float radius = (poplar ? 0.3f : 0.5f) * crown, tall = h - bare;
                     var centre = from + Vector3.up * tall * 0.5f;
-                    Lump(b, centre, radius, tall * 0.5f, near ? 7 : 5, near ? 4 : 3, turn, seed, leaf);
+                    Lump(b, centre, radius, tall * 0.5f, near ? 7 : far ? 4 : 5, near ? 4 : far ? 2 : 3, turn, seed, leaf);
+                    // from afar the side lumps are part of the one crown, which is as wide as all of them
+                    Lump(simple, centre, near && !poplar ? radius * 1.25f : radius, tall * 0.5f, 4, 2, turn, seed, leaf);
                     if (near && !poplar)
                         for (int k = 0; k < 3; k++)
                         {
@@ -636,7 +757,7 @@ namespace Ushqyr.EditorTools.Geo
                 }
                 report.Features++;
             }
-            ctx.Flush("Vegetation", report, GeoPalette.Material(), false);
+            ctx.Flush("Vegetation", report, GeoPalette.Material(), false, ctx.Options.TreesSeenTo, true, ctx.Options.TreesFarBeyond);
         }
 
         /// <summary>

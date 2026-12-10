@@ -24,6 +24,14 @@ namespace Ushqyr.EditorTools.Geo
         /// <summary>Flat ground gets a coarser mesh: each step may double this many times while the mesh stays this close to the data (metres).</summary>
         public int Coarsen = 2;
         public float CoreError = 0.06f, RingError = 0.25f;
+        /// <summary>Trees further than this outside the Core's ground are the simplest shape that still reads as a tree from the Core.</summary>
+        public float SimpleTreesBeyond = 400f;
+        /// <summary>A Ring ground chunk on a slope is drawn four times coarser from further than this (at High's detail setting); 0 = never.</summary>
+        public float RingFarBeyond = 600f;
+        /// <summary>The same for a Core ground chunk, and for a chunk of trees, which from further are the simplest shapes.</summary>
+        public float CoreFarBeyond = 250f, TreesFarBeyond = 280f;
+        /// <summary>Trees are not drawn from further than this at a detail setting of 1: from 3.6 km on High (1.5), from 1.7 km on Low (0.7).</summary>
+        public float TreesSeenTo = 2400f;
         /// <summary>Generate features and Ring ground out to this distance from the origin; 0 = the whole Ring.</summary>
         public float RingLimit = 0f;
         public bool FarZone = true;
@@ -86,6 +94,26 @@ namespace Ushqyr.EditorTools.Geo
             return b;
         }
 
+        private readonly Dictionary<(int, int, int), GeoMeshBuilder> farChunks = new();
+
+        /// <summary>The collector of the same chunk's simpler stand-in, drawn in its place from afar (see <see cref="Flush"/>'s farBeyond).</summary>
+        public GeoMeshBuilder ChunkFar(float x, float z)
+        {
+            var key = ChunkKey(x, z);
+            if (!farChunks.TryGetValue(key, out var b)) farChunks[key] = b = new GeoMeshBuilder();
+            return b;
+        }
+
+        /// <summary>Draws <paramref name="near"/> to about <paramref name="metres"/> away and <paramref name="far"/> from there on (at a detail setting of 1).</summary>
+        public static void SwapBeyond(GameObject near, GameObject far, float metres, float hideBeyond = 0f)
+        {
+            var a = near.GetComponent<Renderer>();
+            var group = near.AddComponent<LODGroup>();
+            float size = Mathf.Max(a.bounds.size.x, a.bounds.size.y, a.bounds.size.z);
+            group.SetLODs(new[] { new LOD(Mathf.Clamp(size / (metres * 1.1547f), 0.02f, 0.95f), new[] { a }), new LOD(hideBeyond > metres ? Mathf.Clamp(size / (hideBeyond * 1.1547f), 0.001f, 0.9f) : 0f, new[] { far.GetComponent<Renderer>() }) });
+            group.RecalculateBounds();
+        }
+
         /// <summary>Whether a place lies over the Core's fine ground (the square around the Core's outline).</summary>
         public bool OverCore(float x, float z)
         {
@@ -102,7 +130,7 @@ namespace Ushqyr.EditorTools.Geo
         }
 
         /// <summary>Turns the collected chunks into objects under a child named after the layer, and clears them.</summary>
-        public void Flush(string layer, LayerReport report, Material material, bool collider, float hideBeyond = 0f)
+        public void Flush(string layer, LayerReport report, Material material, bool collider, float hideBeyond = 0f, bool shadows = true, float farBeyond = 0f)
         {
             var parent = new GameObject(layer).transform;
             parent.SetParent(Root, false);
@@ -112,13 +140,25 @@ namespace Ushqyr.EditorTools.Geo
                 var b = chunks[key];
                 if (b.IsEmpty) continue;
                 var go = AddObject(parent, $"{layer}_{(key.Item1 == 0 ? "c" : "r")}_{key.Item2}_{key.Item3}", b, material, collider);
-                if (hideBeyond > 0f) HideBeyond(go, hideBeyond);
+                if (!shadows) NoShadow(go);
                 report.Objects++;
                 report.Triangles += b.TriangleCount;
                 unchecked { hash = (hash ^ b.Hash()) * 1099511628211UL; }
+                // a stand-in is worth an object of its own only where it is much the lighter
+                if (farBeyond > 0f && farChunks.TryGetValue(key, out var f) && !f.IsEmpty && f.TriangleCount < b.TriangleCount * 0.75f)
+                {
+                    var stand = AddObject(go.transform, go.name + "_far", f, material, false);
+                    if (!shadows) NoShadow(stand);
+                    SwapBeyond(go, stand, farBeyond, hideBeyond);
+                    report.Objects++;
+                    report.Triangles += f.TriangleCount;
+                    unchecked { hash = (hash ^ f.Hash()) * 1099511628211UL; }
+                }
+                else if (hideBeyond > 0f) HideBeyond(go, hideBeyond);
             }
             report.MeshHash = hash.ToString("x16");
             chunks.Clear();
+            farChunks.Clear();
         }
 
         /// <summary>Thin things a fast quad could pass through between two physics steps: each gets a capsule.</summary>
@@ -181,6 +221,9 @@ namespace Ushqyr.EditorTools.Geo
             group.SetLODs(new[] { new LOD(share, new[] { renderer }) });
             group.RecalculateBounds();
         }
+
+        /// <summary>What lies on the ground throws no shadow of its own: drawing it into the shadow maps is work for nothing.</summary>
+        public static void NoShadow(GameObject go) => go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         public static GameObject AddObject(Transform parent, string name, GeoMeshBuilder b, Material material, bool collider)
         {

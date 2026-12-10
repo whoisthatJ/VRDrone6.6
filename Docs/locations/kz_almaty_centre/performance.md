@@ -1,0 +1,54 @@
+# kz_almaty_centre: benchmark flight
+
+The first city on a slope: the Core's ground spans 70 m (highest in the south), the Ring's 386 m, with its
+highest ground 283 m over the origin in the south-east; mountains fill the far view to the south. 11,736 buildings, 11,389 streets (834 km; 150 tunnels
+are not generated), 40,127 trees, 5,125 pieces of street furniture, 1,746 name plates. No landmark models yet
+(its rights rows are undecided). Pictures: `look_south.jpg`, `look_west.jpg`, `look_street.jpg`.
+
+Measured by `LocationBenchmark.Fly` on the scene `LocationScenes.Save` writes, the 90-second flight of
+LOCATIONS_PLAN.md §12 (see the pilot's `performance.md`), whose heights are now over the ground under the camera.
+
+## As the generators stood after the pilot
+
+4.51 M triangles in 1,400 objects. A flat city's ground is drawn coarse (the pilot's Core every 4 m, its Ring
+every 16 m); Almaty's is nowhere even enough for that, and stayed at 2 m and 8 m.
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High | 1920×1080 | 147 | 41 | 3.39 M (most 6.14 M) | 752 (most 1179) | 803 MB | 1378 MB |
+| Low | 1920×1080 | 160 | 68 | 2.54 M (most 5.63 M) | 482 (most 826) | 693 MB | 1378 MB |
+
+**Outside the budgets**: High's slowest frames (limit 90) and its heaviest view (limit 4 M); Low's triangles in
+view (limit 2 M) on average and at the peak.
+
+Where the heaviest view's 4.85 M went (looking west over the whole city from 150 m; the counter counts a triangle
+once for each pass that draws it, so twice for most): ground 1.95 M, trees 1.32 M, streets 1.23 M, buildings 0.24 M.
+
+## With detail by distance (D-L52)
+
+| What | Before | After |
+|---|---|---|
+| Ground | every chunk at its zone's step | a Core chunk is drawn every 8 m from beyond 250 m, a Ring chunk on a slope every 32 m from beyond 600 m (lowered so it never rises over what stands on the ground); even Ring chunks are coarser to begin with; no shadow |
+| Streets | a point every 4.4 m: 960,514 triangles | runs in one line keep their ends and a point every 24 m at most: 366,460 triangles; no shadow, except bridges |
+| Trees | 31 triangles each on average | over the Core and near it, simple shapes from beyond 280 m; further than 400 m outside the Core, simple always; not drawn from beyond 3.6 km on High and 1.7 km on Low |
+
+The distances are for a detail setting of 1; High's is 1.5 and Low's 0.7, so High swaps later and Low sooner.
+3.75 M triangles in 1,642 objects, stand-ins included.
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High | 1920×1080 | 159 | 105 | 1.38 M (most 2.31 M) | 666 (most 1147) | 733 MB | 1688 MB |
+| Low | 1920×1080 | 171 | 106 | 0.89 M (most 1.67 M) | 470 (most 825) | 624 MB | 1688 MB |
+
+Budgets of §12: High ≥ 144 and ≥ 90, ≤ 4 M triangles, ≤ 1,500 draw calls; Low ≥ 60 and ≥ 45, ≤ 2 M, ≤ 1,200.
+**Both presets are inside them.** High's slowest 1% over five flights, the first four while the distances
+were still being set: 84 (the first of a session), 104, 103, 103, then 105.
+
+**What this run is and is not.** In the Unity editor, in play mode, on this development PC (GeForce GTX 1650 Ti),
+on 10 December 2026, geodatabase `c0e04152…`. Not a player build; no drone, no interface, no weather. Load time,
+the Intel-graphics preset and memory against their budgets were not measured. The location is not yet offered in
+the menu: it has no flight scene, no profile and no card.
+
+**Seen and not put right.** A canal (aryk) drawn as a ribbon shows blue through the ground at the foot of a house
+at about (−100, 0). Some streets stand a metre or two over the street beside them on a steep side slope; whether
+the map or the generator is at fault has not been looked into.

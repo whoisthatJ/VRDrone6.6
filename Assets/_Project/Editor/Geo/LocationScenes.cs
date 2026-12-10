@@ -44,7 +44,9 @@ namespace Ushqyr.EditorTools.Geo
                 camGo.AddComponent<AudioListener>();
 
                 Directory.CreateDirectory(FolderOf(locationId));
-                EditorSceneManager.SaveScene(scene, PathOf(locationId));
+                // Unity refuses to write over a scene that is open, and says so only in the log
+                if (!EditorSceneManager.SaveScene(scene, PathOf(locationId)))
+                    throw new IOException(PathOf(locationId) + " was not written: close that scene first (is it the open one?)");
                 report.Notes.Add("scene written to " + PathOf(locationId));
                 report.Root = null;                                   // it lives in the saved scene now
                 return report;
@@ -86,6 +88,7 @@ namespace Ushqyr.EditorTools.Geo
         private static long triSum, callSum, samples, triMax, callMax;
         private static string label, locationId;
         private static float reach;
+        private static Geodatabase ground;
         public static string Result = "";
         public static bool Running;
 
@@ -96,6 +99,7 @@ namespace Ushqyr.EditorTools.Geo
             if (root == null) return "no generated location in the open scene";
             locationId = root.locationId;
             reach = Mathf.Sqrt(Mathf.Max(root.coreAreaM2, 10000f)) * 0.5f;
+            ground = Geodatabase.Load(Geodatabase.FolderOf(locationId));
             GraphicsPrefs prefs = GraphicsPrefs.ForPreset(preset);
             prefs.VSync = false;
             prefs.FrameCap = 0;
@@ -141,6 +145,8 @@ namespace Ushqyr.EditorTools.Geo
             double now = clock.Elapsed.TotalSeconds;
             float t = (float)now;
             Path(t, reach, out Vector3 pos, out Quaternion rot);
+            // the path's heights are over the ground under it: a city on a slope is not flown through its hillside
+            if (ground != null) pos.y += ground.Y(ground.Ground(pos.x, pos.z));
             var marker = UnityEngine.Object.FindFirstObjectByType<GeoLocationRoot>();
             cam.transform.SetPositionAndRotation(pos, rot);
             if (t > 3f)

@@ -37,3 +37,26 @@ triangles in 1,070 objects. Pictures: `look_street.jpg`, `look_blocks.jpg`.
 Both presets are inside the budgets of §12. Same conditions as above (editor play mode, GeForce GTX 1650 Ti,
 10 December 2026, nothing else running), geodatabase `5c4983d6…`. Still not a player build, and still no drone
 or interface in this scene; the Intel-graphics preset is still not measured.
+
+## With detail by distance (D-L52)
+
+The same flight after the generators learnt what Almaty's slopes asked of them: ground and trees drawn simpler
+from afar, street runs without the points that say nothing, no shadow from what lies on the ground. The pilot is
+flat and was inside the budgets already; it simply got lighter. 1.25 M triangles in 1,145 objects (stand-ins
+included), now with the two Inspired landmark models.
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High | 1920×1080 | 161 | 111 | 0.89 M (most 1.36 M) | 576 (most 846) | 515 MB | 1447 MB |
+| Low | 1920×1080 | 178 | 112 | 0.71 M (most 1.11 M) | 391 (most 566) | 406 MB | 1446 MB |
+
+Same conditions (editor play mode, GeForce GTX 1650 Ti, 10 December 2026), geodatabase `836b9f32…`. Not a player
+build; the Intel-graphics preset is still not measured.
+
+**How the slowest 1% is measured now.** Until this run the script that waited for a flight asked the editor every
+ten seconds whether it had ended, and each question cost the editor a few frames: three flights of this very scene
+gave 82, 93 and 86. The flight's result is now read from the file it writes (`Temp/location_benchmark_<id>.txt`)
+and nothing touches the editor meanwhile; the same scene then gave 115 and 108. The "slowest 1%" figures in the
+tables above were taken the old way and are low by about that much. A flight that follows another preset's in one
+play session can still show a low figure (Almaty's Low gave 66 and 75 after High, 116 and 115 alone).
+

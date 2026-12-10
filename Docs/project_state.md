@@ -221,3 +221,12 @@ Unity tests: 575 pass (539 before the Locations plan, 2 projection, 8 reader, 26
 - `TrackCatalog.asset` and `EditorBuildSettings.asset` list the pilot's flight scene on this PC only (D-L46).
 
 Unity tests: 602 pass. Python tests: 81 pass.
+
+## Locations L4 so far (2026-12-10)
+- **Not started with the owner's word**: L3 is not closed (no review build, no form sent, no hours report). What was done is what needed nobody: Almaty's first generation and its budgets.
+- Almaty (`kz_almaty_centre`) generates from its committed geodatabase: slopes, Kok Tobe, the mountain far view. Its benchmark scene is written by `LocationScenes.Save` (git-ignored, 480 MB).
+- **Detail by distance (D-L52)**: far stand-ins for ground and trees, straightened street runs, no shadows from what lies on the ground. Almaty: High 159 fps (slowest 1% 105), Low 171 (106), inside §12; the pilot got lighter too. Editor play mode, not a player build.
+- The pilot's free flight was flown with the drone in play mode and its card seen on the menu; its track row has a picture.
+- **Not done for Almaty:** flight scene, profile, card, landmarks (rights undecided; the cable car), the glass and modern kits, tunnels.
+
+Unity tests: 608 pass. Python tests: 81 pass.
