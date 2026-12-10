@@ -64,13 +64,55 @@ namespace Ushqyr.EditorTools.Geo
         public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name, indexFormat = Vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-            mesh.SetVertices(Vertices);
-            mesh.SetNormals(Normals);
-            mesh.SetUVs(0, Uvs);
+            Pack(mesh, Vertices, Normals, Uvs);
             mesh.SetTriangles(Triangles, 0);
             mesh.RecalculateBounds();
             return mesh;
         }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct Packed
+        {
+            public Vector3 Position;
+            public sbyte Nx, Ny, Nz, Nw;
+            public Vector2 Uv;
+        }
+
+        private static readonly VertexAttributeDescriptor[] Layout =
+        {
+            new(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+            new(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
+            new(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2),
+        };
+
+        /// <summary>Writes the vertices at 24 bytes each, not 32: a direction needs no more than a byte an axis (half a degree).</summary>
+        private static void Pack(Mesh mesh, IReadOnlyList<Vector3> vertices, IReadOnlyList<Vector3> normals, IReadOnlyList<Vector2> uvs)
+        {
+            int n = vertices.Count;
+            var packed = new Unity.Collections.NativeArray<Packed>(n, Unity.Collections.Allocator.Temp, Unity.Collections.NativeArrayOptions.UninitializedMemory);
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 d = normals[i];
+                packed[i] = new Packed { Position = vertices[i], Nx = Byte(d.x), Ny = Byte(d.y), Nz = Byte(d.z), Nw = 0, Uv = uvs[i] };
+            }
+            mesh.SetVertexBufferParams(n, Layout);
+            mesh.SetVertexBufferData(packed, 0, 0, n);
+            packed.Dispose();
+        }
+
+        /// <summary>Gives a built mesh the directions of a smooth surface (each vertex the mean of its faces), kept as lean as the rest.</summary>
+        public static void SmoothNormals(Mesh mesh)
+        {
+            int[] triangles = mesh.triangles;
+            mesh.RecalculateNormals();
+            Vector3[] vertices = mesh.vertices, normals = mesh.normals;
+            Vector2[] uvs = mesh.uv;
+            Pack(mesh, vertices, normals, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+        }
+
+        private static sbyte Byte(float v) => (sbyte)Mathf.RoundToInt(Mathf.Clamp(v, -1f, 1f) * 127f);
 
         /// <summary>A number that changes when any vertex position (to the millimetre) or triangle changes.</summary>
         public ulong Hash()

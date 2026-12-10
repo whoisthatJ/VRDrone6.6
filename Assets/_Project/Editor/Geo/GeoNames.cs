@@ -156,6 +156,7 @@ namespace Ushqyr.EditorTools.Geo
             {
                 var mesh = new Mesh { name = $"Plates_{key.Item1}_{key.Item2}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 mesh.CombineMeshes(baked[key].ToArray(), true, true);
+                mesh.tangents = null;                                  // lettering is not lit: 16 bytes a vertex nothing reads
                 foreach (var c in baked[key]) UnityEngine.Object.DestroyImmediate(c.mesh);
                 var go = new GameObject(mesh.name) { isStatic = true };
                 go.transform.SetParent(texts, false);

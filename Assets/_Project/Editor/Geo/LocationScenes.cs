@@ -32,10 +32,13 @@ namespace Ushqyr.EditorTools.Geo
             try
             {
                 SceneManager.SetActiveScene(scene);
-                var report = LocationBuilder.Build(locationId, LocationLayers.All, options);
-                if (report.Root.scene != scene) SceneManager.MoveGameObjectToScene(report.Root, scene);
+                // the same saved world the flight scene uses (D-L53): this scene holds an instance of it
+                var report = LocationWorld.Save(locationId, LayerMask.NameToLayer(LocationWorld.SolidLayer), options);
+                var world = LocationWorld.Place(locationId, null);
+                if (world.scene != scene) SceneManager.MoveGameObjectToScene(world, scene);
 
-                LocationFlight.Look(report.Root.transform, "CityBench_" + locationId);     // the light the flight scene has
+                var light = new GameObject("Light");
+                LocationFlight.Look(light.transform, "CityBench_" + locationId);           // the light the flight scene has
                 var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
                 var cam = camGo.AddComponent<Camera>();
                 cam.nearClipPlane = 0.3f;
@@ -48,7 +51,6 @@ namespace Ushqyr.EditorTools.Geo
                 if (!EditorSceneManager.SaveScene(scene, PathOf(locationId)))
                     throw new IOException(PathOf(locationId) + " was not written: close that scene first (is it the open one?)");
                 report.Notes.Add("scene written to " + PathOf(locationId));
-                report.Root = null;                                   // it lives in the saved scene now
                 return report;
             }
             finally

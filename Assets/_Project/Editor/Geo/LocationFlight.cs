@@ -49,16 +49,13 @@ namespace Ushqyr.EditorTools.Geo
         public static void BuildWorld(string id, Transform parent, int layer)
         {
             var db = Geodatabase.Load(Geodatabase.FolderOf(id));
-            var report = LocationBuilder.Build(db, LocationLayers.All, new BuildOptions());
-            report.Root.transform.SetParent(parent, false);
-            foreach (var t in report.Root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
-            var marker = report.Root.GetComponent<GeoLocationRoot>();
-            marker.flightRadius = db.RingRadius - EdgeMargin;
-            marker.flightCeiling = HighestGround(db) + CeilingOverGround;
+            // the world is kept once, as a prefab over binary mesh files (D-L53): the scene holds an instance of it
+            LocationWorld.Save(id, layer);
+            var world = LocationWorld.Place(id, parent);
 
             Look(parent, "City_" + id);
 
-            var track = Track(db, report.Root);
+            var track = Track(db, world);
             File.WriteAllText(TrackPath(id), track.ToJson().Replace("\r\n", "\n"));
             AssetDatabase.ImportAsset(TrackPath(id), ImportAssetOptions.ForceSynchronousImport);
         }
@@ -131,7 +128,7 @@ namespace Ushqyr.EditorTools.Geo
             }
         }
 
-        private static float HighestGround(Geodatabase db)
+        public static float HighestGround(Geodatabase db)
         {
             float top = 0f, r = db.RingRadius;
             for (float x = -r; x <= r; x += 100f)

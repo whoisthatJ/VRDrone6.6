@@ -89,7 +89,7 @@ namespace Ushqyr.EditorTools.Geo
                         string chunkName = $"Terrain_{name}_{Mathf.RoundToInt(x0)}_{Mathf.RoundToInt(z0)}";
                         var go = BuildContext.AddObject(parent, chunkName, near, material, ctx.Options.Colliders);
                         BuildContext.NoShadow(go);
-                        go.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
+                        GeoMeshBuilder.SmoothNormals(go.GetComponent<MeshFilter>().sharedMesh);
                         report.Objects++;
                         report.Triangles += near.TriangleCount;
                         unchecked { hash = (hash ^ near.Hash()) * 1099511628211UL; }
@@ -113,7 +113,7 @@ namespace Ushqyr.EditorTools.Geo
                             var far = Lattice(wide, over * 1.15f + 0.1f);
                             var stand = BuildContext.AddObject(go.transform, chunkName + "_far", far, material, false);
                             BuildContext.NoShadow(stand);
-                            stand.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
+                            GeoMeshBuilder.SmoothNormals(stand.GetComponent<MeshFilter>().sharedMesh);
                             BuildContext.SwapBeyond(go, stand, farBeyond);
                             report.Objects++;
                             report.Triangles += far.TriangleCount;

@@ -60,3 +60,9 @@ and nothing touches the editor meanwhile; the same scene then gave 115 and 108. 
 tables above were taken the old way and are low by about that much. A flight that follows another preset's in one
 play session can still show a low figure (Almaty's Low gave 66 and 75 after High, 116 and 115 alone).
 
+## With the world kept outside the scenes (D-L53)
+
+Same flight, editor play mode, same PC. Columns: preset, screen, frames a second, slowest 1%, triangles, draw calls, graphics memory, all memory. The pilot's first High flight after opening the scene gave 147 / 42; the two after it 169 / 112 and 166 / 112.
+
+| High (shared world) | 1920×1080 | 169 | 112 | 0.89 M (most 1.36 M) | 573 (most 872) | 469 MB | 1644 MB |
+| Low (shared world) | 1920×1080 | 181 | 119 | 0.71 M (most 1.11 M) | 389 (most 559) | 352 MB | 1625 MB |

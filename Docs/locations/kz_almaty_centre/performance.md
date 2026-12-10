@@ -52,3 +52,10 @@ loads (with the drone and the interface) was flown once by hand at about 120 fra
 **Seen and not put right.** A canal (aryk) drawn as a ribbon shows blue through the ground at the foot of a house
 at about (−100, 0). Some streets stand a metre or two over the street beside them on a steep side slope; whether
 the map or the generator is at fault has not been looked into.
+
+## With the world kept outside the scenes (D-L53)
+
+Same flight, editor play mode, same PC. Columns: preset, screen, frames a second, slowest 1%, triangles, draw calls, graphics memory, all memory. The pilot's first High flight after opening the scene gave 147 / 42; the two after it 169 / 112 and 166 / 112.
+
+| High (shared world) | 1920×1080 | 163 | 111 | 1.38 M (most 2.31 M) | 660 (most 1115) | 651 MB | 1856 MB |
+| Low (shared world) | 1920×1080 | 177 | 119 | 0.90 M (most 1.67 M) | 475 (most 810) | 524 MB | 1838 MB |
