@@ -6609,12 +6609,12 @@ MonoBehaviour:
     m_Key: 'Landmarks: none modelled yet'
     m_Metadata:
       m_Items: []
-  - m_Id: 13371246530789390
-    m_Key: 'Landmarks (plain stand-ins for now): {0}'
-    m_Metadata:
-      m_Items: []
   - m_Id: 13371246530789391
     m_Key: Kyzylorda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13383428811259904
+    m_Key: 'Landmarks (stand-ins for now): {0}'
     m_Metadata:
       m_Items: []
   m_Metadata:

@@ -6612,12 +6612,12 @@ MonoBehaviour:
     m_Localized: 'Landmarks: none modelled yet'
     m_Metadata:
       m_Items: []
-  - m_Id: 13371246530789390
-    m_Localized: 'Landmarks (plain stand-ins for now): {0}'
-    m_Metadata:
-      m_Items: []
   - m_Id: 13371246530789391
     m_Localized: Kyzylorda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13383428811259904
+    m_Localized: 'Landmarks (stand-ins for now): {0}'
     m_Metadata:
       m_Items: []
   references:

@@ -256,7 +256,7 @@ namespace Ushqyr.UI
                 // the location card: its names in the three languages, then the facts, then what was made by hand
                 var c = v.Card;
                 string marks = c.Landmarks(L.Current).Length == 0 ? L.T("Landmarks: none modelled yet")
-                    : L.F(c.StandIns ? "Landmarks (plain stand-ins for now): {0}" : "Landmarks: {0}", string.Join(", ", c.Landmarks(L.Current)));
+                    : L.F(c.StandIns ? "Landmarks (stand-ins for now): {0}" : "Landmarks: {0}", string.Join(", ", c.Landmarks(L.Current)));
                 UiKit.Label(p, $"<b>{c.NameKk}  ·  {c.NameRu}  ·  {c.NameEn}</b>\n"
                                + L.F("{0} m above sea level  ·  Core {1} km²  ·  map data of {2}  ·  {3} MB on disk", c.HeightM.ToString("0"), c.CoreKm2.ToString("0.00"), c.DataDate, c.SizeMb.ToString("0.#"))
                                + "\n" + marks,

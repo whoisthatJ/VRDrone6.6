@@ -448,7 +448,8 @@ namespace Ushqyr.EditorTools.Geo
             if (File.Exists(marks))
             {
                 var all = ((List<object>)Json.Parse(File.ReadAllText(marks, Encoding.UTF8))).Cast<Dictionary<string, object>>().ToList();
-                card.StandIns = all.Count > 0 && all.All(l => Json.Str(l, "mode", "") == "mass");
+                // a plain mass and an Inspired building are both stand-ins: only a faithful model is the place itself
+                card.StandIns = all.Count > 0 && all.All(l => Json.Str(l, "mode", "") != "faithful");
                 var list = all.Select(l => (Dictionary<string, object>)l["name"]).ToList();
                 card.LandmarksKk = list.Select(l => Json.Str(l, "kk", "")).ToArray();
                 card.LandmarksRu = list.Select(l => Json.Str(l, "ru", "")).ToArray();

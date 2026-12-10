@@ -207,7 +207,7 @@ Unity tests: 575 pass (539 before the Locations plan, 2 projection, 8 reader, 26
 
 - **Landmarks:** a folder per landmark under `geo/landmarks/<id>/`, the rights rule (no faithful copy without an
   approved register row), Blender models (`Tools/Blender/landmarks/build_landmark.py`), anchors, the outline swap
-  (`Editor/Geo/GeoLandmarks.cs`). The pilot's station and theatre are plain masses: the register is undecided.
+  (`Editor/Geo/GeoLandmarks.cs`). The pilot's station and theatre are Inspired stand-ins (D-L51, owner's decision); the rest of the register is undecided.
 - **Free flight:** `LocationFlight.Save(<id>)` writes `Flight_<id>.unity` (git-ignored) and lists it in the
   catalogue; start points found on the built world, boundary and ceiling, the location card in the menu.
 - **Look (D-L49):** shader `Ushqyr/Geo City` (`Art/Shaders/GeoCity.shader`, `GeoCityForward.hlsl`), its textures
@@ -216,8 +216,8 @@ Unity tests: 575 pass (539 before the Locations plan, 2 projection, 8 reader, 26
   (`Docs/locations/kz_kyzylorda_centre/performance.md`).
 - **Profile (D-L50):** `LocationProfileExport.Export(<id>)` writes `StreamingAssets/Edu/Locations/<id>.json` and
   its map from the geodatabase; `LocationProfile` gained optional `geo`, `flags`, `obstacles`, `no_fly`.
-- **Not done, waits for the owner:** rights decisions and reference photos per landmark; places missing from the
+- **Not done, waits for the owner:** rights decisions for the other landmarks, reference photos for any faithful one; places missing from the
   map (mosque, square, embankment); a climate source; the review build and form for locals; then the hours report.
 - `TrackCatalog.asset` and `EditorBuildSettings.asset` list the pilot's flight scene on this PC only (D-L46).
 
-Unity tests: 601 pass. Python tests: 81 pass.
+Unity tests: 602 pass. Python tests: 81 pass.

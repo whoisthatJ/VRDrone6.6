@@ -16,6 +16,40 @@ namespace Ushqyr.Tests.EditMode.Geo
             LocationBuilder.Build(Geodatabase.Load(Geodatabase.FolderOf(id)), layers, new BuildOptions { FarZone = false });
 
         [Test]
+        public void ThePilotsLandmarksStandTheRightWayRoundOnTheirMappedOutlines()
+        {
+            // The theatre's outline is lopsided: a model turned half round on its anchor (as every model was until the
+            // export's forward axis was put right) leaves corners of the mapped outline bare.
+            var db = Geodatabase.Load(Geodatabase.FolderOf("kz_kyzylorda_centre"));
+            var city = LocationBuilder.Build(db, LocationLayers.Terrain | LocationLayers.Landmarks, new BuildOptions { FarZone = false });
+            try
+            {
+                var anchors = city.Root.GetComponentsInChildren<GeoAnchor>();
+                Assert.AreEqual(2, anchors.Length);
+                foreach (var a in anchors)
+                {
+                    Assert.AreEqual("inspired", a.mode, a.landmarkId);
+                    Assert.GreaterOrEqual(a.outlineOverlap, LandmarkLayer.MinOverlap, a.landmarkId);
+                    var solid = a.GetComponentInChildren<MeshCollider>();
+                    Assert.NotNull(solid, a.landmarkId);
+                    var mapped = db.Buildings.First(b => b.Id == a.replaces[0]).Outer;
+                    var middle = new Vector2(mapped.Average(v => v.x), mapped.Average(v => v.y));
+                    int tried = 0;
+                    foreach (var corner in mapped)
+                    {
+                        Vector2 inside = corner + (middle - corner).normalized * 2.5f;
+                        if (!GeoPolygon.Contains(mapped, inside)) continue;
+                        tried++;
+                        var down = new Ray(new Vector3(inside.x, 300f, inside.y), Vector3.down);
+                        Assert.IsTrue(solid.Raycast(down, out _, 600f), a.landmarkId + ": nothing stands on the mapped outline at " + inside);
+                    }
+                    Assert.GreaterOrEqual(tried, 3, a.landmarkId);
+                }
+            }
+            finally { Object.DestroyImmediate(city.Root); }
+        }
+
+        [Test]
         public void TheModelStandsAtItsAnchorInPlaceOfTheGenericBuilding()
         {
             var town = Town("testtown", LocationLayers.Terrain | LocationLayers.Buildings | LocationLayers.Landmarks);

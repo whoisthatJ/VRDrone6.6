@@ -1,10 +1,11 @@
-# Railway station, Kyzylorda. A STAND-IN: the plain mass of the mapped outline, not a model of the real building.
-# The rights register has not been decided for it (Docs/locations/RIGHTS_REGISTER.md), so no likeness is made and
-# no reference image is used. Height: the default of its kind (the map gives none).
+# Railway station, Kyzylorda. An INSPIRED stand-in (owner's decision, 10 Dec 2026, Docs/locations/RIGHTS_REGISTER.md):
+# a station typical of its kind on the mapped footprint, not a model of the real building. No reference image was
+# used (refs.md). Heights are our own choice (the map gives none).
 # The rails run along its north side (map), so its front is taken to face south, towards the city.
 name: {kk: "Қызылорда теміржол вокзалы", ru: "Железнодорожный вокзал", en: "Railway station"}
 tier: A
-route: stand-in
-mode: mass
+route: scripted
+mode: inspired
+height_m: 8.0
 replaces: ["osm:w452054205"]
 anchor: {lat: 44.85448806, lon: 65.49519447, heading: 192.1}

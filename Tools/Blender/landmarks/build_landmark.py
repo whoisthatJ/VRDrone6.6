@@ -58,6 +58,8 @@ class Kit:
         face = bm.faces.new([bm.verts.new((*shrink(p), z0)) for p in pts])
         ext = bmesh.ops.extrude_face_region(bm, geom=[face])
         bmesh.ops.translate(bm, verts=[v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)], vec=(0, 0, z1 - z0))
+        # the caps are cut into triangles here: an outline with a notch in it is not left to the importer's fan
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], ngon_method='EAR_CLIP')
         return self._object(name, bm, material)
 
     def box(self, name, x0, y0, x1, y1, z0, z1, material='geo_wall_public_a'):
@@ -157,6 +159,11 @@ def main():
         me.calc_loop_triangles()
         xs, ys, zs = [v.co.x for v in me.vertices], [v.co.y for v in me.vertices], [v.co.z for v in me.vertices]
         stats[w[len(n) + 1:]] = {'triangles': len(me.loop_triangles), 'size': [round(max(xs) - min(xs), 2), round(max(ys) - min(ys), 2), round(max(zs), 2)]}
+    # A model's front is +y here; Blender's own front, which the exporter carries to Unity's -z, is -y. Each mesh
+    # is turned half round its anchor so that Unity gets x to the right and z to the front, with no turn on the object.
+    for w in wanted:
+        for v in bpy.data.objects[w].data.vertices:
+            v.co.x, v.co.y = -v.co.x, -v.co.y
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.export_scene.fbx(filepath=args[1], use_selection=True, apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y',
                              bake_space_transform=True, mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False)
