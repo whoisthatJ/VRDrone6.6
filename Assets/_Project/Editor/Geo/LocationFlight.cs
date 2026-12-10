@@ -120,7 +120,7 @@ namespace Ushqyr.EditorTools.Geo
                 tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 RenderTexture.active = null;
                 cam.targetTexture = null;
-                File.WriteAllBytes(path, tex.EncodeToJPG(88));
+                File.WriteAllBytes(path, path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? tex.EncodeToPNG() : tex.EncodeToJPG(88));
                 return path;
             }
             finally
@@ -145,9 +145,23 @@ namespace Ushqyr.EditorTools.Geo
         {
             Directory.CreateDirectory(LocationScenes.FolderOf(id));
             string path = Ushqyr.EditorTools.Builders.TrackSceneBuilder.Build(id);
+            WritePreview(id);
             Ushqyr.EditorTools.Builders.CatalogBuilder.BuildTracks();
             AssetDatabase.SaveAssets();
             return path;
+        }
+
+        public static string PreviewPath(string id) => $"{Ushqyr.EditorTools.Builders.CatalogBuilder.PreviewDir}/{TrackId(id)}.png";
+
+        /// <summary>The picture beside the track in the menu: the open flight scene from 45 m over a point south-west of its origin, looking across the centre.</summary>
+        public static string WritePreview(string id)
+        {
+            var db = Geodatabase.Load(Geodatabase.FolderOf(id));
+            var from = new Vector3(-120f, db.Y(db.Ground(-120f, -160f)) + 45f, -160f);
+            Directory.CreateDirectory(Ushqyr.EditorTools.Builders.CatalogBuilder.PreviewDir);
+            Shot(from, new Vector3(14f, 35f, 0f), PreviewPath(id), 640, 360);
+            AssetDatabase.ImportAsset(PreviewPath(id));
+            return PreviewPath(id);
         }
 
         [MenuItem("Ushqyr/Locations/Save Flight Scene (Pilot City)")]
