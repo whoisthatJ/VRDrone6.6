@@ -23,7 +23,7 @@ namespace Ushqyr.EditorTools.Geo
                       Geodatabase.HeightRaster finer = null, Rect finerRect = default)
             {
                 if (h == null) return;
-                Material material = s != null ? GeoPalette.Lit(SurfaceTexture(db, s, name), "M_Terrain_" + name) : GeoPalette.Material();
+                Material material = s != null ? GeoCityLook.Terrain(SurfaceTexture(db, s, name), SurfaceKinds(db, s, name), "M_Terrain_" + name) : GeoPalette.Material();
                 Vector2 flat = GeoPalette.Uv("ground");
                 float chunk = Mathf.Max(ctx.Options.ChunkSize, step * 50f);
                 for (float z0 = area.yMin; z0 < area.yMax - 0.01f; z0 += chunk)
@@ -166,6 +166,26 @@ namespace Ushqyr.EditorTools.Geo
             var tex = new Texture2D(s.Width, s.Height, TextureFormat.RGBA32, true) { name = "Surface_" + name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, anisoLevel = 4 };
             tex.SetPixels32(px);
             tex.Apply(true);
+            return tex;
+        }
+
+        /// <summary>The kind of surface of every cell of a surface raster, for the city shader: the same cells as <see cref="SurfaceTexture"/>.</summary>
+        public static Texture2D SurfaceKinds(Geodatabase db, Geodatabase.SurfaceRaster s, string name)
+        {
+            var kinds = db.SurfaceClasses.Select(c => (byte)GeoCityLook.LayerOf(c)).ToArray();
+            var px = new byte[s.Width * s.Height];
+            for (int row = 0; row < s.Height; row++)
+            {
+                int o = (s.Height - 1 - row) * s.Width, src = row * s.Width;
+                for (int col = 0; col < s.Width; col++)
+                {
+                    byte c = s.Data[src + col];
+                    px[o + col] = c < kinds.Length ? kinds[c] : kinds[0];
+                }
+            }
+            var tex = new Texture2D(s.Width, s.Height, TextureFormat.R8, false, true) { name = "SurfaceKinds_" + name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
+            tex.SetPixelData(px, 0);
+            tex.Apply(false);
             return tex;
         }
     }
@@ -584,19 +604,85 @@ namespace Ushqyr.EditorTools.Geo
                 // over the Core a tree is seen from beside and below; outside it only from afar, and gets half the triangles
                 bool near = ctx.OverCore(t.Position.x, t.Position.y);
                 int around = near ? 6 : 4;
+                int seed = BuildingLayer.Pick(t.Position.y.ToString("F2") + t.Position.x.ToString("F2"), 100000);
                 Cone(b, foot, 0.12f + 0.012f * h, 0.08f + 0.008f * h, bare + 0.5f, near ? 5 : 3, turn, trunk, false);
                 Vector2 leaf = GeoPalette.Uv(pine ? "leaf_pine" : "leaf_" + (t.Species == "poplar" || t.Species == "elm" || t.Species == "ash" || t.Species == "birch" ? t.Species : "elm"));
                 Vector3 from = foot + Vector3.up * bare;
-                if (pine) Cone(b, from, crown * 0.5f, 0.05f, h - bare, around, turn, leaf, true);
+                if (pine)
+                {
+                    // tiers of boughs, each a cone over the one below
+                    int tiers = near ? 3 : 1;
+                    float span = h - bare;
+                    for (int k = 0; k < tiers; k++)
+                    {
+                        float y0 = span * k / (tiers + 0.6f), y1 = k == tiers - 1 ? span : span * (k + 1.7f) / (tiers + 0.6f);
+                        Cone(b, from + Vector3.up * y0, crown * 0.5f * (1f - 0.22f * k), 0.05f, y1 - y0, around, turn + k, leaf, true);
+                    }
+                }
                 else
                 {
-                    float radius = (t.Species == "poplar" ? 0.3f : 0.5f) * crown, mid = bare + (h - bare) * (t.Species == "poplar" ? 0.4f : 0.5f);
-                    Cone(b, from, radius * 0.45f, radius, mid - bare, around, turn, leaf, false);                  // widening up to the middle of the crown
-                    Cone(b, foot + Vector3.up * mid, radius, radius * 0.2f, h - mid, around, turn, leaf, true);     // closing to the top
+                    // a crown is a lump that reaches the tree's height, and near the pilot a few smaller lumps on its sides
+                    bool poplar = t.Species == "poplar";
+                    float radius = (poplar ? 0.3f : 0.5f) * crown, tall = h - bare;
+                    var centre = from + Vector3.up * tall * 0.5f;
+                    Lump(b, centre, radius, tall * 0.5f, near ? 7 : 5, near ? 4 : 3, turn, seed, leaf);
+                    if (near && !poplar)
+                        for (int k = 0; k < 3; k++)
+                        {
+                            float a = turn + k * 2.1f + (seed >> k & 7) * 0.1f, r = radius * (0.5f + ((seed >> (3 + k)) & 3) * 0.06f);
+                            var c = centre + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * radius * 0.55f + Vector3.up * tall * (-0.12f + 0.11f * k);
+                            Lump(b, c, r, Mathf.Min(r, tall * 0.3f), 5, 3, a, seed + k * 31, leaf);
+                        }
                 }
                 report.Features++;
             }
             ctx.Flush("Vegetation", report, GeoPalette.Material(), false);
+        }
+
+        /// <summary>
+        /// A rounded lump of leaves: a ball <paramref name="radius"/> wide and twice <paramref name="half"/> high, its
+        /// surface pushed in and out by up to a fifth, shaded as one round thing. Its top and bottom points are exact.
+        /// </summary>
+        private static void Lump(GeoMeshBuilder b, Vector3 centre, float radius, float half, int sides, int rings, float turn, int seed, Vector2 uv)
+        {
+            int top = b.Vertex(centre + Vector3.up * half, Vector3.up, uv), bottom = b.Vertex(centre - Vector3.up * half, Vector3.down, uv);
+            int first = -1;
+            for (int j = 1; j < rings; j++)
+            {
+                float lat = Mathf.PI * j / rings;                      // from the top down
+                for (int i = 0; i < sides; i++)
+                {
+                    float lon = turn + (i + (j % 2) * 0.5f) * Mathf.PI * 2f / sides;
+                    uint n = (uint)(seed * 7919 + j * 104729 + i * 1299721);
+                    n ^= n >> 13; n *= 0x5bd1e995; n ^= n >> 15;
+                    float push = 0.82f + (n & 0xff) / 255f * 0.36f;
+                    var dir = new Vector3(Mathf.Sin(lat) * Mathf.Cos(lon), Mathf.Cos(lat), Mathf.Sin(lat) * Mathf.Sin(lon));
+                    var at = centre + new Vector3(dir.x * radius * push, dir.y * half * push, dir.z * radius * push);
+                    int v = b.Vertex(at, new Vector3(dir.x / radius, dir.y / half, dir.z / radius).normalized, uv);
+                    if (first < 0) first = v;
+                }
+            }
+            int Ring(int j, int i) => first + (j - 1) * sides + (i % sides + sides) % sides;
+            void Face(int a, int c, int d)
+            {
+                // wound so that it faces away from the lump's middle
+                Vector3 pa = b.Vertices[a], pc = b.Vertices[c], pd = b.Vertices[d];
+                bool outward = Vector3.Dot(Vector3.Cross(pc - pa, pd - pa), (pa + pc + pd) / 3f - centre) > 0f;
+                b.Triangles.Add(a); b.Triangles.Add(outward ? c : d); b.Triangles.Add(outward ? d : c);
+            }
+            for (int i = 0; i < sides; i++)
+            {
+                Face(top, Ring(1, i), Ring(1, i + 1));
+                Face(bottom, Ring(rings - 1, i), Ring(rings - 1, i + 1));
+            }
+            for (int j = 1; j < rings - 1; j++)
+                for (int i = 0; i < sides; i++)
+                {
+                    int a = Ring(j, i), c = Ring(j, i + 1), d = Ring(j + 1, i), e = Ring(j + 1, i + 1);
+                    // an odd ring stands half a step on from the even ring below it, and the other way round
+                    if (j % 2 == 1) { Face(a, d, e); Face(a, e, c); }
+                    else { Face(a, c, d); Face(c, e, d); }
+                }
         }
 
         /// <summary>A cut cone standing on <paramref name="foot"/>, closed at the top if <paramref name="cap"/> (a top inside another shape is never seen).</summary>

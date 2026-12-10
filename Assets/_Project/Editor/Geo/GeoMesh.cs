@@ -357,7 +357,25 @@ namespace Ushqyr.EditorTools.Geo
             return new Vector2(along / (kit.BayM * Bays), row / Height);
         }
 
+        private static readonly HashSet<int> panes = new();
+        private static int Key(Color32 c) => c.r << 16 | c.g << 8 | c.b;
+
+        /// <summary>Whether a palette pixel is a window pane (known once the pixels have been painted).</summary>
+        public static bool IsGlass(Color32 c) => panes.Contains(Key(c));
+
         public static Texture2D Texture()
+        {
+            var px = Pixels();
+            var tex = new Texture2D(Width, Height, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, anisoLevel = 8, name = "GeoPalette" };
+            tex.wrapModeU = TextureWrapMode.Repeat;
+            tex.wrapModeV = TextureWrapMode.Clamp;
+            tex.SetPixels32(px);
+            tex.Apply(true);
+            return tex;
+        }
+
+        /// <summary>The palette's pixels, row 0 first: the swatches, then every kit's façade bands.</summary>
+        public static Color32[] Pixels()
         {
             var px = new Color32[Width * Height];
             var none = new Color32(255, 0, 255, 255);
@@ -366,12 +384,7 @@ namespace Ushqyr.EditorTools.Geo
             foreach (var k in Kits)
                 for (int v = 0; v < 3; v++)
                     Band(px, k, v);
-            var tex = new Texture2D(Width, Height, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, anisoLevel = 8, name = "GeoPalette" };
-            tex.wrapModeU = TextureWrapMode.Repeat;
-            tex.wrapModeV = TextureWrapMode.Clamp;
-            tex.SetPixels32(px);
-            tex.Apply(true);
-            return tex;
+            return px;
         }
 
         private static void Fill(Color32[] px, int x0, int y0, int x1, int y1, Color32 c)
@@ -413,6 +426,8 @@ namespace Ushqyr.EditorTools.Geo
                         int ax = bx + Mathf.RoundToInt(x0 * bay), bx1 = bx + Mathf.RoundToInt(x1 * bay), ay = fy + Mathf.RoundToInt(y0f * FloorPx), by = fy + Mathf.RoundToInt(y1f * FloorPx);
                         Fill(px, ax - 1, ay - 1, bx1 + 1, by + 1, frame);
                         Fill(px, ax, ay, bx1, by, g);
+                        panes.Add(Key(g));
+                        Fill(px, ax, by - 1, bx1, by, Shade(g, 0.55f));                          // the lintel's shadow on the pane
                         if (cross) Fill(px, (ax + bx1) / 2, ay, (ax + bx1) / 2 + 1, by, frame);
                     }
                     void Box(float x0, float y0f, float x1, float y1f, Color32 c) =>
@@ -433,7 +448,9 @@ namespace Ushqyr.EditorTools.Geo
                     }
                     else if (k.Name == "office")
                     {
-                        Box(0f, 0f, 1f, 1f, Shade(officeGlass[variant], 0.85f + (n % 5) * 0.05f));
+                        Color32 pane = Shade(officeGlass[variant], 0.85f + (n % 5) * 0.05f);
+                        panes.Add(Key(pane));
+                        Box(0f, 0f, 1f, 1f, pane);
                         Box(0f, 0f, 1f, 0.1f, wall);                                             // the floor slab
                         Box(0f, 0f, 0.03f, 1f, wall);                                            // a mullion
                     }
@@ -468,7 +485,7 @@ namespace Ushqyr.EditorTools.Geo
         {
             if (material != null) return material;
             material = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
-            if (material != null) return material;
+            if (material != null) { GeoCityLook.Apply(material); return material; }
             material = Lit(Texture(), "M_GeoPalette");
             return material;
         }
@@ -506,6 +523,8 @@ namespace Ushqyr.EditorTools.Geo
             var existing = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             if (existing == null) UnityEditor.AssetDatabase.CreateAsset(Lit(saved, "M_GeoPalette"), MaterialPath);
             else { existing.SetTexture("_BaseMap", saved); UnityEditor.EditorUtility.SetDirty(existing); }
+            GeoCityLook.WriteAssets();
+            GeoCityLook.Apply(UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(MaterialPath));
             UnityEditor.AssetDatabase.SaveAssets();
             material = null;
         }

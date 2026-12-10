@@ -108,6 +108,7 @@ namespace Ushqyr.Game
 
         private void OnDestroy()
         {
+            Ushqyr.Core.GraphicsQuality.SetSceneShadowScale(1f);
             SaveSystem.SettingsChanged -= ApplySettings;
             if (radioProvider != null) radioProvider.Changed -= OnRadioChanged;
             if (views != null) views.Changed -= OnViewChanged;
@@ -334,6 +335,7 @@ namespace Ushqyr.Game
             var city = FindAnyObjectByType<Ushqyr.Geo.GeoLocationRoot>();          // a generated location ends at its Ring
             area.Configure(vehicle, data, Track.Spawn, environment.StartsWith("expo") || city != null);
             if (city != null) area.SetBounds(city.flightRadius, city.flightCeiling);
+            Ushqyr.Core.GraphicsQuality.SetSceneShadowScale(city != null ? 2.5f : 1f);
             race.enabled = !data.FreeFlight;
             ApplyGuidance(SaveSystem.Settings);
             Debug.Log($"[Ushqyr] Track '{data.Name}' loaded: {Track.Gates.Length} gates, {data.Props.Count} props, {data.Laps} laps");

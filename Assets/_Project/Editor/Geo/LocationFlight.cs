@@ -56,20 +56,79 @@ namespace Ushqyr.EditorTools.Geo
             marker.flightRadius = db.RingRadius - EdgeMargin;
             marker.flightCeiling = HighestGround(db) + CeilingOverGround;
 
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.shadows = LightShadows.Soft;
-            sun.intensity = 1.3f;
-            sun.color = new Color(1f, 0.96f, 0.88f);
-            sun.transform.rotation = Quaternion.Euler(48f, 140f, 0f);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.55f, 0.62f, 0.72f);
-            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.5f, 0.48f);
-            RenderSettings.ambientGroundColor = new Color(0.3f, 0.28f, 0.25f);
+            Look(parent, "City_" + id);
 
             var track = Track(db, report.Root);
             File.WriteAllText(TrackPath(id), track.ToJson().Replace("\r\n", "\n"));
             AssetDatabase.ImportAsset(TrackPath(id), ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        /// <summary>
+        /// The light of a summer day (D15): a real sky with its own sun, light from that sky on every surface, haze
+        /// that takes the far streets, and the camera's tone curve. The same art pass the hand-built venues use.
+        /// The tone curve is an asset named after <paramref name="name"/>, written anew with each scene (git-ignored).
+        /// </summary>
+        public static void Look(Transform parent, string name)
+        {
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.transform.SetParent(parent, false);
+            var ctx = new Ushqyr.EditorTools.Art.ArtContext { Scene = parent.gameObject.scene, Env = name, Environment = parent, Dressing = parent, Sun = sun };
+            Ushqyr.EditorTools.Art.ArtPass.ApplyLook(ctx, new Ushqyr.EditorTools.Art.SceneLook
+            {
+                Hdri = "hilly_terrain_01_puresky",
+                SkyExposure = 0.8f,
+                AmbientIntensity = 1.15f,
+                SunIntensity = 2.3f,
+                SunTint = new Color(1f, 0.97f, 0.93f),
+                ShadowStrength = 0.85f,
+                FogDensity = 0.00016f,           // the Ring's edge, 2.5 km away, keeps most of its colour; the skyline 10 km away is haze
+                FogBrightness = 0.9f,
+                PostExposure = 0f,
+                Contrast = 12f,
+                Saturation = -8f,
+                BloomIntensity = 0.25f,
+                Vignette = 0f,
+            });
+            // that sky's own sun is 11 degrees up, an evening; a city is looked at under a day's sun, from the same side
+            float side = sun.transform.eulerAngles.y;
+            sun.transform.rotation = Quaternion.Euler(46f, side, 0f);
+            sun.shadowBias = 0.3f;               // the city is seen from far away: the shadow map's texels are metres wide
+            sun.shadowNormalBias = 0.8f;
+        }
+
+        /// <summary>A picture of the open scene as the game draws it (sky, fog, shadows, tone curve), for looking at the look.</summary>
+        public static string Shot(Vector3 from, Vector3 euler, string path, int width = 1600, int height = 900)
+        {
+            var go = new GameObject("ShotCamera") { hideFlags = HideFlags.HideAndDontSave };
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                var cam = go.AddComponent<Camera>();
+                cam.fieldOfView = 70f;
+                cam.nearClipPlane = 0.3f;
+                cam.farClipPlane = 14000f;
+                cam.clearFlags = CameraClearFlags.Skybox;
+                cam.transform.SetPositionAndRotation(from, Quaternion.Euler(euler));
+                var data = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam);
+                data.renderPostProcessing = true;
+                data.renderShadows = true;
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                RenderTexture.active = null;
+                cam.targetTexture = null;
+                File.WriteAllBytes(path, tex.EncodeToJPG(88));
+                return path;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                UnityEngine.Object.DestroyImmediate(rt);
+                UnityEngine.Object.DestroyImmediate(tex);
+            }
         }
 
         private static float HighestGround(Geodatabase db)

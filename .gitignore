@@ -137,3 +137,6 @@ InitTestScene*.unity*
 /Assets/_Project/Locations/*/Generated/
 /Assets/_Project/Locations/*/Generated.meta
 __pycache__/
+
+# The tone-curve assets of generated location scenes: written anew with each scene
+/Assets/_Project/Art/Volumes/VP_City*

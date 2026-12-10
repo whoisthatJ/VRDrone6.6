@@ -147,6 +147,20 @@ namespace Ushqyr.Core
 #endif
         }
 
+        /// <summary>
+        /// A scene seen from high up and far away (a generated city) needs its shadows further out than a track does:
+        /// the shadow distance of the player's shadow setting is multiplied by this while that scene is loaded.
+        /// </summary>
+        public static float SceneShadowScale { get; private set; } = 1f;
+
+        public static void SetSceneShadowScale(float scale)
+        {
+            scale = Mathf.Clamp(scale, 1f, 4f);
+            if (Mathf.Approximately(scale, SceneShadowScale)) return;
+            SceneShadowScale = scale;
+            if (Current != null) Apply(Current);
+        }
+
         public static void Apply(GraphicsPrefs prefs)
         {
             prefs.Clamp();
@@ -166,7 +180,7 @@ namespace Ushqyr.Core
                 urp.renderScale = prefs.RenderScale;
                 urp.msaaSampleCount = prefs.AntiAliasing == 3 ? 4 : prefs.AntiAliasing == 2 ? 2 : 1;
                 var shadows = ShadowLevels[prefs.Shadows];
-                urp.shadowDistance = shadows.Distance;
+                urp.shadowDistance = shadows.Distance * SceneShadowScale;
                 urp.mainLightShadowmapResolution = shadows.Resolution;
                 urp.shadowCascadeCount = shadows.Cascades;
                 foreach (var data in urp.rendererDataList)

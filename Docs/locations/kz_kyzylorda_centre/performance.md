@@ -22,3 +22,18 @@ weather. No landmark models yet. The Intel-graphics preset was not measured: the
 
 An earlier run the same night, before chunks outside the Core were doubled and the name plates were baked into
 shared meshes, gave High 137 frames a second with up to 1,718 draw calls: over the draw-call budget.
+
+## After the look pass (D-L49)
+
+The same flight on the same scene, now with the city shader (surface detail, façade relief, glass), a real sky,
+fog, the tone curve, shadows out to 375 m on High, rounded tree crowns and the two landmark masses: 1.47 M
+triangles in 1,070 objects. Pictures: `look_street.jpg`, `look_blocks.jpg`.
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High | 1920×1080 | 154 | 107 | 1.53 M (most 2.21 M) | 682 (most 941) | 536 MB | 1886 MB |
+| Low | 1920×1080 | 165 | 102 | 1.04 M (most 1.61 M) | 413 (most 592) | 426 MB | 1887 MB |
+
+Both presets are inside the budgets of §12. Same conditions as above (editor play mode, GeForce GTX 1650 Ti,
+10 December 2026, nothing else running), geodatabase `5c4983d6…`. Still not a player build, and still no drone
+or interface in this scene; the Intel-graphics preset is still not measured.

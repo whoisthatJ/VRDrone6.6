@@ -35,12 +35,7 @@ namespace Ushqyr.EditorTools.Geo
                 var report = LocationBuilder.Build(locationId, LocationLayers.All, options);
                 if (report.Root.scene != scene) SceneManager.MoveGameObjectToScene(report.Root, scene);
 
-                var sunGo = new GameObject("Sun");
-                var sun = sunGo.AddComponent<Light>();
-                sun.type = LightType.Directional;
-                sun.intensity = 1.3f;
-                sun.shadows = LightShadows.Soft;
-                sun.transform.rotation = Quaternion.Euler(48f, 140f, 0f);
+                LocationFlight.Look(report.Root.transform, "CityBench_" + locationId);     // the light the flight scene has
                 var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
                 var cam = camGo.AddComponent<Camera>();
                 cam.nearClipPlane = 0.3f;
@@ -105,6 +100,7 @@ namespace Ushqyr.EditorTools.Geo
             prefs.VSync = false;
             prefs.FrameCap = 0;
             GraphicsQuality.Apply(prefs);
+            GraphicsQuality.SetSceneShadowScale(2.5f);                 // as TrackSceneController does over a city
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             label = preset + (note.Length > 0 ? " (" + note + ")" : "");
