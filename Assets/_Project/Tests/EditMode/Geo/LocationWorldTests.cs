@@ -56,9 +56,28 @@ namespace Ushqyr.Tests.EditMode.Geo
         }
 
         [Test]
+        public void NothingTheWorldIsDrawnWithIsLeftInMemory()
+        {
+            foreach (var r in prefab.GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                {
+                    Assert.IsNotNull(m, r.name + " has no material");
+                    Assert.IsNotNull(m.shader, r.name);
+                    foreach (int property in m.GetTexturePropertyNameIDs())
+                    {
+                        var texture = m.GetTexture(property);
+                        if (texture != null) Assert.IsTrue(AssetDatabase.Contains(texture), $"{r.name}: {texture.name} is not saved");
+                    }
+                }
+            // the ground has its own picture of what lies where
+            var ground = prefab.transform.Find("Terrain").GetComponentsInChildren<Renderer>(true).Select(r => r.sharedMaterial).Distinct().ToArray();
+            Assert.IsTrue(ground.Any(m => m.mainTexture != null && AssetDatabase.GetAssetPath(m) == LocationWorld.MeshPath(Id, "Terrain")));
+        }
+
+        [Test]
         public void TheMeshFilesAreBinaryAndLean()
         {
-            string path = LocationWorld.MeshPath(Id, "Terrain");
+            string path = LocationWorld.MeshPath(Id, "Buildings");          // a layer that holds meshes only
             var head = new byte[5];
             using (var file = File.OpenRead(path)) file.Read(head, 0, 5);
             Assert.AreNotEqual("%YAML", System.Text.Encoding.ASCII.GetString(head), "the mesh file is text: twice the size");

@@ -62,8 +62,9 @@ namespace Ushqyr.EditorTools.Geo
         }
 
         /// <summary>
-        /// Moves every mesh under <paramref name="root"/> that lives only in memory into an asset file, one file per
-        /// child of the root (a layer); the objects then refer to the saved meshes. Returns the bytes written. The
+        /// Moves every mesh, material and texture under <paramref name="root"/> that lives only in memory into an asset
+        /// file, one file per child of the root (a layer); the objects then refer to the saved ones. (What is left in
+        /// memory is lost when the prefab is written: the ground would be drawn without a material.) Returns the bytes written. The
         /// files are binary (see <see cref="GeoMeshStore"/>).
         /// </summary>
         public static long StoreMeshes(GameObject root, string locationId, Func<string, string> pathOf)
@@ -76,15 +77,28 @@ namespace Ushqyr.EditorTools.Geo
                 foreach (var mesh in layer.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh)
                              .Concat(layer.GetComponentsInChildren<MeshCollider>(true).Select(c => c.sharedMesh)))
                     if (mesh != null && !AssetDatabase.Contains(mesh) && seen.Add(mesh)) meshes.Add(mesh);
+                // and what the layer made for itself to draw them with: the ground's materials and the pictures on them
+                var looks = new List<UnityEngine.Object>();
+                foreach (var material in layer.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials))
+                {
+                    if (material == null || AssetDatabase.Contains(material) || looks.Contains(material)) continue;
+                    foreach (int property in material.GetTexturePropertyNameIDs())
+                    {
+                        var texture = material.GetTexture(property);
+                        if (texture != null && !AssetDatabase.Contains(texture) && !looks.Contains(texture)) looks.Add(texture);
+                    }
+                    looks.Add(material);
+                }
                 string path = pathOf(layer.name);
                 if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
-                if (meshes.Count == 0) continue;
+                if (meshes.Count == 0 && looks.Count == 0) continue;
 
                 var store = ScriptableObject.CreateInstance<GeoMeshStore>();
                 store.locationId = locationId;
                 store.layer = layer.name;
                 store.meshes = meshes.Count;
                 AssetDatabase.CreateAsset(store, path);
+                foreach (var look in looks) AssetDatabase.AddObjectToAsset(look, store);       // a picture before the material that shows it
                 foreach (var mesh in meshes) AssetDatabase.AddObjectToAsset(mesh, store);
                 AssetDatabase.SaveAssetIfDirty(store);
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);

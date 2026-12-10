@@ -228,7 +228,7 @@ Unity tests: 602 pass. Python tests: 81 pass.
 - **Detail by distance (D-L52)**: far stand-ins for ground and trees, straightened street runs, no shadows from what lies on the ground. Almaty: High 159 fps (slowest 1% 105), Low 171 (106), inside §12; the pilot got lighter too. Editor play mode, not a player build.
 - The pilot's free flight was flown with the drone in play mode and its card seen on the menu; its track row has a picture.
 - Almaty is offered for free flight: flight scene (git-ignored), track with 7 start points, profile (6.7 ha of open ground from the start, 40 tall structures, 870 m, air 1.126 kg/m³) and card. Flown with the drone in play mode and its card seen on the menu.
-- **A location is kept once on disk (D-L53)**: meshes in binary files per layer and one world prefab under `Generated/World`, written by `LocationWorld`; both scenes hold an instance of it. Almaty 148 MB (was 836), the pilot 59 MB (was 366). Trees and lamps are still merged per cell, not instanced.
+- **A location is kept once on disk (D-L53)**: meshes in binary files per layer and one world prefab under `Generated/World`, written by `LocationWorld`; both scenes hold an instance of it. Almaty 166 MB (was 836), the pilot 76 MB (was 366). Trees and lamps stay merged per cell: instancing them was tried and measured slower (D-L54).
 - **Not done for Almaty:** landmarks (rights undecided; the cable car), the glass and modern kits, tunnels, the §13 acceptance run, a look by locals.
 
-Unity tests: 612 pass. Python tests: 81 pass.
+Unity tests: 613 pass. Python tests: 81 pass.

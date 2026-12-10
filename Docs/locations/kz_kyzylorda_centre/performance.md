@@ -66,3 +66,5 @@ Same flight, editor play mode, same PC. Columns: preset, screen, frames a second
 
 | High (shared world) | 1920×1080 | 169 | 112 | 0.89 M (most 1.36 M) | 573 (most 872) | 469 MB | 1644 MB |
 | Low (shared world) | 1920×1080 | 181 | 119 | 0.71 M (most 1.11 M) | 389 (most 559) | 352 MB | 1625 MB |
+
+These rows were flown while the ground had no material (D-L53, fixed since); the pilot was not flown again after the fix. Almaty was: see its file.

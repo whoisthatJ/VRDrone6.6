@@ -59,3 +59,14 @@ Same flight, editor play mode, same PC. Columns: preset, screen, frames a second
 
 | High (shared world) | 1920×1080 | 163 | 111 | 1.38 M (most 2.31 M) | 660 (most 1115) | 651 MB | 1856 MB |
 | Low (shared world) | 1920×1080 | 177 | 119 | 0.90 M (most 1.67 M) | 475 (most 810) | 524 MB | 1838 MB |
+
+## Trees as instances of shared models: tried, not kept (D-L54)
+
+| High (ground restored, trees merged) | 1920×1080 | 172 | 116 | 1.38 M (most 2.31 M) | 666 (most 1147) | 670 MB | 2038 MB |
+| Low (ground restored, trees merged) | 1920×1080 | 180 | 107 | 0.90 M (most 1.67 M) | 480 (most 829) | 561 MB | 2037 MB |
+| High (instanced trees, 12 models a cell) | 1920×1080 | 70 | 43 | 1.26 M (most 2.29 M) | 2183 (most 4192) | 520 MB | 1905 MB |
+| Low (instanced trees, 12 models a cell) | 1920×1080 | 100 | 64 | 0.85 M (most 1.66 M) | 1246 (most 2180) | 411 MB | 1906 MB |
+| High (instanced trees, one model) | 1920×1080 | 123 | 80 | 1.36 M (most 2.30 M) | 671 (most 1227) | 508 MB | 1932 MB |
+| Low (instanced trees, one model) | 1920×1080 | 146 | 102 | 0.89 M (most 1.66 M) | 484 (most 853) | 399 MB | 1933 MB |
+
+The "shared world" rows of the section above were flown while the ground had no material (it was drawn in the error colour); the first two rows here are the same flight with the ground as it should be.
