@@ -2699,7 +2699,7 @@
    -15
   ]
  ],
- "content_hash": "c0e04152ffc5be44a2a4709b909fbd459f60b9d34e5510ce3a7e72c8c8ec7baf",
+ "content_hash": "3dc45405b52f3cca40df40b7b66b9e764f14f3a81e58ffb8a1bf666c3288eba8",
  "counts": {
   "areas": 5031,
   "buildings": 11921,
@@ -2836,7 +2836,7 @@
    "files": [
     {
      "data_timestamp": "2026-12-08T21:21:32Z",
-     "fetched": "2026-12-10",
+     "fetched": "2026-12-14",
      "path": "geo/cache/osm/kazakhstan-261209.osm.pbf",
      "sha256": "dca4c13cca1874da50a26f75f15bc1f14c6eabaaf5ccc72fcab026964da5fcc5"
     }

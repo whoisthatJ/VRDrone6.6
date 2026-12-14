@@ -1,8 +1,8 @@
 {
  "buildings": {
   "height_source": {
-   "default": 1956,
-   "neighbours": 1860,
+   "default": 1907,
+   "neighbours": 1909,
    "osm_height": 53,
    "osm_levels": 1394,
    "override": 0,
@@ -19,13 +19,12 @@
    "overture_height": 0
   },
   "kits": {
-   "generic": 1393,
-   "office": 36,
-   "panel5": 343,
-   "panel9": 449,
+   "generic": 1387,
+   "modern_housing": 792,
+   "office": 55,
    "private_house": 2902,
    "public_soviet": 66,
-   "shop": 74
+   "shop": 61
   },
   "landmarks": [
    "ak_orda",

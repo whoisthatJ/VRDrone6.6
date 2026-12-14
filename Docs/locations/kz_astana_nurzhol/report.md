@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 51.129195 N, 71.425018 E, ground 348.3 m above sea level
 - Core: 1.594 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `5b62e98482b21af0b24942416759c6e42583db6aaeea42d3731564f8ced264de`
+- Content hash: `f4fab83dfd2dfbb715520feef0a21138fc9db6ff127a56cf47402ef8c99f5a2e`
 
 ![preview](preview.png)
 
@@ -29,12 +29,12 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 | Floors on the map | 1394 (26%) | 83 (43%) |
 | Height from Overture | 0 (0%) | 0 (0%) |
 | Floors from Overture | 0 (0%) | 0 (0%) |
-| Median of neighbours of the same kind | 1860 (35%) | 27 (14%) |
-| Default of its kind | 1956 (37%) | 68 (35%) |
+| Median of neighbours of the same kind | 1909 (36%) | 27 (14%) |
+| Default of its kind | 1907 (36%) | 68 (35%) |
 
 - From the map: 3331 outlines. Added from Overture (not on the map): 1932.
 - Overture outlines not used: 4250 already on the map, 0 from a dataset that is not accepted, 89 under the area limit, 29 too thin.
-- By kit: private_house 2902, generic 1393, panel9 449, panel5 343, shop 74, public_soviet 66, office 36.
+- By kit: private_house 2902, generic 1387, modern_housing 792, public_soviet 66, shop 61, office 55.
 
 ## Streets
 
@@ -64,12 +64,12 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 | Landmark | On the map | In the geodatabase |
 |---|---|---|
-| Baiterek tower | found `osm:w230401645` | building, 76.8 m (floors on the map) |
+| Baiterek tower | found `osm:w230401645` | building, 82.2 m (floors on the map) |
 | Khan Shatyr | found `osm:w460703779` | building, 23.7 m (floors on the map) |
 | Ak Orda | found `osm:w166198046` | building, 86.0 m (height on the map) |
 | Nur-Astana mosque | candidate `osm:n14318817912` | not a building outline |
 | Kazakhstan Central Concert Hall | found `osm:w1460537088` | building, 8.4 m (default of its kind) |
-| Two golden towers framing Ak Orda | candidate `osm:w263617851` | building, 100.2 m (floors on the map) |
+| Two golden towers framing Ak Orda | candidate `osm:w263617851` | building, 80.4 m (floors on the map) |
 | KazMunayGas building with the arch | candidate `osm:n14092488634` | not a building outline |
 | Northern Lights towers | found `osm:w230358850` | building, 7.2 m (default of its kind) |
 | Boulevard fountains and sculptures | found `osm:w258753491` | not a building outline |

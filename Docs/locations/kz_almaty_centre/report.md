@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 43.243350 N, 76.958116 E, ground 870.4 m above sea level
 - Core: 1.103 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `d48a4d0a638d3a20dcbec32a39f824200417aa3f84c0df5f61abef9bc229d6c7`
+- Content hash: `3dc45405b52f3cca40df40b7b66b9e764f14f3a81e58ffb8a1bf666c3288eba8`
 
 ![preview](preview.png)
 
@@ -29,12 +29,12 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 | Floors on the map | 1903 (16%) | 116 (15%) |
 | Height from Overture | 0 (0%) | 0 (0%) |
 | Floors from Overture | 0 (0%) | 0 (0%) |
-| Median of neighbours of the same kind | 2041 (17%) | 186 (23%) |
-| Default of its kind | 7083 (59%) | 354 (44%) |
+| Median of neighbours of the same kind | 2033 (17%) | 186 (23%) |
+| Default of its kind | 7091 (59%) | 354 (44%) |
 
 - From the map: 7568 outlines. Added from Overture (not on the map): 4353.
 - Overture outlines not used: 9023 already on the map, 0 from a dataset that is not accepted, 192 under the area limit, 51 too thin.
-- By kit: private_house 7714, generic 2196, panel5 1066, panel9 465, shop 268, public_soviet 160, office 52.
+- By kit: private_house 7714, generic 2178, panel5 1066, panel9 367, shop 233, public_soviet 160, office 105, modern_housing 98.
 
 ## Streets
 
@@ -99,5 +99,5 @@ Overrides: 0. Overrides that match nothing: 0.
 | Meta and WRI High Resolution Canopy Height | CC BY 4.0 | 2026-12-10 |  |
 | Copernicus DEM GLO-30 | Copernicus DEM licence (free, attribution) | 2026-12-10 |  |
 | ESA WorldCover 10 m 2021 v200 | CC BY 4.0 | 2026-12-10 |  |
-| OpenStreetMap, Geofabrik extract of Kazakhstan | ODbL 1.0 | 2026-12-10 | 2026-12-08T21:21:32Z |
+| OpenStreetMap, Geofabrik extract of Kazakhstan | ODbL 1.0 | 2026-12-14 | 2026-12-08T21:21:32Z |
 | Overture Maps, buildings theme | ODbL 1.0 for the rows used (OpenStreetMap, Microsoft ML Buildings) | 2026-12-10 | 2026-11-18.0 |

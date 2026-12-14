@@ -12,7 +12,11 @@ floor_height_m:            # by style kit
 plinth_m: 0.6
 parapet_m: 0.6
 private_house_roof_m: 2.2
+# Districts built in this century: their housing is drawn with the modern kit, never as Soviet panel blocks.
+# kz_astana_nurzhol: the seed list dates its landmarks 2002-2010 (the left bank was laid out after 1998).
+modern_districts: [kz_astana_nurzhol]
 default_levels:            # by style kit, when nothing says how tall a building is
+  modern_housing: 12
   panel5: 5
   panel9: 9
   private_house: 1

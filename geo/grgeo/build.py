@@ -50,6 +50,7 @@ def layers_of(loc, overrides_dir=None):
     """Everything `export.write` needs, computed from the inputs. No file is written."""
     cfg = config.defaults()
     cfg.update(loc.settings or {})
+    cfg['modern'] = loc.id in (cfg.get('modern_districts') or [])
     proj = loc.projection
     radius = loc.ring_radius + 100.0
     skipped = []

@@ -15,6 +15,10 @@ HEIGHT_SOURCES = ('override', 'osm_height', 'osm_levels', 'overture_height', 'ov
 PUBLIC = ('school', 'kindergarten', 'university', 'college', 'hospital', 'public', 'civic', 'government', 'train_station')
 HOUSES = ('house', 'detached', 'semidetached_house', 'bungalow', 'hut', 'cabin', 'residential_house')
 SHOPS = ('retail', 'supermarket', 'kiosk', 'commercial')
+GLASS = ('office', 'commercial', 'hotel')
+HOUSING = ('apartments', 'dormitory', 'residential', 'yes')
+MODERN_FROM_LEVELS = 17      # Soviet housing stops at 16 floors; anything taller is housing of this century
+GLASS_FROM_LEVELS = 6        # a shop this tall is a mall or a business centre
 _NUM = re.compile(r'^\s*(-?\d+(?:[.,]\d+)?)\s*(m|м)?\s*$')
 
 
@@ -29,25 +33,28 @@ def number(text, lo, hi):
     return v if lo <= v <= hi else None
 
 
-def kit_of(tags, area, levels):
+def kit_of(tags, area, levels, modern=False):
     """The style kit (section 8): which family of façade, roof and proportions a building is drawn with."""
     b = tags.get('building') or tags.get('building:part') or 'yes'
     amenity = tags.get('amenity', '')
     if b in PUBLIC or amenity in ('school', 'kindergarten', 'university', 'hospital', 'townhall', 'theatre', 'library', 'community_centre'):
         return 'public_soviet'
-    if b in SHOPS or tags.get('shop'):
-        return 'shop'
-    if b == 'office':
+    if b in GLASS and (b != 'commercial' or (levels or 0) >= GLASS_FROM_LEVELS):
         return 'office'
+    if b in SHOPS or tags.get('shop'):
+        return 'office' if (levels or 0) >= GLASS_FROM_LEVELS else 'shop'
     if b in HOUSES or (b in ('yes', 'residential') and area < 200 and (levels is None or levels <= 2)):
         return 'private_house'
-    if b in ('apartments', 'dormitory', 'residential', 'yes') and levels is not None:
+    if b in HOUSING and levels is not None:
+        # a district built in this century has no panel blocks: its housing from 3 floors up is modern
+        if levels >= MODERN_FROM_LEVELS or (modern and levels >= 3):
+            return 'modern_housing'
         if levels >= 7:
             return 'panel9'
         if levels >= 3:
             return 'panel5'
     if b in ('apartments', 'dormitory'):
-        return 'panel5'
+        return 'modern_housing' if modern else 'panel5'
     return 'generic'
 
 
@@ -114,7 +121,7 @@ def build(raw, overture, cfg, overrides, proj, skipped, radius=None):
             skipped.append({'id': oid, 'reason': 'height=%r is not a usable number; ignored' % tags['height']})
         if 'levels' in ov:
             levels = float(ov['levels'])
-        kit = ov.get('kit') or kit_of(tags, poly.area, levels)
+        kit = ov.get('kit') or kit_of(tags, poly.area, levels, bool(cfg.get('modern')))
         height = source = None
         if 'height' in ov:
             height, source = float(ov['height']), 'override'

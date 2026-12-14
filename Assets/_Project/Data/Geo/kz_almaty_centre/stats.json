@@ -1,8 +1,8 @@
 {
  "buildings": {
   "height_source": {
-   "default": 7083,
-   "neighbours": 2041,
+   "default": 7091,
+   "neighbours": 2033,
    "osm_height": 894,
    "osm_levels": 1903,
    "override": 0,
@@ -19,13 +19,14 @@
    "overture_height": 0
   },
   "kits": {
-   "generic": 2196,
-   "office": 52,
+   "generic": 2178,
+   "modern_housing": 98,
+   "office": 105,
    "panel5": 1066,
-   "panel9": 465,
+   "panel9": 367,
    "private_house": 7714,
    "public_soviet": 160,
-   "shop": 268
+   "shop": 233
   },
   "landmarks": [
    "central_state_museum",

@@ -679,9 +679,17 @@ namespace Ushqyr.EditorTools.Geo
                 // a whole number of bays on every wall, so no window is cut by a corner; a wall too short for a bay shows the pier between windows
                 float bays = Mathf.Round(length / kit.BayM), u0 = 0f, u1 = bays * kit.BayM;
                 if (bays < 1f) { u0 = -0.08f * kit.BayM; u1 = 0.08f * kit.BayM; }
-                mesh.Quad(At(a, wallFrom), At(a, top), At(b, top), At(b, wallFrom),
-                          GeoPalette.WallUv(kit, variant, u0, 0f, height), GeoPalette.WallUv(kit, variant, u0, height, height),
-                          GeoPalette.WallUv(kit, variant, u1, height, height), GeoPalette.WallUv(kit, variant, u1, 0f, height));
+                // a wall higher than its band has floors repeats the floors over the ground floor, however tall it is
+                float band = kit.Floors * kit.FloorM, from = 0f, bandFrom = 0f;
+                while (from < height - 1e-3f)
+                {
+                    float to = Mathf.Min(height, from + band - bandFrom), bandTo = bandFrom + (to - from);
+                    mesh.Quad(At(a, wallFrom + from), At(a, wallFrom + to), At(b, wallFrom + to), At(b, wallFrom + from),
+                              GeoPalette.WallUv(kit, variant, u0, bandFrom, 0f), GeoPalette.WallUv(kit, variant, u0, bandTo, 0f),
+                              GeoPalette.WallUv(kit, variant, u1, bandTo, 0f), GeoPalette.WallUv(kit, variant, u1, bandFrom, 0f));
+                    from = to;
+                    bandFrom = kit.FloorM;
+                }
             }
         }
 

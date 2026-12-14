@@ -333,6 +333,7 @@ namespace Ushqyr.EditorTools.Geo
             ("plate", new Color32(22, 70, 150, 255)),
             ("wall_shop_a", new Color32(206, 200, 190, 255)), ("wall_shop_b", new Color32(188, 180, 170, 255)), ("wall_shop_c", new Color32(214, 206, 186, 255)),
             ("wall_office_a", new Color32(150, 158, 164, 255)), ("wall_office_b", new Color32(96, 100, 106, 255)), ("wall_office_c", new Color32(170, 160, 140, 255)),
+            ("wall_modern_a", new Color32(216, 200, 168, 255)), ("wall_modern_b", new Color32(156, 118, 90, 255)), ("wall_modern_c", new Color32(224, 224, 218, 255)),
         };
 
         /// <summary>A building kit's façade: which swatch family colours its walls, how many floors its band holds, and its measures.</summary>
@@ -351,7 +352,9 @@ namespace Ushqyr.EditorTools.Geo
             new Kit { Name = "private_house", Family = "wall_house", Floors = 2, FloorM = 2.9f, BayM = 3.4f },
             new Kit { Name = "public_soviet", Family = "wall_public", Floors = 5, FloorM = 3.6f, BayM = 3.6f },
             new Kit { Name = "generic", Family = "wall_generic", Floors = 9, FloorM = 3.0f, BayM = 3.2f },
-            new Kit { Name = "office", Family = "wall_office", Floors = 16, FloorM = 3.4f, BayM = 3.0f },
+            // a tall wall repeats the floors over its ground floor (GeoLayers.Walls), so a band need not be as high as a tower
+            new Kit { Name = "office", Family = "wall_office", Floors = 7, FloorM = 3.4f, BayM = 3.0f },
+            new Kit { Name = "modern_housing", Family = "wall_modern", Floors = 9, FloorM = 3.0f, BayM = 3.3f },
             new Kit { Name = "shop", Family = "wall_shop", Floors = 2, FloorM = 4.0f, BayM = 4.0f },
         };
 
@@ -495,6 +498,33 @@ namespace Ushqyr.EditorTools.Geo
                         Box(0f, 0f, 1f, 1f, pane);
                         Box(0f, 0f, 1f, 0.1f, wall);                                             // the floor slab
                         Box(0f, 0f, 0.03f, 1f, wall);                                            // a mullion
+                    }
+                    else if (k.Name == "modern_housing")
+                    {
+                        Color32 seam = Shade(wall, 0.88f), tinted = new Color32(74, 96, 112, 255);
+                        if (f == 0)
+                        {
+                            // shops in the podium: a glazed front under a dark band, a door in the first bay
+                            Color32 podium = Shade(wall, 0.62f);
+                            Box(0f, 0f, 1f, 1f, podium);
+                            if (b == 0) { Box(0.32f, 0f, 0.68f, 0.76f, door); Box(0.49f, 0f, 0.51f, 0.76f, Shade(door, 0.6f)); }
+                            else Window(0.06f, 0.05f, 0.94f, 0.74f, tinted, true);
+                        }
+                        else
+                        {
+                            Box(0f, 0f, 1f, 0.03f, seam);                                        // cassette cladding: a joint at every floor
+                            Box(0f, 0f, 0.012f, 1f, seam);                                       // and every half bay
+                            Box(0.5f, 0f, 0.512f, 1f, seam);
+                            if (b % 2 == 1)
+                            {
+                                // a glazed balcony the full width of the bay, the same on every floor
+                                Window(0.08f, 0.06f, 0.92f, 0.9f, Shade(tinted, 0.9f + (n % 4) * 0.06f), false);
+                                Box(0.08f, 0.06f, 0.92f, 0.34f, Shade(wall, 0.78f));              // its solid lower part
+                                Box(0.36f, 0.34f, 0.37f, 0.9f, frame);
+                                Box(0.64f, 0.34f, 0.65f, 0.9f, frame);
+                            }
+                            else Window(0.22f, 0.26f, 0.78f, 0.84f, glass, false);
+                        }
                     }
                     else if (k.Name == "shop")
                     {

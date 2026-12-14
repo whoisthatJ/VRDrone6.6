@@ -93,6 +93,14 @@ def test_kits():
     assert k({'building': 'yes'}, 90, None) == 'private_house' and k({'building': 'detached'}, 400, 2) == 'private_house'
     assert k({'building': 'school'}, 900, 2) == 'public_soviet' and k({'building': 'yes', 'amenity': 'theatre'}, 900, None) == 'public_soviet'
     assert k({'building': 'yes'}, 900, None) == 'generic' and k({'building': 'retail'}, 300, 1) == 'shop'
+    # glass: offices and hotels, and a shop or commercial building tall enough to be a mall or a business centre
+    assert k({'building': 'office'}, 900, 3) == 'office' and k({'building': 'hotel'}, 900, None) == 'office'
+    assert k({'building': 'commercial'}, 900, 2) == 'shop' and k({'building': 'commercial'}, 900, 12) == 'office'
+    assert k({'building': 'retail'}, 900, 6) == 'office'
+    # modern housing: taller than Soviet housing ever was, or any block of flats in a district built in this century
+    assert k({'building': 'apartments'}, 800, 16) == 'panel9' and k({'building': 'apartments'}, 800, 17) == 'modern_housing'
+    assert k({'building': 'apartments'}, 800, 5, modern=True) == 'modern_housing' and k({'building': 'apartments'}, 800, None, modern=True) == 'modern_housing'
+    assert k({'building': 'yes'}, 90, None, modern=True) == 'private_house' and k({'building': 'school'}, 900, 2, modern=True) == 'public_soviet'
 
 
 def test_a_height_that_is_not_a_number_is_listed():

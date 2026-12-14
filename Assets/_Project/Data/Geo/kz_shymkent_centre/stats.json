@@ -1,8 +1,8 @@
 {
  "buildings": {
   "height_source": {
-   "default": 12876,
-   "neighbours": 2886,
+   "default": 12879,
+   "neighbours": 2883,
    "osm_height": 17,
    "osm_levels": 1081,
    "override": 0,
@@ -19,8 +19,8 @@
    "overture_height": 0
   },
   "kits": {
-   "generic": 3680,
-   "office": 5,
+   "generic": 3678,
+   "office": 7,
    "panel5": 364,
    "panel9": 33,
    "private_house": 12670,
