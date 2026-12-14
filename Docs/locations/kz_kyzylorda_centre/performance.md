@@ -68,3 +68,12 @@ Same flight, editor play mode, same PC. Columns: preset, screen, frames a second
 | Low (shared world) | 1920×1080 | 181 | 119 | 0.71 M (most 1.11 M) | 389 (most 559) | 352 MB | 1625 MB |
 
 These rows were flown while the ground had no material (D-L53, fixed since); the pilot was not flown again after the fix. Almaty was: see its file.
+
+## Lit in play mode again (D-L55)
+
+Every row since D-L53 above was flown with the city drawn unlit: Unity's static batching dropped the packed directions of the meshes in play mode. The generated objects are now left out of static batching; these rows are the same flight with the city lit.
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High (no static batching, lit) | 1920×1080 | 165 | 104 | 0.89 M (most 1.36 M) | 612 (most 953) | 427 MB | 913 MB |
+| Low (no static batching, lit) | 1920×1080 | 179 | 117 | 0.71 M (most 1.11 M) | 452 (most 716) | 318 MB | 914 MB |

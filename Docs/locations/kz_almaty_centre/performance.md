@@ -70,3 +70,13 @@ Same flight, editor play mode, same PC. Columns: preset, screen, frames a second
 | Low (instanced trees, one model) | 1920×1080 | 146 | 102 | 0.89 M (most 1.66 M) | 484 (most 853) | 399 MB | 1933 MB |
 
 The "shared world" rows of the section above were flown while the ground had no material (it was drawn in the error colour); the first two rows here are the same flight with the ground as it should be.
+
+## Lit in play mode again (D-L55)
+
+Every row since D-L53 above was flown with the city drawn unlit: Unity's static batching dropped the packed directions of the meshes in play mode. The generated objects are now left out of static batching; these rows are the same flight with the city lit.
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High (no static batching, lit) | 1920×1080 | 159 | 102 | 1.38 M (most 2.31 M) | 705 (most 1269) | 467 MB | 2130 MB |
+| High (no static batching, lit) | 1920×1080 | 159 | 104 | 1.38 M (most 2.31 M) | 704 (most 1269) | 467 MB | 2130 MB |
+| Low (no static batching, lit) | 1920×1080 | 173 | 113 | 0.90 M (most 1.67 M) | 542 (most 1032) | 357 MB | 2131 MB |

@@ -278,6 +278,14 @@ namespace Ushqyr.EditorTools.Geo
             }
             report.Notes.Sort(StringComparer.Ordinal);
             if (db.Roads.Any(r => r.Tunnel)) report.Notes.Add($"{db.Roads.Count(r => r.Tunnel)} tunnels are not generated");
+            // Everything is already merged per cell, so Unity's own static batching has nothing to add: it would keep a
+            // second copy of every mesh, and it does not carry the byte-sized directions of these meshes (the city
+            // came out unlit in play mode). The other static flags stay.
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                var flags = GameObjectUtility.GetStaticEditorFlags(t.gameObject);
+                if ((flags & StaticEditorFlags.BatchingStatic) != 0) GameObjectUtility.SetStaticEditorFlags(t.gameObject, flags & ~StaticEditorFlags.BatchingStatic);
+            }
             var marker = root.AddComponent<GeoLocationRoot>();
             marker.locationId = db.Id;
             marker.contentHash = db.ContentHash;

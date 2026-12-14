@@ -111,5 +111,13 @@ namespace Ushqyr.Tests.EditMode.Geo
             }
             finally { Object.DestroyImmediate(world); }
         }
+
+        [Test]
+        public void NothingIsLeftToUnitysOwnStaticBatching()
+        {
+            // it does not carry the packed directions of these meshes: the city came out unlit in play mode
+            foreach (var r in prefab.GetComponentsInChildren<MeshRenderer>(true))
+                Assert.AreEqual(0, (int)(GameObjectUtility.GetStaticEditorFlags(r.gameObject) & StaticEditorFlags.BatchingStatic), r.name);
+        }
     }
 }

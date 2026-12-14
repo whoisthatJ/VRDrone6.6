@@ -6624,6 +6624,30 @@ MonoBehaviour:
     m_Localized: Almaty
     m_Metadata:
       m_Items: []
+  - m_Id: 15050246361710592
+    m_Localized: Almaty Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15050246420430848
+    m_Localized: Almaty Pro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15050246420430849
+    m_Localized: Kyzylorda Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15050246424625152
+    m_Localized: Kyzylorda Pro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15050246424625153
+    m_Localized: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15050246424625154
+    m_Localized: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

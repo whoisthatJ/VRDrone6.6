@@ -58,6 +58,8 @@ namespace Ushqyr.EditorTools.Geo
             var track = Track(db, world);
             File.WriteAllText(TrackPath(id), track.ToJson().Replace("\r\n", "\n"));
             AssetDatabase.ImportAsset(TrackPath(id), ImportAssetOptions.ForceSynchronousImport);
+            // and the gate courses that its streets allow (D-L55)
+            LocationCourses.WriteAll(db, world);
         }
 
         /// <summary>
@@ -430,6 +432,20 @@ namespace Ushqyr.EditorTools.Geo
                     Json = AssetDatabase.LoadAssetAtPath<TextAsset>(TrackPath(id)),
                     Preview = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Ushqyr.EditorTools.Builders.CatalogBuilder.PreviewDir}/{TrackId(id)}.png"),
                 });
+                foreach (var kind in LocationCourses.Kinds)
+                {
+                    string course = LocationCourses.TrackPath(id, kind);
+                    if (!File.Exists(course)) continue;
+                    catalog.Tracks.Add(new TrackCatalog.Entry
+                    {
+                        Id = LocationCourses.TrackId(id, kind), Environment = id, Variation = kind.Name, DisplayName = card.NameEn + " " + kind.Name,
+                        Description = kind == LocationCourses.Sprint
+                            ? "A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended."
+                            : "The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.",
+                        Json = AssetDatabase.LoadAssetAtPath<TextAsset>(course),
+                        Preview = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Ushqyr.EditorTools.Builders.CatalogBuilder.PreviewDir}/{TrackId(id)}.png"),
+                    });
+                }
                 catalog.Environments.Add(new TrackCatalog.EnvironmentScene
                 {
                     Environment = id, SceneName = SceneName(id), DisplayName = card.NameEn,
