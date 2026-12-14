@@ -6648,6 +6648,30 @@ MonoBehaviour:
     m_Localized: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
     m_Metadata:
       m_Items: []
+  - m_Id: 15057561592791040
+    m_Localized: Astana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15057561647316992
+    m_Localized: Shymkent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15057561647316993
+    m_Localized: Astana Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15057561647316994
+    m_Localized: Astana Pro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15057561647316995
+    m_Localized: Shymkent Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15057561647316996
+    m_Localized: Shymkent Pro
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

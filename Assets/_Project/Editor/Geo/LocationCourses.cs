@@ -34,7 +34,9 @@ namespace Ushqyr.EditorTools.Geo
         public const float Room = 2.2f;           // nothing solid within this of the line
         public const float OverTops = 7f;         // the line's height over whatever is highest near it, where it climbs
         public const float HopReach = 9f, HopOver = 4f;      // a hop clears what is within 9 m of the line by 4 m (a narrower hop was tried: its ramps met more)
+        public const float Steepest = 0.5f;       // the line climbs or drops at most 1 m in 2
         public const float GateEvery = 115f;
+        public const float Beyond = 150f;         // how far outside a narrow Core its side streets may be followed
         public const float MinStreet = 5f;      // a narrower street is not flown along
 
         /// <summary>Why each loop tried by the last <see cref="Build"/> was not taken.</summary>
@@ -75,22 +77,45 @@ namespace Ushqyr.EditorTools.Geo
             float want = Mathf.Min(kind.Length, kind.Sides * side);
             Vector2 centre = LocationFlight.Centroid(db.Core);
             // every loop the streets give round a few centres, at several sizes; the one nearest the wanted length that is clear
-            var found = Loops(graph, centre, side);
-            foreach (var loop in found.Where(l => l.length >= want * 0.6f && l.length <= want * 1.4f).OrderBy(l => Mathf.Abs(l.length - want)).ThenBy(l => l.order).Take(24))
+            // first round the middle of the Core; if that gives nothing (a long, narrow Core has no middle to go round), round every part of it
+            for (int round = 0; round < 2; round++)
             {
-                var track = Course(db, air, kind, Knots(loop.points));
-                if (track != null) return track;
+                if (round == 1) graph = new Streets(db, Beyond);
+                var found = Loops(graph, round == 0 ? Middle(centre, side) : Everywhere(db, side), side);
+                foreach (var loop in found.Where(l => l.length >= want * 0.6f && l.length <= want * 1.4f).OrderBy(l => Mathf.Abs(l.length - want)).ThenBy(l => l.order).Take(24))
+                {
+                    var track = Course(db, air, kind, Knots(loop.points));
+                    if (track != null) return track;
+                }
             }
             return null;
         }
 
+        /// <summary>The Core's centre and four places a little off it.</summary>
+        public static Vector2[] Middle(Vector2 centre, float side)
+        {
+            float shift = side * 0.15f;
+            return new[] { centre, centre + new Vector2(shift, 0f), centre - new Vector2(shift, 0f), centre + new Vector2(0f, shift), centre - new Vector2(0f, shift) };
+        }
+
+        /// <summary>Places all over the Core, a fifth of its side apart.</summary>
+        public static Vector2[] Everywhere(Geodatabase db, float side)
+        {
+            var places = new List<Vector2>();
+            float step = side * 0.2f;
+            float west = db.Core.Min(p => p.x), east = db.Core.Max(p => p.x), south = db.Core.Min(p => p.y), north = db.Core.Max(p => p.y);
+            for (float z = south + step / 2f; z < north; z += step)
+                for (float x = west + step / 2f; x < east; x += step)
+                    if (db.InCore(new Vector2(x, z))) places.Add(new Vector2(x, z));
+            return places.ToArray();
+        }
+
         /// <summary>The closed ways along the streets that the search finds, each once, with its length.</summary>
-        public static List<(List<Vector2> points, float length, int order)> Loops(Streets graph, Vector2 centre, float side)
+        public static List<(List<Vector2> points, float length, int order)> Loops(Streets graph, Vector2[] centres, float side)
         {
             var found = new List<(List<Vector2> points, float length, int order)>();
             var lengths = new HashSet<int>();
-            float shift = side * 0.15f;
-            foreach (var from in new[] { centre, centre + new Vector2(shift, 0f), centre - new Vector2(shift, 0f), centre + new Vector2(0f, shift), centre - new Vector2(0f, shift) })
+            foreach (var from in centres)
                 for (float radius = side * 0.1f; radius <= side * 0.46f; radius += side * 0.03f)
                     foreach (int stops in new[] { 4, 5, 6 })
                         for (int turn = 0; turn < 4; turn++)
@@ -167,11 +192,18 @@ namespace Ushqyr.EditorTools.Geo
                 r.CorridorWidth = 5f;
                 r.FlightHeight = 1.8f;
                 r.GroundHeight = Mathf.Floor(ground.Min()) - 1f;          // gates hang 1.8 m under the line wherever it is
+                var height = new float[n];
                 for (int i = 0; i < n; i++)
-                {
-                    float y = level[i] == 2 ? air.Top(flat[i], 25f) + OverTops : level[i] == 1 ? air.Top(flat[i], HopReach) + HopOver : ground[i] + Low;
-                    r.Knots.Add(new RouteKnot { Position = new Vector3(flat[i].x, Mathf.Round(y * 10f) / 10f, flat[i].y) });
-                }
+                    height[i] = level[i] == 2 ? air.Top(flat[i], 25f) + OverTops : level[i] == 1 ? air.Top(flat[i], HopReach) + HopOver : ground[i] + Low;
+                // no wall of a climb: the knots before and after something tall rise towards it (only ever upwards, so nothing cleared is lost)
+                for (int sweep = 0; sweep < 4; sweep++)
+                    for (int i = 0; i < 2 * n; i++)
+                    {
+                        int a = i % n, forward = (a + 1) % n, back = (a + n - 1) % n;
+                        height[a] = Mathf.Max(height[a], height[forward] - Steepest * Vector2.Distance(flat[a], flat[forward]), height[back] - Steepest * Vector2.Distance(flat[a], flat[back]));
+                    }
+                for (int i = 0; i < n; i++)
+                    r.Knots.Add(new RouteKnot { Position = new Vector3(flat[i].x, Mathf.Round(height[i] * 10f) / 10f, flat[i].y) });
                 route = new TrackRoute(r);
                 bool blocked = false;
                 var was = (int[])level.Clone();
@@ -314,8 +346,18 @@ namespace Ushqyr.EditorTools.Geo
             /// <summary>Why the last <see cref="Loop"/> gave nothing.</summary>
             public string Why = "";
 
-            public Streets(Geodatabase db)
+            /// <param name="beyond">How far outside the Core a street may still be used (a narrow Core's side streets leave it at once).</param>
+            public Streets(Geodatabase db, float beyond = 0f)
             {
+                bool Inside(Vector2 p)
+                {
+                    if (db.InCore(p)) return true;
+                    if (beyond <= 0f) return false;
+                    for (int k = 0; k < 8; k++)
+                        if (db.InCore(p + beyond * new Vector2(Mathf.Cos(k * Mathf.PI / 4f), Mathf.Sin(k * Mathf.PI / 4f)))) return true;
+                    return false;
+                }
+
                 foreach (var road in db.Roads.OrderBy(r => r.Id, StringComparer.Ordinal))
                 {
                     if (road.Tunnel || road.Bridge || road.Width < MinStreet || road.Centre.Length < 2) continue;
@@ -323,7 +365,7 @@ namespace Ushqyr.EditorTools.Geo
                     foreach (var c in road.Centre)
                     {
                         var p = new Vector2(c.x, c.z);
-                        if (!db.InCore(p)) { last = -1; continue; }
+                        if (!Inside(p)) { last = -1; continue; }
                         var key = (Mathf.RoundToInt(p.x * 2f), Mathf.RoundToInt(p.y * 2f));
                         if (!index.TryGetValue(key, out int node))
                         {

@@ -6645,6 +6645,30 @@ MonoBehaviour:
     m_Key: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
     m_Metadata:
       m_Items: []
+  - m_Id: 15057561592791040
+    m_Key: Astana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15057561647316992
+    m_Key: Shymkent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15057561647316993
+    m_Key: Astana Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15057561647316994
+    m_Key: Astana Pro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15057561647316995
+    m_Key: Shymkent Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15057561647316996
+    m_Key: Shymkent Pro
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

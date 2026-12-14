@@ -130,6 +130,31 @@ namespace Ushqyr.Tests.EditMode.Geo
         }
 
         [Test]
+        public void TheLineNeverClimbsLikeAWall()
+        {
+            var db = Town();
+            // a tower beside a street: the Pro's high stretches go over whatever is near
+            var tower = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            made.Add(tower);
+            tower.transform.position = new Vector3(-150f + 18f, 60f, 60f);
+            tower.transform.localScale = new Vector3(20f, 120f, 20f);
+            var other = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            made.Add(other);
+            other.transform.position = new Vector3(150f - 18f, 60f, -60f);
+            other.transform.localScale = new Vector3(20f, 120f, 20f);
+            Physics.SyncTransforms();
+            var track = LocationCourses.Build(db, null, LocationCourses.Pro);
+            Assert.IsNotNull(track, string.Join("; ", LocationCourses.Refused));
+            var knots = track.Route.Knots;
+            for (int i = 0; i < knots.Count; i++)
+            {
+                Vector3 a = knots[i].Position, b = knots[(i + 1) % knots.Count].Position;
+                float run = Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+                Assert.LessOrEqual(Mathf.Abs(a.y - b.y), LocationCourses.Steepest * run + 0.2f, $"between knots {i} and {i + 1}");
+            }
+        }
+
+        [Test]
         public void TheSameTownGivesTheSameCourse()
         {
             string first = LocationCourses.Build(Town(), null, LocationCourses.Pro).ToJson();
