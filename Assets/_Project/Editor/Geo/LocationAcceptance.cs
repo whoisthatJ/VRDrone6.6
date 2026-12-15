@@ -113,20 +113,26 @@ namespace Ushqyr.EditorTools.Geo
             var texts = new HashSet<string>((labels?.plates ?? new GeoLabels.Plate[0]).Select(p => p.text));
             int named = 0, said = 0;
             var silent = new List<string>();
+            var scraps = new List<string>();
             foreach (var r in db.Roads)
             {
                 if (r.Name == null || r.Tunnel || r.Level > 0 || StreetLayer.IsWalk(r.Class) || !r.Centre.Any(c => InCore(c.x, c.z))) continue;
                 string[] lines = GeoNames.PlateLines(r.Name);
                 if (lines.Length == 0) continue;
+                bool onAPlate = texts.Contains(string.Join("\n", lines));
+                float metres = 0;
+                for (int i = 1; i < r.Centre.Length; i++) metres += Vector2.Distance(new Vector2(r.Centre[i].x, r.Centre[i].z), new Vector2(r.Centre[i - 1].x, r.Centre[i - 1].z));
+                if (!onAPlate && metres < NamesLayer.ShortestM) { scraps.Add(r.Id); continue; }
                 named++;
-                if (texts.Contains(string.Join("\n", lines))) said++; else silent.Add(r.Id);
+                if (onAPlate) said++; else silent.Add(r.Id);
             }
             int labelled = labels == null ? 0 : labels.entries.Length;
             result.Rows.Add(new Row
             {
                 Number = 5, Test = "Streets: names", Pass = said == named && labelled == db.Labels.Count,
                 Measured = $"{said} of {named} named streets of the Core have a plate with the snapshot's Kazakh and Russian name; {labelled} of {db.Labels.Count} map labels are exported"
-                           + (silent.Count > 0 ? "; without a plate: " + string.Join(", ", silent.Take(10)) : ""),
+                           + (silent.Count > 0 ? "; without a plate: " + string.Join(", ", silent.Take(10)) : "")
+                           + (scraps.Count > 0 ? $"; not counted: {scraps.Count} named pieces shorter than {F(NamesLayer.ShortestM, "0")} m inside junctions, which get no post ({string.Join(", ", scraps.Take(10))})" : ""),
             });
 
             // 6: building outlines present within 1 m (every corner of the outline has a wall corner within 1 m)

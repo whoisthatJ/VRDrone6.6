@@ -60,6 +60,8 @@ namespace Ushqyr.EditorTools.Geo
         public const string FontSource = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
         public const float BoardWidth = 1.7f, BoardHeight = 0.46f, BoardAt = 2.9f, TextWidth = 1.58f, TextHeight = 0.38f;
         public const float ReadableTo = 250f;     // the lettering is not drawn from further away than this; the boards from twice as far
+        /// <summary>A named piece shorter than this is a scrap inside a junction: a post there would stand on the crossing street.</summary>
+        public const float ShortestM = 12f;
         public LocationLayers Layer => LocationLayers.Names;
 
         public static TMP_FontAsset Font() => AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
@@ -120,7 +122,7 @@ namespace Ushqyr.EditorTools.Geo
                 if (lines.Length == 0) continue;
                 float length = 0;
                 for (int i = 1; i < r.Centre.Length; i++) length += Flat(r.Centre[i] - r.Centre[i - 1]).magnitude;
-                if (length < 12f) continue;
+                if (length < ShortestM) continue;
                 for (int end = 0; end < 2; end++)
                 {
                     // a little way in from the end, on the right of someone entering the street there

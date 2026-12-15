@@ -257,7 +257,7 @@ Unity tests: 646 pass. Python tests: 91 pass.
 Unity tests: 659 pass. Python tests: 99 pass.
 
 ## Locations L7 and L8 so far (2026-12-16)
-- **Scenarios (D-L64)**: all 10 lay out and validate in all 13 places with 3 seeds (390 of 390).
+- **Scenarios (D-L64)**: all 10 lay out and validate in all 13 places with 3 seeds (390 of 390); one seed of each was flown: 130 of 130 passed (`Docs/locations/SCENARIO_FLIGHTS.md`).
 - **MAVLink (D-L65)** gives a generated place its own latitude, longitude and height. QGroundControl has not been tried.
 - **Maps (D-L66, D-L67)**: street names on the pilot's map and in the scenario editor; a map of Kazakhstan with 13 pins in the menu (`PlacesMap`, `MenuController.Places.cs`). "Choose track" now has pages.
 - **Content packs (D-L68)**: `LocationPacks` (runtime), `LocationPackBuilder` (editor), components in `Tools/Installer/UshqyrEdu.iss`. Tried in the editor and with a dummy installer; no real build yet.
@@ -265,4 +265,4 @@ Unity tests: 659 pass. Python tests: 99 pass.
 - **Waits for people**: confirmation of the places, landmark rights, local reviewers, a climate source, no-fly zones, a build and a school PC, QGroundControl.
 - **Not met**: the slowest 1% of frames in some cities; landmarks; recognition.
 
-Unity tests: 668 pass. Python tests: 106 pass.
+Unity tests: 669 pass. Python tests: 106 pass.

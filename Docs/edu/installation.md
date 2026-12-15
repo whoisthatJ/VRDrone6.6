@@ -3,13 +3,14 @@
 For whoever looks after the school's PCs. Nothing here needs the internet.
 
 ## What is installed
-One installer, `Ushqyr_Edu_Setup_<version>.exe` (about 430 MB), with three parts:
+One installer, `Ushqyr_Edu_Setup_<version>.exe` (about 430 MB without the real places), with four parts:
 
 | Part | What it is | Size |
 |---|---|---|
 | The simulator | A student's seat and the teacher's console are the same program; the licence says which PC may open the console | about 0.7 GB |
 | Programming tools | Python 3.11 with numpy and pymavlink, for students' programs. Without it the Programming pages still open, but a program cannot be run | about 120 MB |
 | Video export | ffmpeg, for saving a replay as a video | about 130 MB |
+| Real places of Kazakhstan | ten cities and three natural places, each chosen on its own; with any of them a shared pack | Kyzylorda about 90 MB, the shared pack about 40 MB (trial packs; the others are not measured yet) |
 
 The program goes to `C:\Program Files\Ushqyr` (all users) or to the user's own programs folder (one user, no
 administrator needed). **Class data** (students, results, replays), settings and the licence are kept apart from the
@@ -26,6 +27,9 @@ Ushqyr_Edu_Setup_1.6.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS ^
     /LICENCE="\\server\share\room12.ushqyr-licences" /LOG="C:\Temp\ushqyr-install.log"
 ```
 - `/COMPONENTS`: `seat` is always installed; leave `programming` or `video` out to save space.
+  Real places: add `places` for all, or single ones, for example `places\almaty_centre,places\nature_burabay`
+  (the names are in `Tools/Installer/UshqyrEdu.iss`). The simulator's menu shows only the places that are installed. They
+  are in the installer only when the school build has written their packs.
 - `/TASKS`: `firewall` adds one rule (below); `desktopicon` puts an icon on the desktop.
 - `/LICENCE`: a licence file, or the bundle for the whole room; it is copied beside the program and each PC takes
   its own licence from it at its first start. See `licence.md`.

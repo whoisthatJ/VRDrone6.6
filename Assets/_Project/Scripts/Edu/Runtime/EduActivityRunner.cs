@@ -155,6 +155,26 @@ namespace Ushqyr.Edu
             return runner;
         }
 
+        /// <summary>
+        /// Whether a drone that lies still with its motors off has landed. The venues are flat, so there it is its height
+        /// over the start that counts. A real place has slopes: a drone may come to rest well above the start or with its
+        /// body high over the ground on one side, so there the ground under it counts too. NaN: no such ground.
+        /// </summary>
+        public static bool IsDown(float overStart, float overGround) => overStart < 0.4f || overGround < 1f;
+
+        private bool RealPlace
+        {
+            get
+            {
+                if (_realPlace == null) _realPlace = FindAnyObjectByType<Ushqyr.Geo.GeoLocationRoot>() != null;
+                return _realPlace.Value;
+            }
+        }
+        private bool? _realPlace;
+
+        private static float OverGround(Vector3 p) =>
+            Physics.Raycast(p + Vector3.up * 0.05f, Vector3.down, out RaycastHit hit, 5f, ~0, QueryTriggerInteraction.Ignore) ? p.y - hit.point.y : float.NaN;
+
         private void Prepare()
         {
             ActivitySetup setup = Activity.Setup;
@@ -517,7 +537,8 @@ namespace Ushqyr.Edu
             ref readonly QuadState s = ref _vehicle.State;
             float height = s.Position.y - _frame.Y;
             _highest = Mathf.Max(_highest, height);
-            bool down = !s.Armed && height < 0.4f && s.Velocity.Magnitude < 0.3f;
+            bool still = !s.Armed && s.Velocity.Magnitude < 0.3f;
+            bool down = still && IsDown(height, still && height >= 0.4f && RealPlace ? OverGround(_vehicle.transform.position) : float.NaN);
             _groundedFor = down ? _groundedFor + Time.deltaTime : 0f;
             string left = Activity.TimeLimit > 0 ? EduUi.Clock(Mathf.Max(0f, (float)Activity.TimeLimit - _clock)) : EduUi.Clock(_clock);
             if (_timer != null) _timer.text = L.T(Activity.Title) + "     " + left + "     " + L.T("Enter: finish");

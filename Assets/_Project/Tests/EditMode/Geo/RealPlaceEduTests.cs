@@ -99,5 +99,15 @@ namespace Ushqyr.Tests.EditMode.Geo
             var (east, north) = map.ToLocal(lat, lon);
             return new Vector2((float)east, (float)north);
         }
+
+        [Test]
+        public void A_Drone_At_Rest_On_A_Slope_Has_Landed()
+        {
+            Assert.IsTrue(Ushqyr.Edu.EduActivityRunner.IsDown(0.1f, float.NaN), "on a flat venue");
+            Assert.IsFalse(Ushqyr.Edu.EduActivityRunner.IsDown(3f, float.NaN), "on a roof of a venue, as before");
+            Assert.IsTrue(Ushqyr.Edu.EduActivityRunner.IsDown(0.55f, 0.56f), "Ile-Alatau, parcel run, seed 1: it waited for the time limit here");
+            Assert.IsTrue(Ushqyr.Edu.EduActivityRunner.IsDown(12f, 0.3f), "uphill from the start");
+            Assert.IsFalse(Ushqyr.Edu.EduActivityRunner.IsDown(12f, 4f), "in the air");
+        }
     }
 }
