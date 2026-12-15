@@ -1,0 +1,96 @@
+{
+    "Version": 1,
+    "Id": "free-kz_nature_ile_alatau",
+    "Name": "kz_nature_ile_alatau",
+    "Author": "Ushqyr",
+    "Environment": "kz_nature_ile_alatau",
+    "Laps": 1,
+    "Spawn": {
+        "Position": {
+            "x": 0.0,
+            "y": 0.09000000357627869,
+            "z": 24.0
+        },
+        "Yaw": 180.0,
+        "Name": "Centre"
+    },
+    "Gates": [],
+    "Props": [],
+    "Route": {
+        "Knots": [],
+        "Closed": true,
+        "CorridorWidth": 4.0,
+        "OuterLineGap": 0.3499999940395355,
+        "FlightHeight": 1.5,
+        "GroundHeight": 0.0,
+        "FinishObstacle": -1,
+        "Obstacles": [],
+        "AirCourse": false
+    },
+    "FreeFlight": true,
+    "ExtraSpawns": [
+        {
+            "Position": {
+                "x": -184.19000244140625,
+                "y": -0.49000000953674316,
+                "z": 452.3900146484375
+            },
+            "Yaw": 0.0,
+            "Name": "Rooftop"
+        },
+        {
+            "Position": {
+                "x": -62.0,
+                "y": 14.90999984741211,
+                "z": 171.0
+            },
+            "Yaw": 180.0,
+            "Name": "Landmark view"
+        },
+        {
+            "Position": {
+                "x": -20.0,
+                "y": -0.07999999821186066,
+                "z": 24.0
+            },
+            "Yaw": 180.0,
+            "Name": "Shore"
+        },
+        {
+            "Position": {
+                "x": -905.0,
+                "y": 356.5299987792969,
+                "z": -771.0
+            },
+            "Yaw": 49.0,
+            "Name": "High ground"
+        },
+        {
+            "Position": {
+                "x": 74.0,
+                "y": -134.35000610351563,
+                "z": 896.0
+            },
+            "Yaw": 22.0,
+            "Name": "Valley floor"
+        },
+        {
+            "Position": {
+                "x": -387.6300048828125,
+                "y": 40.220001220703125,
+                "z": 395.1099853515625
+            },
+            "Yaw": 349.0,
+            "Name": "Road"
+        },
+        {
+            "Position": {
+                "x": 0.0,
+                "y": 119.94000244140625,
+                "z": 24.0
+            },
+            "Yaw": 0.0,
+            "Name": "Overview"
+        }
+    ]
+}

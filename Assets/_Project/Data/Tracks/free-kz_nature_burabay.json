@@ -1,0 +1,87 @@
+{
+    "Version": 1,
+    "Id": "free-kz_nature_burabay",
+    "Name": "kz_nature_burabay",
+    "Author": "Ushqyr",
+    "Environment": "kz_nature_burabay",
+    "Laps": 1,
+    "Spawn": {
+        "Position": {
+            "x": 16.0,
+            "y": -0.6000000238418579,
+            "z": 0.0
+        },
+        "Yaw": 112.0,
+        "Name": "Centre"
+    },
+    "Gates": [],
+    "Props": [],
+    "Route": {
+        "Knots": [],
+        "Closed": true,
+        "CorridorWidth": 4.0,
+        "OuterLineGap": 0.3499999940395355,
+        "FlightHeight": 1.5,
+        "GroundHeight": 0.0,
+        "FinishObstacle": -1,
+        "Obstacles": [],
+        "AirCourse": false
+    },
+    "FreeFlight": true,
+    "ExtraSpawns": [
+        {
+            "Position": {
+                "x": 273.0899963378906,
+                "y": 24.329999923706055,
+                "z": 399.1300048828125
+            },
+            "Yaw": 158.0,
+            "Name": "Rooftop"
+        },
+        {
+            "Position": {
+                "x": -255.0,
+                "y": 110.79000091552734,
+                "z": -50.0
+            },
+            "Yaw": 270.0,
+            "Name": "Landmark view"
+        },
+        {
+            "Position": {
+                "x": -150.0,
+                "y": -1.4199999570846558,
+                "z": 702.0
+            },
+            "Yaw": 26.0,
+            "Name": "Shore"
+        },
+        {
+            "Position": {
+                "x": -901.0,
+                "y": 237.14999389648438,
+                "z": 374.0
+            },
+            "Yaw": 113.0,
+            "Name": "High ground"
+        },
+        {
+            "Position": {
+                "x": -704.0,
+                "y": -9.199999809265137,
+                "z": 895.0
+            },
+            "Yaw": 0.0,
+            "Name": "Valley floor"
+        },
+        {
+            "Position": {
+                "x": 16.0,
+                "y": 119.25,
+                "z": 0.0
+            },
+            "Yaw": 0.0,
+            "Name": "Overview"
+        }
+    ]
+}

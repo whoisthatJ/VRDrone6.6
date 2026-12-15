@@ -245,3 +245,13 @@ Unity tests: 630 pass. Python tests: 81 pass.
 - **Not done for L5:** Aktau's cliffs (steepened slopes only, D-L59), landmarks (rights), the §13 acceptance run, a look by locals.
 
 Unity tests: 646 pass. Python tests: 91 pass.
+
+## Locations L6 so far (2026-12-16)
+- **Three natural places (D-L60 to D-L63)**: Ile-Alatau (Big Almaty Lake), Burabay and Charyn Canyon have committed geodatabases, generate, and have free flight. No gate courses. The customer has not confirmed them.
+- The nature step is `geo/grgeo/nature.py` (numbers in `defaults.yaml` under `nature:`); rocks are made by `Editor/Geo/GeoRocks.cs`; two rock surfaces come from `Tools/Textures/make_rock.py`. `grgeo check` refuses ground more than 3 m RMS from the elevation model (0.70 / 1.50 / 2.82 m).
+- Two Inspired formations in each place (`geo/landmarks/kz_nature_*`).
+- **Thin air** applies in every generated place and was measured in play mode: at Ile-Alatau hover throttle 0.305 against 0.264 at sea level.
+- High in editor play mode: Ile-Alatau 161-172 fps (slowest 1% 98-101), Burabay 168-174 (94-114), Charyn 179 (113).
+- **Not done for L6:** the §13 acceptance run, a look by locals, the Kazakh texts' native review, the rights rows for natural features, the other presets.
+
+Unity tests: 659 pass. Python tests: 99 pass.

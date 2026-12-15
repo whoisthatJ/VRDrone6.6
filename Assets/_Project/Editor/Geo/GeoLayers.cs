@@ -110,7 +110,11 @@ namespace Ushqyr.EditorTools.Geo
                                                               Mathf.Lerp(h.Sample(x0 + i * cw, z0 + (j + 1) * cd), h.Sample(x0 + (i + 1) * cw, z0 + (j + 1) * cd), u), v);
                                     over = Mathf.Max(over, coarse - h.Sample(x, z));
                                 }
-                            var far = Lattice(wide, over * 1.15f + 0.1f);
+                            // only the inner points sink, so on broken ground a deep sink would show every chunk as a tray with a rim;
+                            // a natural place has next to nothing standing on it that such ground could cover
+                            float sunk = over * 1.15f + 0.1f;
+                            if (db.Kind == "nature") sunk = Mathf.Min(sunk, 0.4f);
+                            var far = Lattice(wide, sunk);
                             var stand = BuildContext.AddObject(go.transform, chunkName + "_far", far, material, false);
                             BuildContext.NoShadow(stand);
                             GeoMeshBuilder.SmoothNormals(stand.GetComponent<MeshFilter>().sharedMesh);
@@ -175,7 +179,9 @@ namespace Ushqyr.EditorTools.Geo
             {
                 var f = db.HeightFar;
                 float half = f.Width * f.Step / 2f;
-                Zone("Far", f, null, f.Step * 4f, new Rect(-half, -half, 2 * half, 2 * half), new Rect(-limit + f.Step * 4f, -limit + f.Step * 4f, 2 * limit - f.Step * 8f, 2 * limit - f.Step * 8f), 0f,
+                // mountains are the view of a natural place: their skyline gets twice the points and the colours of rock and snow
+                float farStep = f.Step * (db.SurfaceFar != null ? 2f : 4f);
+                Zone("Far", f, db.SurfaceFar, farStep, new Rect(-half, -half, 2 * half, 2 * half), new Rect(-limit + f.Step * 4f, -limit + f.Step * 4f, 2 * limit - f.Step * 8f, 2 * limit - f.Step * 8f), 0f,
                      db.HeightRing, ringRect);
             }
             report.Features = report.Objects;
@@ -216,10 +222,13 @@ namespace Ushqyr.EditorTools.Geo
             return new Rect(x0, z0, Mathf.Max(0, x1 - x0), Mathf.Max(0, z1 - z0));
         }
 
+        /// <summary>Scree is ground only: it has no swatch in the palette that the meshes share.</summary>
+        private static Color32 ClassColour(string entry) => entry == "scree" ? new Color32(142, 139, 133, 255) : entry == "cliff" ? GeoPalette.Colour("rock_granite") : GeoPalette.Colour(entry);
+
         /// <summary>The surface classes as colours: one pixel per raster cell, the south row first.</summary>
         public static Texture2D SurfaceTexture(Geodatabase db, Geodatabase.SurfaceRaster s, string name)
         {
-            var colours = db.SurfaceClasses.Select(GeoPalette.Colour).ToArray();
+            var colours = db.SurfaceClasses.Select(c => ClassColour(db.LookOf(c))).ToArray();
             var px = new Color32[s.Width * s.Height];
             for (int row = 0; row < s.Height; row++)
             {
@@ -239,7 +248,7 @@ namespace Ushqyr.EditorTools.Geo
         /// <summary>The kind of surface of every cell of a surface raster, for the city shader: the same cells as <see cref="SurfaceTexture"/>.</summary>
         public static Texture2D SurfaceKinds(Geodatabase db, Geodatabase.SurfaceRaster s, string name)
         {
-            var kinds = db.SurfaceClasses.Select(c => (byte)GeoCityLook.LayerOf(c)).ToArray();
+            var kinds = db.SurfaceClasses.Select(c => (byte)GeoCityLook.LayerOf(db.LookOf(c))).ToArray();
             var px = new byte[s.Width * s.Height];
             for (int row = 0; row < s.Height; row++)
             {
@@ -265,7 +274,7 @@ namespace Ushqyr.EditorTools.Geo
         public void Generate(BuildContext ctx, LayerReport report)
         {
             var db = ctx.Db;
-            Vector2 uv = GeoPalette.Uv("water");
+            Vector2 uv = GeoPalette.Uv(db.LookOf("water"));
             foreach (var w in db.Waters)
             {
                 if (w.Outer != null)
@@ -824,14 +833,15 @@ namespace Ushqyr.EditorTools.Geo
             Vector2 trunk = GeoPalette.Uv("trunk");
             foreach (var t in ctx.Db.Trees)
             {
-                if (!ctx.InReach(t.Position.x, t.Position.y)) continue;
+                if (!ctx.InReach(t.Position.x, t.Position.y) || t.Species == "bush") continue;
                 var b = ctx.Chunk(t.Position.x, t.Position.y);
                 var simple = ctx.ChunkFar(t.Position.x, t.Position.y);
                 float h = Mathf.Clamp(t.Height, 2f, 45f), crown = Mathf.Clamp(t.Crown, 1.5f, 14f);
                 var foot = new Vector3(t.Position.x, ctx.GroundY(t.Position.x, t.Position.y) - 0.1f, t.Position.y);
                 float turn = BuildingLayer.Pick(t.Position.x.ToString("F2") + t.Position.y.ToString("F2"), 360) * Mathf.Deg2Rad;
                 bool pine = t.Species == "pine" || t.Species == "spruce" || t.Species == "fir";
-                float bare = pine ? 0.25f * h : t.Species == "poplar" ? 0.18f * h : 0.35f * h;
+                // a pine carries its crown high on a bare stem; a spruce is clothed almost to the ground
+                float bare = t.Species == "pine" ? (ctx.Db.Kind == "nature" ? 0.45f : 0.25f) * h : pine ? (ctx.Db.Kind == "nature" ? 0.08f : 0.25f) * h : t.Species == "poplar" ? 0.18f * h : 0.35f * h;
                 // over the Core a tree is seen from beside and below; outside it only from afar, and gets half the triangles
                 bool near = ctx.OverCore(t.Position.x, t.Position.y);
                 var cg = ctx.Db.HeightCore;
@@ -845,12 +855,12 @@ namespace Ushqyr.EditorTools.Geo
                 if (pine)
                 {
                     // tiers of boughs, each a cone over the one below
-                    int tiers = near ? 3 : 1;
+                    int tiers = near ? (t.Species == "spruce" ? 4 : 3) : 1;
                     float span = h - bare;
                     for (int k = 0; k < tiers; k++)
                     {
                         float y0 = span * k / (tiers + 0.6f), y1 = k == tiers - 1 ? span : span * (k + 1.7f) / (tiers + 0.6f);
-                        Cone(b, from + Vector3.up * y0, crown * 0.5f * (1f - 0.22f * k), 0.05f, y1 - y0, around, turn + k, leaf, true);
+                        Cone(b, from + Vector3.up * y0, crown * 0.5f * (1f - 0.66f * k / tiers), 0.05f, y1 - y0, around, turn + k, leaf, true);
                     }
                     Cone(simple, from, crown * 0.5f, 0.05f, span, 4, turn, leaf, true);
                 }
@@ -874,6 +884,19 @@ namespace Ushqyr.EditorTools.Geo
                 report.Features++;
             }
             ctx.Flush("Vegetation", report, GeoPalette.Material(), false, ctx.Options.TreesSeenTo, true, ctx.Options.TreesFarBeyond);
+            if (!ctx.Db.Trees.Any(t => t.Species == "bush")) return;
+            string trees = report.MeshHash;
+            foreach (var t in ctx.Db.Trees)
+            {
+                if (t.Species != "bush" || !ctx.InReach(t.Position.x, t.Position.y)) continue;
+                float turn = BuildingLayer.Pick(t.Position.x.ToString("F2") + t.Position.y.ToString("F2"), 360) * Mathf.Deg2Rad;
+                int seed = BuildingLayer.Pick(t.Position.y.ToString("F2") + t.Position.x.ToString("F2"), 100000);
+                var at = new Vector3(t.Position.x, ctx.GroundY(t.Position.x, t.Position.y) + t.Height * 0.3f, t.Position.y);
+                Lump(ctx.Chunk(at.x, at.z), at, t.Crown * 0.5f, t.Height * 0.7f, 6, 3, turn, seed, GeoPalette.Uv("leaf_elm"));
+                report.Features++;
+            }
+            ctx.Flush("Bushes", report, GeoPalette.Material(), false, 350f);
+            report.MeshHash = trees + report.MeshHash;
         }
 
         /// <summary>

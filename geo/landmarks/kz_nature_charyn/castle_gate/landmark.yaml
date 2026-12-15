@@ -1,0 +1,8 @@
+# Two bedded sandstone walls with a fallen block across them: a gate 9 m wide to fly through.
+# INSPIRED: our own shape, not a survey or a copy (Docs/locations/RIGHTS_REGISTER.md: natural, decision open). Kazakh name: needs native review.
+name: {kk: "Қамал қақпасы", ru: "Скальные ворота", en: "Rock gate of the Valley of Castles"}
+tier: A
+route: scripted
+mode: inspired
+height_m: 22.0
+anchor: {lat: 43.35297, lon: 79.0712917, heading: 120}

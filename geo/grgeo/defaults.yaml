@@ -82,3 +82,69 @@ trees:
   species: [poplar, elm, ash, birch]
 lamp_spacing_m: 30
 cell_m: 200
+# Natural places (plan section 10): what is added to 30 m heights and 10 m land cover, by rule. Own choices, not surveys.
+nature:
+  common:
+    calm_m: [4, 30]          # no added relief nearer than this to water, a street or a building; all of it from here on
+    soft_m: 1.2              # height of the unevenness of soil
+    rock_m: 4.0              # of broken rock, on ground steeper than
+    rock_deg: [30, 45]
+    rock_wave_m: 34
+    flute_m: 0               # how deep a soft wall is cut into buttresses
+    gully_m: 0.9
+    steepen: 1.0             # 1 = the model's slopes as they are
+    steepen_reach_m: 30
+    strata_m: 0              # thickness of the beds of rock; 0 = none
+    scree_deg: 29
+    scree_cover: 0.1         # -1 = everywhere steep enough, 1 = nowhere
+    cliff_deg: 42
+    snow_line_m: 0           # metres above sea level; 0 = no snow
+    far: [[0, grass]]        # the wide view's ground from each height up
+    river_m: {river: 12, canal: 6, stream: 2, ditch: 1, drain: 1}
+    species: [[birch, 1.0]]
+    bush_spacing_m: 9
+    bush_height_m: [0.5, 1.6]
+    bush_share: {20: 0.6, 30: 0.08, 60: 0.05}     # by land-cover code: shrub, grass, bare
+    rock_kind: slab
+    rock_spacing_m: 9
+    rock_cover: 0.45
+    rock_size_m: [0.7, 7]
+    tower_spacing_m: 0
+    tower_spur_m: 5
+    tower_size_m: [8, 24]
+    look: {}                 # surface class or "water" -> an entry of the Unity palette
+  sites:
+    kz_nature_ile_alatau:
+      snow_line_m: 3750
+      far: [[0, bare], [900, grass], [1500, forest], [2750, grass], [3200, scree]]
+      river_m: {river: 7, canal: 3, stream: 2, ditch: 1, drain: 1}
+      species: [[spruce, 0.95], [birch, 0.05]]
+      look: {cliff: rock_granite, water: water_glacial}
+    kz_nature_charyn:
+      soft_m: 0.8
+      rock_m: 3.5
+      rock_deg: [16, 32]
+      rock_wave_m: 24
+      flute_m: 9
+      gully_m: 2.5
+      steepen: 2.2
+      strata_m: 6
+      cliff_deg: 33
+      scree_deg: 26
+      scree_cover: -0.1
+      far: [[0, bare], [1900, grass], [2500, scree]]
+      species: [[ash, 0.6], [poplar, 0.4]]
+      bush_share: {20: 0.5, 30: 0.2, 60: 0.12}
+      rock_size_m: [0.5, 5]
+      tower_spacing_m: 30
+      look: {cliff: rock_red, scree: rock_red, water: water_glacial, grass: crop, shrub: crop}
+    kz_nature_burabay:
+      cliff_deg: 30
+      scree_deg: 0
+      rock_kind: boulder
+      rock_cover: 0.8
+      rock_size_m: [0.8, 9]
+      rock_deg: [18, 32]
+      far: [[0, crop], [330, grass], [420, forest]]
+      species: [[pine, 0.68], [birch, 0.32]]
+      look: {cliff: rock_granite}

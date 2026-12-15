@@ -1,8 +1,8 @@
 {
  "buildings": {
   "height_source": {
-   "default": 1328,
-   "neighbours": 1229,
+   "default": 1331,
+   "neighbours": 1226,
    "osm_height": 0,
    "osm_levels": 232,
    "override": 0,
@@ -19,11 +19,14 @@
    "overture_height": 0
   },
   "kits": {
-   "generic": 355,
+   "generic": 351,
+   "industrial": 1,
+   "office": 1,
    "panel5": 30,
    "panel9": 1,
    "private_house": 2396,
    "public_soviet": 2,
+   "religious_generic": 2,
    "shop": 5
   },
   "landmarks": [],
@@ -46,8 +49,8 @@
   "lines": 10,
   "points": 620,
   "roads": 572,
-  "trees": 41417,
-  "water": 17
+  "trees": 41466,
+  "water": 20
  },
  "landmark_problems": [],
  "names": {
@@ -88,6 +91,14 @@
   ],
   "built_share": 0.0101,
   "fallback_share": 0.0,
+  "nature": {
+   "boulders": 5769,
+   "rms_before_detail_m": 1.33,
+   "rms_m": 1.5,
+   "samples": 1961,
+   "towers": 0,
+   "worst_m": 8.89
+  },
   "open_share": 0.9665,
   "relief_share": 0.6361,
   "roads_over_15_pct": 20,
@@ -96,11 +107,19 @@
   "steepest_road_pct": 29.0
  },
  "trees": {
-  "canopy": 41357,
+  "bushes": 52,
+  "canopy": 41285,
   "canopy_share_over_min": 0.3778,
-  "look": 0,
+  "look": 69,
   "map": 60,
   "map_row": 0
+ },
+ "water_from_landcover": {
+  "added": 3,
+  "area_m2": 20038265.0,
+  "bluffs_m2": 786700.0,
+  "lines_cut": 1,
+  "sea": 1
  },
  "water_outlines_not_read": [
   "osm:r3284955",

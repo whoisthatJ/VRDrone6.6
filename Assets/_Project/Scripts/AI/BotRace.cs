@@ -20,6 +20,8 @@ namespace Ushqyr.AI
         /// <summary>Adaptive bots: the player's recent lap time (s); 0 = unknown (they start as Pilots).</summary>
         public float PlayerPace;
         public int Seed;
+        /// <summary>The place's air density over the sea level's, so that the bots fly in the player's air; 0 = sea level.</summary>
+        public float AirRatio;
     }
 
     /// <summary>
@@ -90,7 +92,7 @@ namespace Ushqyr.AI
             for (int i = 0; i < Mathf.Clamp(options.Count, 0, 7); i++)
             {
                 var build = BotRoster.BuildFor(size, i);
-                var profile = BuildComposer.Compose(build);
+                var profile = BuildComposer.Compose(build).InAir(options.AirRatio);
                 var bot = new BotRun(line, track.Gates, profile, level, laps, collision, options.Seed * 31 + i + 1);
                 if (options.Level == BotLevel.Adaptive && options.PlayerPace > 0f)
                     bot.SetTargetLap(options.PlayerPace * (0.97f + 0.06f * i / Mathf.Max(1, options.Count - 1)));

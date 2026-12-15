@@ -1,0 +1,9 @@
+# A stack of worn granite pillows standing in the bay, 18 m high.
+# INSPIRED: our own shape, not a survey or a copy (Docs/locations/RIGHTS_REGISTER.md: natural, decision open). Kazakh name: needs native review.
+name: {kk: "Жұмбақтас", ru: "Скала Жумбактас", en: "Zhumbaktas rock island"}
+tier: A
+route: scripted
+mode: inspired
+height_m: 18.0
+dimensions: [{what: height over the water, metres: 18, source: "eurasia.travel, Скала Жумбактас"}]
+anchor: {lat: 53.0874248, lon: 70.2519409, heading: 180}

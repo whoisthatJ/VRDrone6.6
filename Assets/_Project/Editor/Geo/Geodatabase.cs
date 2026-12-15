@@ -33,7 +33,12 @@ namespace Ushqyr.EditorTools.Geo
         public readonly List<Label> Labels = new();
         public readonly List<Landmark> Landmarks = new();
         public HeightRaster HeightCore, HeightRing, HeightFar, Canopy;
-        public SurfaceRaster SurfaceCore, SurfaceRing;
+        public SurfaceRaster SurfaceCore, SurfaceRing, SurfaceFar;
+        /// <summary>A natural place's loose rocks and towers (grgeo/nature.py); empty for a city.</summary>
+        public readonly List<Rock> Rocks = new();
+        /// <summary>Surface class (or "water") to the palette entry that colours it here; empty for a city.</summary>
+        public readonly Dictionary<string, string> Look = new();
+        public string LookOf(string entry) => Look.TryGetValue(entry, out string own) ? own : entry;
 
         public sealed class Name { public string Kk, Ru, En, Old; }
 
@@ -60,6 +65,7 @@ namespace Ushqyr.EditorTools.Geo
         }
 
         public sealed class Tree { public Vector2 Position; public float Height, Crown; public string Species, Source; }
+        public sealed class Rock { public Vector2 Position; public float Size; public string Kind; public int Seed; }
         public sealed class PointFeature { public string Id, Kind, Source; public Vector2 Position; public float Heading; public Name Name; }
         public sealed class LineFeature { public string Id, Kind; public Vector2[] Path; public float Height; }
         public sealed class Area { public string Id, Kind; public Vector2[] Outer; public Vector2[][] Holes; public Name Name; }
@@ -171,6 +177,9 @@ namespace Ushqyr.EditorTools.Geo
             db.SurfaceClasses = new string[classes.Count];
             for (int i = 0; i < classes.Count; i++) db.SurfaceClasses[i] = (string)classes[i];
 
+            if (m.TryGetValue("look", out object look) && look is Dictionary<string, object> looks)
+                foreach (var pair in looks) db.Look[pair.Key] = pair.Value.ToString();
+
             foreach (object cell in Json.Arr(m, "cells"))
             {
                 var pair = (List<object>)cell;
@@ -184,6 +193,7 @@ namespace Ushqyr.EditorTools.Geo
             db.Canopy = Heights(folder, rasters, "canopy");
             db.SurfaceCore = Surface(folder, rasters, "surface_core");
             db.SurfaceRing = Surface(folder, rasters, "surface_ring");
+            db.SurfaceFar = Surface(folder, rasters, "surface_far");
             string labels = Path.Combine(folder, "labels.json");
             if (File.Exists(labels))
                 foreach (object o in (List<object>)Json.Parse(File.ReadAllText(labels, Encoding.UTF8)))
@@ -243,6 +253,8 @@ namespace Ushqyr.EditorTools.Geo
             }
             foreach (var t in Items(cell, "trees"))
                 Trees.Add(new Tree { Position = XZ(t), Height = (float)Json.Num(t, "height", 8), Crown = (float)Json.Num(t, "crown", 4), Species = Json.Str(t, "species", ""), Source = Json.Str(t, "source", "") });
+            foreach (var r in Items(cell, "rocks"))
+                Rocks.Add(new Rock { Position = XZ(r), Size = (float)Json.Num(r, "size", 1), Kind = Json.Str(r, "kind", "boulder"), Seed = (int)Json.Num(r, "seed", 0) });
             foreach (var p in Items(cell, "points"))
                 Points.Add(new PointFeature { Id = Json.Str(p, "id"), Kind = Json.Str(p, "kind"), Source = Json.Str(p, "source", ""), Position = XZ(p), Heading = (float)Json.Num(p, "heading", 0), Name = NameOf(p) });
             foreach (var l in Items(cell, "lines"))

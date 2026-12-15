@@ -5,10 +5,10 @@ import pickle
 
 import numpy as np
 from scipy import ndimage
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
-from . import buildings, config, export, features, fetch, landmarks, lock, osmread, overrides, rasters, streets, terrain, trees, waterbodies
+from . import buildings, config, export, features, fetch, landmarks, lock, nature, osmread, overrides, rasters, streets, terrain, trees, waterbodies
 
 READER_VERSION = 3
 BANK_M = 6.0         # ground kept beside a mapped street, path or building where the land cover says water
@@ -55,6 +55,9 @@ def layers_of(loc, overrides_dir=None):
     cfg['modern'] = loc.id in (cfg.get('modern_districts') or [])
     cfg['stalin'] = loc.id in (cfg.get('stalin_districts') or [])
     cfg['south'] = loc.id in (cfg.get('historic_south_districts') or [])
+    wild = nature.settings(loc, cfg)
+    if wild:
+        cfg['sidewalk_m'] = 0.0                  # a road in the mountains has no pavement beside it
     proj = loc.projection
     radius = loc.ring_radius + 100.0
     skipped = []
@@ -113,11 +116,24 @@ def layers_of(loc, overrides_dir=None):
     standing = [ground0[k] for k in ('carriageway', 'sidewalk', 'footway') if k in ground0] + [Polygon(b['outer']).buffer(0) for b in blds if not b['part']]
     land = unary_union([g.buffer(BANK_M) for g in standing if not g.is_empty])
     wide = waterbodies.build(feats['water'], landcover_at, None if loc.source else dem_at, radius, loc.far_radius, cfg, land=land)
+    if wild:
+        for w in feats['water']:
+            if 'path' in w and w['width'] <= 0:
+                w['width'] = wild['river_m'].get(w['kind'], 1.5)
+        calm = terrain.shapes_of(land) + [(w['outer'], w.get('holes') or []) for w in feats['water'] if 'outer' in w]
+        calm += [s for w in feats['water'] if 'path' in w for s in terrain.shapes_of(LineString(w['path']).buffer(w['width'] / 2.0 + 2.0))]
+        heights.detail = nature.Detail(heights, wild, calm)
     terrain.fit_water(heights, feats['water'])
     wide['bluffs_m2'] = round(terrain.sharpen_bluffs(heights, feats['water'], terrain.shapes_of(land)), 0)
     terrain.fit_roads(heights, st, raw.rails)
     terrain.sink_far(heights, feats['water'])          # last: everything above reads the wide model as it was measured
-    tr_, tcounts = trees.build(raw, canopy, blds, st, cfg, half=crown, forest=forest, water=feats['water'])
+    tr_, tcounts = trees.build(raw, canopy, blds, st, cfg, half=crown, forest=forest, water=feats['water'], patchy=bool(wild))
+    rocks = []
+    if wild:
+        tr_ = sorted(nature.shape_trees(tr_, wild) + nature.bushes(heights, loc.core, wild, landcover_at, calm), key=lambda t: (t['x'], t['z'], t['source']))
+        tcounts['bushes'] = sum(1 for t in tr_ if t['species'] == 'bush')
+        rocks, rcounts = nature.rocks(heights, loc.core, wild, calm)
+        heights.stats['nature'] = dict(nature.tolerance(heights, dem_at, loc.core, calm), **rcounts)
 
     in_core = lambda x, y: loc.core.contains(Point(x, y))
     core_b = [b for b in blds if in_core(*b['outer'][0])]
@@ -143,7 +159,7 @@ def layers_of(loc, overrides_dir=None):
     }
     for r in st.roads:
         del r['tags_kk'], r['tags_ru'], r['lit_tag']
-    return {'landmarks': landmarks.exported(marks), 'cfg': cfg, 'buildings': blds, 'streets': st, 'trees': tr_, 'features': feats, 'heights': heights, 'canopy': canopy,
+    return {'landmarks': landmarks.exported(marks), 'cfg': cfg, 'nature': wild, 'rocks': rocks, 'buildings': blds, 'streets': st, 'trees': tr_, 'features': feats, 'heights': heights, 'canopy': canopy,
             'landcover_at': landcover_at, 'stats': stats, 'sources': _sources(loc)}
 
 

@@ -1,0 +1,411 @@
+{
+ "axes": "east, north in metres from the origin; heights in metres above sea level",
+ "cell_m": 800.0,
+ "cells": [
+  [
+   -3,
+   -6
+  ],
+  [
+   -3,
+   0
+  ],
+  [
+   -3,
+   1
+  ],
+  [
+   -2,
+   -2
+  ],
+  [
+   -2,
+   -1
+  ],
+  [
+   -2,
+   0
+  ],
+  [
+   -2,
+   1
+  ],
+  [
+   -2,
+   2
+  ],
+  [
+   -1,
+   -4
+  ],
+  [
+   -1,
+   -3
+  ],
+  [
+   -1,
+   -2
+  ],
+  [
+   -1,
+   -1
+  ],
+  [
+   -1,
+   0
+  ],
+  [
+   -1,
+   1
+  ],
+  [
+   0,
+   -6
+  ],
+  [
+   0,
+   -5
+  ],
+  [
+   0,
+   -4
+  ],
+  [
+   0,
+   -3
+  ],
+  [
+   0,
+   -2
+  ],
+  [
+   0,
+   -1
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   2
+  ],
+  [
+   1,
+   -4
+  ],
+  [
+   1,
+   -2
+  ],
+  [
+   1,
+   -1
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   1,
+   1
+  ],
+  [
+   1,
+   3
+  ],
+  [
+   2,
+   -4
+  ],
+  [
+   2,
+   -3
+  ],
+  [
+   2,
+   -2
+  ],
+  [
+   2,
+   -1
+  ],
+  [
+   2,
+   0
+  ],
+  [
+   3,
+   -9
+  ],
+  [
+   3,
+   -5
+  ],
+  [
+   3,
+   0
+  ],
+  [
+   4,
+   1
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   5,
+   -3
+  ],
+  [
+   6,
+   -3
+  ]
+ ],
+ "content_hash": "3cd7cc27feb8d651889cb4f9b494f66e01667c0af621285b632851c1bc3290b0",
+ "counts": {
+  "areas": 2,
+  "buildings": 26,
+  "buildings_in_core": 6,
+  "graph_edges": 114,
+  "graph_nodes": 106,
+  "labels": 15,
+  "lines": 2,
+  "points": 1,
+  "roads": 59,
+  "trees": 4377,
+  "water": 8
+ },
+ "generator": "grgeo 0.1",
+ "id": "kz_nature_charyn",
+ "kind": "nature",
+ "look": {
+  "cliff": "rock_red",
+  "grass": "crop",
+  "scree": "rock_red",
+  "shrub": "crop",
+  "water": "water_glacial"
+ },
+ "name": {
+  "en": "Charyn Canyon",
+  "kk": "Шарын шатқалы",
+  "ru": "Чарынский каньон"
+ },
+ "origin": {
+  "alt_msl": 1004.18,
+  "lat": 43.3527,
+  "lon": 79.070749
+ },
+ "rasters": {
+  "canopy": {
+   "file": "rasters/canopy.r16.gz",
+   "height": 1250,
+   "min_height": 0,
+   "south": -2500.0,
+   "step_m": 4.0,
+   "type": "uint16 little-endian, gzip; canopy height above ground, the highest in each cell; row 0 is the north edge",
+   "unit_m": 0.1,
+   "west": -2500.0,
+   "width": 1250
+  },
+  "height_core": {
+   "file": "rasters/height_core.r16.gz",
+   "height": 2101,
+   "min_height": 901,
+   "south": -1051,
+   "step_m": 1.0,
+   "type": "uint16 little-endian, gzip; height = min_height + value * unit_m; row 0 is the north edge",
+   "unit_m": 0.01,
+   "west": -1051,
+   "width": 2102
+  },
+  "height_far": {
+   "file": "rasters/height_far.r16.gz",
+   "height": 800,
+   "min_height": 482,
+   "south": -50000.0,
+   "step_m": 125.0,
+   "type": "uint16 little-endian, gzip; height = min_height + value * unit_m; row 0 is the north edge",
+   "unit_m": 0.1,
+   "west": -50000.0,
+   "width": 800
+  },
+  "height_ring": {
+   "file": "rasters/height_ring.r16.gz",
+   "height": 1250,
+   "min_height": 874,
+   "south": -5000,
+   "step_m": 8,
+   "type": "uint16 little-endian, gzip; height = min_height + value * unit_m; row 0 is the north edge",
+   "unit_m": 0.01,
+   "west": -5000,
+   "width": 1250
+  },
+  "surface_core": {
+   "file": "rasters/surface_core.png",
+   "height": 2101,
+   "south": -1051,
+   "step_m": 1.0,
+   "type": "8-bit grey PNG; the value is an index into surface_classes; row 0 is the north edge",
+   "west": -1051,
+   "width": 2102
+  },
+  "surface_far": {
+   "file": "rasters/surface_far.png",
+   "height": 800,
+   "south": -50000.0,
+   "step_m": 125.0,
+   "type": "8-bit grey PNG; the value is an index into surface_classes; row 0 is the north edge",
+   "west": -50000.0,
+   "width": 800
+  },
+  "surface_ring": {
+   "file": "rasters/surface_ring.png",
+   "height": 1250,
+   "south": -5000,
+   "step_m": 8,
+   "type": "8-bit grey PNG; the value is an index into surface_classes; row 0 is the north edge",
+   "west": -5000,
+   "width": 1250
+  }
+ },
+ "schema": 1,
+ "sources": [
+  {
+   "credit": "Tree heights: High Resolution Canopy Height Maps, Meta and World Resources Institute (WRI), 2024. Source imagery for CHM © 2016 Maxar. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); modified.",
+   "files": [
+    {
+     "fetched": "2026-12-15",
+     "path": "geo/cache/canopy-height/kz_nature_charyn_crown.tif",
+     "sha256": "1ce82cb0bcdcd512622bc43e4b71ced3f3d404d4774e3e22745bd90820d1842c"
+    }
+   ],
+   "id": "canopy-height",
+   "licence": "CC BY 4.0",
+   "name": "Meta and WRI High Resolution Canopy Height"
+  },
+  {
+   "credit": "Elevation: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+   "files": [
+    {
+     "fetched": "2026-12-15",
+     "path": "geo/cache/copernicus-dem-30m/kz_nature_charyn_far.tif",
+     "sha256": "7f9765000642b0bb7a9abbbd5cb57da3bdb9e53a1fa3e3bcf053fc5b37113cd6"
+    }
+   ],
+   "id": "copernicus-dem-30m",
+   "licence": "Copernicus DEM licence (free, attribution)",
+   "name": "Copernicus DEM GLO-30"
+  },
+  {
+   "credit": "Land cover: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); modified.",
+   "files": [
+    {
+     "fetched": "2026-12-15",
+     "path": "geo/cache/esa-worldcover/kz_nature_charyn_ring.tif",
+     "sha256": "22e6e3dd6badee8e4d328d88bddfb7bb108f9ecd5163454444729d8ab5440a9e"
+    }
+   ],
+   "id": "esa-worldcover",
+   "licence": "CC BY 4.0",
+   "name": "ESA WorldCover 10 m 2021 v200"
+  },
+  {
+   "credit": "Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0. https://www.openstreetmap.org/copyright",
+   "files": [
+    {
+     "data_timestamp": "2026-12-08T21:21:32Z",
+     "fetched": "2026-12-15",
+     "path": "geo/cache/osm/kazakhstan-261209.osm.pbf",
+     "sha256": "dca4c13cca1874da50a26f75f15bc1f14c6eabaaf5ccc72fcab026964da5fcc5"
+    }
+   ],
+   "id": "osm",
+   "licence": "ODbL 1.0",
+   "name": "OpenStreetMap, Geofabrik extract of Kazakhstan"
+  },
+  {
+   "credit": "Building data © OpenStreetMap contributors, Overture Maps Foundation (overturemaps.org), available under the Open Database License. Includes Microsoft Global ML Building Footprints (ODbL).",
+   "files": [
+    {
+     "fetched": "2026-12-15",
+     "path": "geo/cache/overture/kz_nature_charyn_building.geojson",
+     "release": "2026-11-18.0",
+     "sha256": "84fd9ec844fdca719e70b170bb0e13b8b8ab55cad325c57b164a210e519d6317"
+    }
+   ],
+   "id": "overture",
+   "licence": "ODbL 1.0 for the rows used (OpenStreetMap, Microsoft ML Buildings)",
+   "name": "Overture Maps, buildings theme"
+  }
+ ],
+ "surface_classes": [
+  "ground",
+  "carriageway",
+  "sidewalk",
+  "footway",
+  "median",
+  "building",
+  "water",
+  "grass",
+  "forest",
+  "bare",
+  "crop",
+  "yard",
+  "shrub",
+  "paved",
+  "wetland",
+  "rock",
+  "snow",
+  "sand",
+  "park",
+  "scree",
+  "cliff"
+ ],
+ "zones": {
+  "core": [
+   [
+    1000.02,
+    -1000.04
+   ],
+   [
+    999.97,
+    999.97
+   ],
+   [
+    -999.97,
+    999.97
+   ],
+   [
+    -1000.02,
+    -1000.04
+   ]
+  ],
+  "core_area_m2": 4000011.2,
+  "core_latlon": [
+   [
+    43.343698,
+    79.083082
+   ],
+   [
+    43.3617,
+    79.083085
+   ],
+   [
+    43.3617,
+    79.058413
+   ],
+   [
+    43.343698,
+    79.058416
+   ]
+  ],
+  "far_radius_m": 50000.0,
+  "ring_radius_m": 5000.0
+ }
+}

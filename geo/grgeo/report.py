@@ -5,7 +5,7 @@ import os
 
 from PIL import Image, ImageDraw
 
-from . import config
+from . import config, nature
 
 HEIGHT_COLOUR = {'override': (140, 60, 170), 'osm_height': (30, 130, 60), 'osm_levels': (90, 170, 80), 'overture_height': (40, 110, 200),
                  'overture_floors': (90, 150, 220), 'neighbours': (235, 160, 40), 'default': (205, 70, 60)}
@@ -122,7 +122,13 @@ def write(loc, out_dir, docs_dir=None):
           '- Built-up share of the Ring: %.1f%%. Open ground (25 m from any building): %.1f%%. Estimated from the low percentile (no open ground within 150 m): %.1f%%.' % (
               100 * te['built_share'], 100 * te['open_share'], 100 * te['fallback_share']),
           '- Share with real relief (smoothed over 30 m, not 80 m): %.1f%%. Mean height removed under buildings: %.1f m.' % (100 * te['relief_share'], te['roofs_removed_mean_m']),
-          '', '## Trees', '',
+          '']
+    if te.get('nature'):
+        w = te['nature']
+        L += ['- Added detail: the finished ground lies %.2f m (RMS) from the elevation model over the Core at the model\'s own 30 m spacing (limit %.1f m; %.2f m before the detail; the worst of %d cells %.1f m).' % (
+                  w['rms_m'], nature.TOLERANCE_M, w['rms_before_detail_m'], w['samples'], w['worst_m']),
+              '- Loose rocks: %d. Rock towers placed by rule: %d. Bushes: %d.' % (w['boulders'], w['towers'], sum(1 for x in c.get('trees', []) if x.get('species') == 'bush')), '']
+    L += ['## Trees', '',
           '- On the map: %d single trees and %d along mapped rows. Detected in the canopy-height map: %d. Stand-ins where the canopy map is empty: %d.' % (
               t['map'], t['map_row'], t['canopy'], t['look']),
           '- Canopy map: %s.' % ('none for this place' if share is None else '%.1f%% of the area is 3 m or taller' % (100 * share)), '']

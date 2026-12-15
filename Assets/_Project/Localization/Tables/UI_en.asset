@@ -6744,6 +6744,46 @@ MonoBehaviour:
     m_Localized: Turkistan Pro
     m_Metadata:
       m_Items: []
+  - m_Id: 15451053574881280
+    m_Localized: Centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15451053646184448
+    m_Localized: Shore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15451053646184449
+    m_Localized: High ground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15451053646184450
+    m_Localized: Valley floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15451053646184451
+    m_Localized: Road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15451053646184452
+    m_Localized: Ile-Alatau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15451053646184453
+    m_Localized: Burabay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15451053646184454
+    m_Localized: Charyn Canyon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15451053646184455
+    m_Localized: 'No gates: fly anywhere over the valley. F / D-pad up switches between the start points, T resets.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15451053646184456
+    m_Localized: A real place built from open elevation and map data. The land follows the measured heights; single rocks and trees are typical, not copies.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

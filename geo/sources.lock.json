@@ -48,10 +48,24 @@
     },
     {
      "bytes": 6286297,
-     "fetched": "2026-12-10",
+     "fetched": "2026-12-15",
      "path": "geo/cache/canopy-height/kz_nature_burabay_crown.tif",
      "sha256": "45d76a7bb4be3518255061620c3f7c058a251c359507db1ef09a85a2d721a735",
      "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/121300231.tif"
+    },
+    {
+     "bytes": 293936,
+     "fetched": "2026-12-15",
+     "path": "geo/cache/canopy-height/kz_nature_charyn_crown.tif",
+     "sha256": "1ce82cb0bcdcd512622bc43e4b71ced3f3d404d4774e3e22745bd90820d1842c",
+     "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/121332022.tif"
+    },
+    {
+     "bytes": 3469302,
+     "fetched": "2026-12-15",
+     "path": "geo/cache/canopy-height/kz_nature_ile_alatau_crown.tif",
+     "sha256": "7a6bc047e50f5fee1e8f8773ec124efd54d68c519af39c530f8ca883e8f4d6d0",
+     "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/121323301.tif https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/121323123.tif"
     },
     {
      "bytes": 4876659,
@@ -133,10 +147,24 @@
     },
     {
      "bytes": 38523423,
-     "fetched": "2026-12-10",
+     "fetched": "2026-12-15",
      "path": "geo/cache/copernicus-dem-30m/kz_nature_burabay_far.tif",
      "sha256": "b707dff7d6231a8c613acdf1e0503c4fa843898241dc10904597a64543a82088",
      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_E069_00_DEM/Copernicus_DSM_COG_10_N52_00_E069_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_E070_00_DEM/Copernicus_DSM_COG_10_N52_00_E070_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_E071_00_DEM/Copernicus_DSM_COG_10_N52_00_E071_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N53_00_E069_00_DEM/Copernicus_DSM_COG_10_N53_00_E069_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N53_00_E070_00_DEM/Copernicus_DSM_COG_10_N53_00_E070_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N53_00_E071_00_DEM/Copernicus_DSM_COG_10_N53_00_E071_00_DEM.tif"
+    },
+    {
+     "bytes": 48284747,
+     "fetched": "2026-12-15",
+     "path": "geo/cache/copernicus-dem-30m/kz_nature_charyn_far.tif",
+     "sha256": "7f9765000642b0bb7a9abbbd5cb57da3bdb9e53a1fa3e3bcf053fc5b37113cd6",
+     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E078_00_DEM/Copernicus_DSM_COG_10_N42_00_E078_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E079_00_DEM/Copernicus_DSM_COG_10_N42_00_E079_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E078_00_DEM/Copernicus_DSM_COG_10_N43_00_E078_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E079_00_DEM/Copernicus_DSM_COG_10_N43_00_E079_00_DEM.tif"
+    },
+    {
+     "bytes": 47849194,
+     "fetched": "2026-12-15",
+     "path": "geo/cache/copernicus-dem-30m/kz_nature_ile_alatau_far.tif",
+     "sha256": "045632cf76e18faf4acb140f3372672665e31b74d25f8965d6b53da9ca11b9ff",
+     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E076_00_DEM/Copernicus_DSM_COG_10_N42_00_E076_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E077_00_DEM/Copernicus_DSM_COG_10_N42_00_E077_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E076_00_DEM/Copernicus_DSM_COG_10_N43_00_E076_00_DEM.tif https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E077_00_DEM/Copernicus_DSM_COG_10_N43_00_E077_00_DEM.tif"
     },
     {
      "bytes": 3063751,
@@ -218,10 +246,24 @@
     },
     {
      "bytes": 68256,
-     "fetched": "2026-12-10",
+     "fetched": "2026-12-15",
      "path": "geo/cache/esa-worldcover/kz_nature_burabay_ring.tif",
      "sha256": "c920c76afc3dff062fe409f55898bbc5908b2b0602d4571eed63840cd92be516",
      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N51E069_Map.tif"
+    },
+    {
+     "bytes": 156491,
+     "fetched": "2026-12-15",
+     "path": "geo/cache/esa-worldcover/kz_nature_charyn_ring.tif",
+     "sha256": "22e6e3dd6badee8e4d328d88bddfb7bb108f9ecd5163454444729d8ab5440a9e",
+     "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42E078_Map.tif"
+    },
+    {
+     "bytes": 139839,
+     "fetched": "2026-12-15",
+     "path": "geo/cache/esa-worldcover/kz_nature_ile_alatau_ring.tif",
+     "sha256": "6bc75f63ab15ffbc8ba343957ecaf046a7cdbf66f77ca476e02553ad6e12a297",
+     "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42E075_Map.tif"
     },
     {
      "bytes": 63352,
@@ -325,10 +367,26 @@
     },
     {
      "bytes": 1672975,
-     "fetched": "2026-12-10",
+     "fetched": "2026-12-15",
      "path": "geo/cache/overture/kz_nature_burabay_building.geojson",
      "release": "2026-11-18.0",
      "sha256": "935d81e0da28e3a67fa4baec4d0e12952a5c68ac1a5f6d00d7111f8d55d8a1db",
+     "url": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building"
+    },
+    {
+     "bytes": 17854,
+     "fetched": "2026-12-15",
+     "path": "geo/cache/overture/kz_nature_charyn_building.geojson",
+     "release": "2026-11-18.0",
+     "sha256": "84fd9ec844fdca719e70b170bb0e13b8b8ab55cad325c57b164a210e519d6317",
+     "url": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building"
+    },
+    {
+     "bytes": 180280,
+     "fetched": "2026-12-15",
+     "path": "geo/cache/overture/kz_nature_ile_alatau_building.geojson",
+     "release": "2026-11-18.0",
+     "sha256": "fcda6a71fea453dd59e3abbd4b62ad4146b5ebf7df7bdeb0c8acb5baaa5ca58f",
      "url": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building"
     },
     {

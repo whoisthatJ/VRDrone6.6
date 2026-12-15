@@ -203,7 +203,7 @@ namespace Ushqyr.Game
             if (Bots == null) Bots = new GameObject("Bots").AddComponent<Ushqyr.AI.BotRace>();
             var size = QuadSize(s);
             var build = Ushqyr.AI.BotRoster.ReferenceBuild(size);
-            var profile = Ushqyr.Garage.BuildComposer.Compose(build);
+            var profile = Ushqyr.Garage.BuildComposer.Compose(build).InAir(AirRatio());
             int mask = vehicle.BaseCollision.TrackGeometry;
             var line = Ushqyr.AI.RacingLineAsset.Get(Track.Data.Id, (int)size, Track.Route, Track.Data.Route, Track.Gates,
                 Track.Spawn.position, profile, mask, out bool rebaked);
@@ -215,6 +215,7 @@ namespace Ushqyr.Game
                 Collisions = s.Race.BotCollisions,
                 PlayerPace = RecentLap(),
                 Seed = Random.Range(0, 1000),
+                AirRatio = AirRatio(),
             };
             Bots.Configure(race, vehicle, Track, line, options, size, buildMaterials, s.PilotName, 0);
             var replay = GetComponent<WinnerReplay>();
@@ -428,6 +429,16 @@ namespace Ushqyr.Game
             if (Track.LaneColliders != null) Track.LaneColliders.SetActive(!s.Guidance.GhostLanes);
         }
 
+        /// <summary>
+        /// The air here against sea level: a generated real place has the air of its height (standard atmosphere), every
+        /// hand-built venue flies at sea level as it always did.
+        /// </summary>
+        private static float AirRatio()
+        {
+            var place = FindAnyObjectByType<Ushqyr.Geo.GeoLocationRoot>();
+            return place == null ? 1f : (float)(Ushqyr.Edu.LocationProfile.StandardDensity(place.originAlt) / Ushqyr.Edu.LocationProfile.SeaLevelDensity);
+        }
+
         private void ApplyQuad(GameSettings s)
         {
             // A garage build flies its composed profile and its own model.
@@ -459,7 +470,7 @@ namespace Ushqyr.Game
                 collision.Friction = 0.35f;
                 collision.AngularDamping = 0.8f;
             }
-            vehicle.Configure(p, collision);
+            vehicle.Configure(p.InAir(AirRatio()), collision);
 
             float visualScale = entry.VisualScale;
             if (build != null && _appliedQuadId != quadKey) ApplyBuildVisual(build);

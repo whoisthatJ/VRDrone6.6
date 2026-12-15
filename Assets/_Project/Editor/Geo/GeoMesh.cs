@@ -339,6 +339,7 @@ namespace Ushqyr.EditorTools.Geo
             ("wall_historic_a", new Color32(176, 128, 92, 255)), ("wall_historic_b", new Color32(196, 166, 124, 255)), ("wall_historic_c", new Color32(204, 172, 132, 255)),
             ("wall_religious_a", new Color32(236, 232, 222, 255)), ("wall_religious_b", new Color32(206, 220, 228, 255)), ("wall_religious_c", new Color32(228, 214, 184, 255)),
             ("roof_gold", new Color32(196, 160, 72, 255)),
+            ("rock_granite", new Color32(146, 140, 134, 255)), ("rock_red", new Color32(178, 112, 78, 255)), ("water_glacial", new Color32(46, 118, 124, 255)),
         };
 
         /// <summary>A building kit's façade: which swatch family colours its walls, how many floors its band holds, and its measures.</summary>

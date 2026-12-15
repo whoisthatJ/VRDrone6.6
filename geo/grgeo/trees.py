@@ -30,10 +30,10 @@ def _default_height(x, y):
     return 7.0 + 6.0 * stable('height', round(x, 1), round(y, 1))
 
 
-def build(raw, canopy, buildings, streets, cfg, half=None, forest=None, water=()):
+def build(raw, canopy, buildings, streets, cfg, half=None, forest=None, water=(), patchy=False):
     """canopy: None or (heights in metres on a grid of `step` metres covering -half..half, row 0 = north, step).
     forest: None or (bool grid, step, extent) of cells that are forest by land cover; stand-ins go there only when
-    the canopy map shows nothing. Returns (trees sorted by position, counts)."""
+    the canopy map shows nothing; with `patchy`, in every forest cell that has no canopy within 30 m. Returns (trees sorted by position, counts)."""
     tc = cfg['trees']
     out = []
     for t in raw.trees:
@@ -80,9 +80,20 @@ def build(raw, canopy, buildings, streets, cfg, half=None, forest=None, water=()
             out.append(_tree(x, y, float(a[r_, c_]), 'canopy', cfg))
             counts['canopy'] += 1
     empty = canopy is None or (counts['canopy_share_over_min'] or 0.0) < 0.01
-    if forest is not None and empty:
+    if forest is not None and (empty or patchy):
         grid, step, fhalf = forest
         n = grid.shape[0]
+        if not empty:
+            a, cstep = canopy
+            tall = ndimage.binary_dilation(a[::5, ::5] >= tc['min_canopy_m'], iterations=max(1, int(round(30.0 / (5 * cstep)))))
+            c = (np.arange(n) + 0.5) * step - fhalf
+            gx, gy = np.meshgrid(c, -c)
+            chalf = a.shape[0] * cstep / 2.0
+            row, col = ((chalf - gy) / (5 * cstep)).astype(int), ((gx + chalf) / (5 * cstep)).astype(int)
+            ok = (row >= 0) & (col >= 0) & (row < tall.shape[0]) & (col < tall.shape[1])
+            seen = np.ones_like(grid)
+            seen[ok] = tall[row[ok], col[ok]]
+            grid = grid & ~seen
         b = blocked(step, n, fhalf)
         rows, cols = np.nonzero(grid & ~b)
         for r_, c_ in zip(rows.tolist(), cols.tolist()):

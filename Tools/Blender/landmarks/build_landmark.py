@@ -99,6 +99,54 @@ class Kit:
             bm.faces.new([v[i] for i in f])
         return self._object(name, bm, material)
 
+    def crag(self, name, x, y, z0, rx, ry, height, seed=0, sides=24, rings=20, shape='tower', beds=0.0, lean=(0.0, 0.0), rough=0.14, material='geo_rock_granite'):
+        """A mass of natural rock, rx by ry metres half-width, our own shape drawn from `seed`.
+
+        shape 'tower' narrows a little and ends in a broken top; 'block' is a worn boulder or a pillow of granite;
+        'fin' keeps its width to its crest. beds > 0: hard and soft beds that many metres thick, worn in and out.
+        The form belongs to the place in metres and not to the point count, so every detail level has the same one."""
+        from mathutils import Vector, noise
+        off = Vector((seed * 17.31, seed * 7.77, seed * 3.13))
+        size = max(min(rx, ry), 0.5)
+        bm = bmesh.new()
+        rows = []
+        for j in range(rings + 1):
+            v = j / rings
+            if shape == 'block':
+                wide = max(0.0, 1.0 - abs(2.0 * v - 1.0) ** 2.6) ** (1 / 2.4)
+            elif shape == 'fin':
+                wide = 1.12 - 0.5 * v ** 1.6
+            else:
+                wide = 1.15 - 0.45 * v ** 0.8
+            z = z0 + height * v
+            bed = 0.0
+            if beds > 0:
+                bed = 0.05 * math.sin(z / beds * 2.0 * math.pi + seed) + 0.035 * math.sin(z / beds * 5.3 + seed * 2.0)
+            row = []
+            for i in range(sides):
+                a = 2.0 * math.pi * i / sides
+                d = Vector((math.cos(a) * rx, math.sin(a) * ry, z - z0))
+                big = noise.noise(d / (size * 1.3) + off)
+                small = noise.noise(d / (size * 0.45) + off * 2.0)
+                k = max(0.02, wide * (1.0 + rough * (1.6 * big + 0.8 * small) + bed))
+                row.append(bm.verts.new((x + lean[0] * v * height + d.x * k, y + lean[1] * v * height + d.y * k,
+                                         z + (0.0 if j < rings or shape == 'block' else height * 0.1 * big))))
+            rows.append(row)
+        for r0, r1 in zip(rows, rows[1:]):
+            for i in range(sides):
+                bm.faces.new((r0[i], r0[(i + 1) % sides], r1[(i + 1) % sides], r1[i]))
+        for row, up in ((rows[0], 0.0), (rows[-1], 0.05 * height)):
+            c = bm.verts.new((sum(p.co.x for p in row) / sides, sum(p.co.y for p in row) / sides, sum(p.co.z for p in row) / sides + up))
+            for i in range(sides):
+                bm.faces.new((row[i], row[(i + 1) % sides], c))
+        bmesh.ops.triangulate(bm, faces=list(bm.faces))
+        return self._object(name, bm, material)
+
+    def crags(self, n, masses, material):
+        """The four objects of a landmark that is all rock. masses: the keyword arguments of `crag` for each."""
+        for suffix, sides, rings in (('_LOD0', 30, 26), ('_LOD1', 14, 11), ('_LOD2', 7, 4), ('_COL', 12, 9)):
+            self.join(n + suffix, [self.crag('%s%d' % (suffix, k), sides=sides, rings=rings, material=material, **m) for k, m in enumerate(masses)])
+
     def join(self, name, parts):
         parts = [p for p in parts if p is not None]
         bpy.ops.object.select_all(action='DESELECT')

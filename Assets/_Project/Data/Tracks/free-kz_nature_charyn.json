@@ -1,0 +1,78 @@
+{
+    "Version": 1,
+    "Id": "free-kz_nature_charyn",
+    "Name": "kz_nature_charyn",
+    "Author": "Ushqyr",
+    "Environment": "kz_nature_charyn",
+    "Laps": 1,
+    "Spawn": {
+        "Position": {
+            "x": 0.0,
+            "y": -3.9800000190734863,
+            "z": -4.0
+        },
+        "Yaw": 135.0,
+        "Name": "Centre"
+    },
+    "Gates": [],
+    "Props": [],
+    "Route": {
+        "Knots": [],
+        "Closed": true,
+        "CorridorWidth": 4.0,
+        "OuterLineGap": 0.3499999940395355,
+        "FlightHeight": 1.5,
+        "GroundHeight": 0.0,
+        "FinishObstacle": -1,
+        "Obstacles": [],
+        "AirCourse": false
+    },
+    "FreeFlight": true,
+    "ExtraSpawns": [
+        {
+            "Position": {
+                "x": 104.62000274658203,
+                "y": 48.279998779296875,
+                "z": -5.0
+            },
+            "Yaw": 300.0,
+            "Name": "Landmark view"
+        },
+        {
+            "Position": {
+                "x": 489.0199890136719,
+                "y": -83.16999816894531,
+                "z": -490.6300048828125
+            },
+            "Yaw": -150.0,
+            "Name": "Shore"
+        },
+        {
+            "Position": {
+                "x": -801.0,
+                "y": 241.6999969482422,
+                "z": -855.0
+            },
+            "Yaw": 43.0,
+            "Name": "High ground"
+        },
+        {
+            "Position": {
+                "x": 878.0,
+                "y": -96.51000213623047,
+                "z": 66.0
+            },
+            "Yaw": 45.0,
+            "Name": "Valley floor"
+        },
+        {
+            "Position": {
+                "x": 0.0,
+                "y": 115.87000274658203,
+                "z": -4.0
+            },
+            "Yaw": 0.0,
+            "Name": "Overview"
+        }
+    ]
+}

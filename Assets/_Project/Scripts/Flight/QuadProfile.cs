@@ -96,6 +96,23 @@ namespace Ushqyr.Flight
         public RateProfile Rates;
         public BatterySettings Battery;
 
+        /// <summary>
+        /// The same quad in air of another density (LOCATIONS_PLAN.md §10): <paramref name="ratio"/> is the place's air
+        /// density over the sea-level density the numbers are given for. At the same speed a propeller's thrust and every
+        /// drag scale with the density, so the assists, the autopilot and the bots, which read the profile, know of it
+        /// too. A ratio of 1 changes nothing. The battery model still follows motor speed alone.
+        /// </summary>
+        public QuadProfile InAir(float ratio)
+        {
+            QuadProfile p = this;
+            if (ratio == 1f || !(ratio > 0f)) return p;
+            p.Motors.MaxThrustPerMotor *= ratio;
+            p.Aero.LinearDrag = p.Aero.LinearDrag * ratio;
+            p.Aero.QuadraticDrag = p.Aero.QuadraticDrag * ratio;
+            p.Aero.AngularDrag = p.Aero.AngularDrag * ratio;
+            return p;
+        }
+
         /// <summary>A 5" race quad. Starting values; tuned by feel later.</summary>
         public static QuadProfile Race5Inch => new QuadProfile
         {

@@ -25,7 +25,11 @@ namespace Ushqyr.EditorTools.Geo
         {
             "kz_kyzylorda_centre", "kz_almaty_centre", "kz_astana_nurzhol", "kz_shymkent_centre",
             "kz_karaganda_centre", "kz_aktobe_centre", "kz_aktau_seafront", "kz_oskemen_strelka", "kz_pavlodar_embankment", "kz_turkistan_azret_sultan",
+            "kz_nature_ile_alatau", "kz_nature_burabay", "kz_nature_charyn",
         };
+
+        /// <summary>A natural place (L6), by its id: mountains to the horizon in clear air, no streets to race along.</summary>
+        public static bool IsNature(string id) => id != null && id.Contains("kz_nature_");
 
         public const float CeilingOverGround = 250f, EdgeMargin = 50f, MinSpawns = 6;
 
@@ -63,7 +67,7 @@ namespace Ushqyr.EditorTools.Geo
             File.WriteAllText(TrackPath(id), track.ToJson().Replace("\r\n", "\n"));
             AssetDatabase.ImportAsset(TrackPath(id), ImportAssetOptions.ForceSynchronousImport);
             // and the gate courses that its streets allow (D-L55)
-            LocationCourses.WriteAll(db, world);
+            if (!IsNature(id)) LocationCourses.WriteAll(db, world);
         }
 
         /// <summary>
@@ -85,7 +89,8 @@ namespace Ushqyr.EditorTools.Geo
                 SunIntensity = 2.3f,
                 SunTint = new Color(1f, 0.97f, 0.93f),
                 ShadowStrength = 0.85f,
-                FogDensity = 0.00016f,           // the Ring's edge, 2.5 km away, keeps most of its colour; the skyline 10 km away is haze
+                // the Ring's edge, 2.5 km away, keeps most of its colour; the skyline 10 km away is haze. Mountain air is clearer: peaks show at 15 km
+                FogDensity = IsNature(name) ? 0.00007f : 0.00016f,
                 FogBrightness = 0.9f,
                 PostExposure = 0f,
                 Contrast = 12f,
@@ -111,7 +116,7 @@ namespace Ushqyr.EditorTools.Geo
                 var cam = go.AddComponent<Camera>();
                 cam.fieldOfView = 70f;
                 cam.nearClipPlane = 0.3f;
-                cam.farClipPlane = 14000f;
+                cam.farClipPlane = 60000f;
                 cam.clearFlags = CameraClearFlags.Skybox;
                 cam.transform.SetPositionAndRotation(from, Quaternion.Euler(euler));
                 var data = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam);
@@ -203,7 +208,8 @@ namespace Ushqyr.EditorTools.Geo
             }
 
             Vector3 centre = finder.Ground(Vector2.zero, Mathf.Min(300f, db.RingRadius * 0.8f), null) ?? new Vector3(0f, finder.Top(0f, 0f) + 30f, 0f);
-            Add("City centre", centre, finder.OpenYaw(centre));
+            bool wild = IsNature(db.Id);
+            Add(wild ? "Centre" : "City centre", centre, finder.OpenYaw(centre));
 
             foreach (string kind in new[] { "square", "park" })
             {
@@ -233,10 +239,30 @@ namespace Ushqyr.EditorTools.Geo
                 if (view.HasValue && Add(s.name, view.Value.position, view.Value.yaw)) break;
             }
 
+            if (wild)
+            {
+                // the shore of the largest water of the hero area, and the foot and the top of its steepest rocks
+                foreach (var w in db.Waters.Where(w => w.Outer != null && w.Outer.Length >= 3).OrderByDescending(w => Area(w.Outer)).Take(2))
+                {
+                    var shore = w.Outer.Where(p => db.InCore(p)).OrderBy(p => p.sqrMagnitude).ThenBy(p => p.x).Cast<Vector2?>().FirstOrDefault();
+                    if (shore.HasValue && finder.Ground(shore.Value, 80f, null) is Vector3 s && Add("Shore", s, Mathf.Atan2(Centroid(w.Outer).x - s.x, Centroid(w.Outer).y - s.z) * Mathf.Rad2Deg)) break;
+                }
+                Vector2 high = Vector2.zero, low = Vector2.zero;
+                var box = db.HeightCore;
+                for (float x = box.West + 150f; x < box.West + box.Width * box.Step - 150f; x += 25f)
+                    for (float z = box.South + 150f; z < box.North - 150f; z += 25f)
+                    {
+                        if (box.Sample(x, z) > box.Sample(high.x, high.y)) high = new Vector2(x, z);
+                        if (box.Sample(x, z) < box.Sample(low.x, low.y)) low = new Vector2(x, z);
+                    }
+                Add("High ground", finder.Ground(high, 120f, null), Mathf.Atan2(-high.x, -high.y) * Mathf.Rad2Deg);
+                if (finder.Ground(low, 150f, null) is Vector3 bottom) Add("Valley floor", bottom, finder.OpenYaw(bottom));
+            }
+
             foreach (var street in finder.Streets().Take(40))
             {
                 var p = finder.OnStreet(street, out float yaw);
-                if (Add("Street", p, yaw)) break;
+                if (Add(wild ? "Road" : "Street", p, yaw)) break;
             }
 
             Add("Overview", new Vector3(centre.x, finder.Top(centre.x, centre.z) + 120f, centre.z), 0f);
@@ -302,10 +328,31 @@ namespace Ushqyr.EditorTools.Geo
                 string layer = LayerOf(hit.collider);
                 if (layer != "Terrain" && !layer.StartsWith("Street", StringComparison.Ordinal)) return null;
                 if (hit.normal.y < 0.94f) return null;                                   // steeper than about 20°
+                if (layer == "Terrain" && Wet(new Vector2(x, z))) return null;           // water stops no ray: the bed under it answers
                 Vector3 p = hit.point;
                 if (Physics.CheckSphere(p + Vector3.up * (room + 0.5f), room)) return null;
                 if (Physics.CheckCapsule(p + Vector3.up * (room + 0.5f), p + Vector3.up * overhead, room)) return null;
                 return p + Vector3.up * 0.15f;
+            }
+
+            /// <summary>Whether a place lies in a lake or a river of the map.</summary>
+            private bool Wet(Vector2 q)
+            {
+                foreach (var w in db.Waters)
+                {
+                    if (w.Outer != null && w.Outer.Length >= 3)
+                    {
+                        if (GeoPolygon.Contains(w.Outer, q) && !(w.Holes != null && w.Holes.Any(h => GeoPolygon.Contains(h, q)))) return true;
+                    }
+                    else if (w.Path != null)
+                        for (int i = 0; i + 1 < w.Path.Length; i++)
+                        {
+                            Vector2 a = w.Path[i], d = w.Path[i + 1] - a;
+                            float t = d.sqrMagnitude < 1e-6f ? 0f : Mathf.Clamp01(Vector2.Dot(q - a, d) / d.sqrMagnitude);
+                            if ((a + d * t - q).sqrMagnitude < w.Width * w.Width * 0.25f) return true;
+                        }
+                }
+                return false;
             }
 
             /// <summary>The open ground nearest to a place, within a distance and, if given, inside an outline.</summary>
@@ -432,7 +479,8 @@ namespace Ushqyr.EditorTools.Geo
                 catalog.Tracks.Add(new TrackCatalog.Entry
                 {
                     Id = TrackId(id), Environment = id, Variation = "Free flight", DisplayName = card.NameEn,
-                    Description = "No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.",
+                    Description = IsNature(id) ? "No gates: fly anywhere over the valley. F / D-pad up switches between the start points, T resets."
+                        : "No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.",
                     Json = AssetDatabase.LoadAssetAtPath<TextAsset>(TrackPath(id)),
                     Preview = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Ushqyr.EditorTools.Builders.CatalogBuilder.PreviewDir}/{TrackId(id)}.png"),
                 });
@@ -453,7 +501,8 @@ namespace Ushqyr.EditorTools.Geo
                 catalog.Environments.Add(new TrackCatalog.EnvironmentScene
                 {
                     Environment = id, SceneName = SceneName(id), DisplayName = card.NameEn,
-                    Description = "A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.",
+                    Description = IsNature(id) ? "A real place built from open elevation and map data. The land follows the measured heights; single rocks and trees are typical, not copies."
+                        : "A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.",
                     Card = card,
                 });
             }

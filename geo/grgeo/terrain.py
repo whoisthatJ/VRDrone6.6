@@ -90,6 +90,7 @@ class Heights:
     far_step: float = 30.0
     stats: dict = field(default_factory=dict)
     burns: list = field(default_factory=list)       # (mask polygons, sample points xyz): roads and water beds
+    detail: object = None            # a natural place's own relief: (x, y) -> metres to add (nature.Detail)
 
     def sample(self, x, y):
         """Ground height at (east, north); arrays allowed. Natural ground, before roads are cut into it."""
@@ -103,6 +104,8 @@ class Heights:
             if np.any(w < 1.0):
                 f = _bilinear(self.far, (self.far_half - y) / self.far_step - 0.5, (x + self.far_half) / self.far_step - 0.5)
                 v = w * v + (1.0 - w) * f
+        if self.detail is not None:
+            v = v + self.detail(x, y)
         return float(v[0]) if scalar else v
 
     def raster(self, x0, y0, x1, y1, step):

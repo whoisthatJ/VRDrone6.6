@@ -1,0 +1,258 @@
+{
+ "buildings": {
+  "height_source": {
+   "default": 234,
+   "neighbours": 0,
+   "osm_height": 0,
+   "osm_levels": 1,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "height_source_in_core": {
+   "default": 31,
+   "neighbours": 0,
+   "osm_height": 0,
+   "osm_levels": 0,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "kits": {
+   "generic": 42,
+   "industrial": 2,
+   "private_house": 191
+  },
+  "landmarks": [],
+  "osm": 179,
+  "overture_added": 56,
+  "overture_dropped": {
+   "in_osm": 209,
+   "not_accepted_dataset": 0,
+   "too_small": 7,
+   "too_thin": 2
+  }
+ },
+ "counts": {
+  "areas": 1473,
+  "buildings": 235,
+  "buildings_in_core": 31,
+  "graph_edges": 475,
+  "graph_nodes": 405,
+  "labels": 99,
+  "lines": 39,
+  "points": 681,
+  "roads": 284,
+  "trees": 27508,
+  "water": 137
+ },
+ "landmark_problems": [],
+ "names": {
+  "streets_kk": 13,
+  "streets_named": 26,
+  "streets_ru": 24
+ },
+ "override_orphans": [],
+ "overrides": 0,
+ "roads": {
+  "bridges": 27,
+  "carriageway_m2": 205812.6,
+  "length_km": 148.25,
+  "median_m2": 0.0,
+  "named": 26,
+  "tunnels": 0,
+  "width_source": {
+   "class": 269,
+   "lanes": 5,
+   "width": 10
+  }
+ },
+ "skipped": [
+  {
+   "id": "osm:r17168288.2",
+   "reason": "a hole crosses the outline; the hole is ignored"
+  },
+  {
+   "id": "osm:r17168288.2",
+   "reason": "a hole crosses the outline; the hole is ignored"
+  },
+  {
+   "id": "osm:r17168288.2",
+   "reason": "a hole crosses the outline; the hole is ignored"
+  },
+  {
+   "id": "osm:r17168288.2",
+   "reason": "a hole crosses the outline; the hole is ignored"
+  },
+  {
+   "id": "osm:w1368422058",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1368422247",
+   "reason": "width='.8' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1368425844",
+   "reason": "width='.6' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1379887306",
+   "reason": "height='0' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1416085521",
+   "reason": "width='0.5' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1416085523",
+   "reason": "width='0.5' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1417200627",
+   "reason": "width='0.2' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w292155459",
+   "reason": "width='0.6' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w292155460",
+   "reason": "width='0.5' is not a usable number; ignored"
+  }
+ ],
+ "terrain": {
+  "bridges_raised": [
+   {
+    "id": "osm:w1060437877",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w1089042302",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w1202852269",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w1315111828",
+    "raised_m": 5.69,
+    "ramp_m": 142.2,
+    "ways": 1
+   },
+   {
+    "id": "osm:w1327465596",
+    "raised_m": 3.32,
+    "ramp_m": 83.1,
+    "ways": 1
+   },
+   {
+    "id": "osm:w1327475327",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w1368425844",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w1383982323",
+    "raised_m": 5.49,
+    "ramp_m": 137.1,
+    "ways": 1
+   },
+   {
+    "id": "osm:w172922824",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w172922827",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w172922837",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w172922839",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w172922844",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w172922846",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w173577552",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w173577567",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   }
+  ],
+  "built_share": 0.0008,
+  "fallback_share": 0.0,
+  "nature": {
+   "boulders": 3801,
+   "rms_before_detail_m": 0.69,
+   "rms_m": 0.7,
+   "samples": 2995,
+   "towers": 0,
+   "worst_m": 3.61
+  },
+  "open_share": 0.9959,
+  "relief_share": 0.9941,
+  "roads_over_15_pct": 57,
+  "roofs_removed_mean_m": 0.88,
+  "steepest_path_pct": 134.2,
+  "steepest_road_pct": 49.8
+ },
+ "trees": {
+  "bushes": 1009,
+  "canopy": 25094,
+  "canopy_share_over_min": 0.1096,
+  "look": 1353,
+  "map": 52,
+  "map_row": 0
+ },
+ "water_from_landcover": {
+  "added": 1,
+  "area_m2": 749348.0,
+  "bluffs_m2": 0.0,
+  "lines_cut": 4,
+  "sea": 0
+ },
+ "water_outlines_not_read": [
+  "osm:r3427772"
+ ]
+}

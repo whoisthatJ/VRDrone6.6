@@ -25,14 +25,14 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-from . import terrain
+from . import nature, terrain
 
 SCHEMA = 1
 CLIFF_REACH_M = 120.0       # how far from the sea a steep shore is drawn as rock
 CLIFF_SLOPE = 0.15           # and how steep it must be (the 30 m elevation model flattens a cliff to this)
 GENERATOR = 'grgeo 0.1'
 CLASSES = ['ground', 'carriageway', 'sidewalk', 'footway', 'median', 'building', 'water', 'grass', 'forest', 'bare', 'crop', 'yard',
-           'shrub', 'paved', 'wetland', 'rock', 'snow', 'sand', 'park']
+           'shrub', 'paved', 'wetland', 'rock', 'snow', 'sand', 'park', 'scree', 'cliff']
 WORLDCOVER = {10: 'forest', 20: 'shrub', 30: 'grass', 40: 'crop', 50: 'yard', 60: 'bare', 70: 'snow', 80: 'water', 90: 'wetland', 95: 'wetland', 100: 'grass'}
 AREA_CLASS = {'park': 'park', 'square': 'paved', 'parking': 'paved', 'wood': 'forest', 'grass': 'grass', 'pitch': 'grass', 'playground': 'park',
               'sand': 'sand', 'rock': 'rock', 'scrub': 'shrub', 'cemetery': 'park', 'plain': 'ground'}
@@ -130,7 +130,8 @@ def surface(layers, x0, y0, x1, y1, step):
         xs = x0 + (np.arange(nx) + 0.5) * step
         ys = y1 - (np.arange(ny) + 0.5) * step
         gx, gy = np.meshgrid(xs, ys)
-        wc = cover(gx, gy)
+        wild = layers.get('nature')
+        wc = cover(*nature.jitter(gx, gy)) if wild else cover(gx, gy)
         for code, cls in WORLDCOVER.items():
             out[wc == code] = idx[cls]
 
@@ -153,6 +154,8 @@ def surface(layers, x0, y0, x1, y1, step):
 
     for kind in sorted(set(AREA_CLASS)):
         paint([(a['outer'], a['holes']) for a in layers['areas'] if a['kind'] == kind], AREA_CLASS[kind])
+    if layers.get('nature') and cover is not None:
+        nature.paint(out, gx, gy, layers['heights'].sample(gx, gy), step, layers['nature'], idx)
     paint([(w['outer'], w['holes']) for w in layers['water'] if 'outer' in w], 'water')
     from shapely.geometry import LineString
     for w in layers['water']:
@@ -195,6 +198,8 @@ def write(loc, layers, out_dir):
         put('roads', r, r['centre'][0][0], r['centre'][0][1])
     for t in layers['trees']:
         put('trees', t, t['x'], t['z'])
+    for r in layers.get('rocks') or []:
+        put('rocks', r, r['x'], r['z'])
     for p in feats['points']:
         put('points', p, p['x'], p['z'])
     for l in feats['lines']:
@@ -235,6 +240,11 @@ def write(loc, layers, out_dir):
         data, meta = _height_raster(h.far)
         _write(os.path.join(out_dir, 'rasters', 'height_far.r16.gz'), gz(data))
         rasters['height_far'] = dict(meta, file='rasters/height_far.r16.gz', west=-h.far_half, south=-h.far_half, step_m=h.far_step, width=h.far.shape[1], height=h.far.shape[0])
+        if layers.get('nature'):
+            a = nature.far_surface(h.far, h.far_half, h.far_step, layers['nature'], {c: i for i, c in enumerate(CLASSES)})
+            _write(os.path.join(out_dir, 'rasters', 'surface_far.png'), _png(a))
+            rasters['surface_far'] = {'file': 'rasters/surface_far.png', 'west': -h.far_half, 'south': -h.far_half, 'step_m': h.far_step, 'width': a.shape[1], 'height': a.shape[0],
+                                      'type': '8-bit grey PNG; the value is an index into surface_classes; row 0 is the north edge'}
     if layers.get('canopy') is not None:
         a, step = layers['canopy']
         k = max(1, int(round(4.0 / step)))
@@ -266,5 +276,7 @@ def write(loc, layers, out_dir):
         'counts': layers['stats']['counts'],
         'content_hash': content_hash(out_dir),
     }
+    if layers.get('nature'):
+        manifest['look'] = layers['nature']['look']
     _write(os.path.join(out_dir, 'manifest.json'), json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=1).encode('utf-8'))
     return manifest['content_hash']

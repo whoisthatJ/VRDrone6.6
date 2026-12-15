@@ -13,8 +13,8 @@ namespace Ushqyr.EditorTools.Geo
     [Flags]
     public enum LocationLayers
     {
-        None = 0, Terrain = 1, Streets = 2, Buildings = 4, Vegetation = 8, Water = 16, Names = 32, Furniture = 64, Landmarks = 128,
-        All = Terrain | Streets | Buildings | Vegetation | Water | Names | Furniture | Landmarks,
+        None = 0, Terrain = 1, Streets = 2, Buildings = 4, Vegetation = 8, Water = 16, Names = 32, Furniture = 64, Landmarks = 128, Rocks = 256,
+        All = Terrain | Streets | Buildings | Vegetation | Water | Names | Furniture | Landmarks | Rocks,
     }
 
     public sealed class BuildOptions
@@ -253,7 +253,7 @@ namespace Ushqyr.EditorTools.Geo
 
         public static readonly ILayerGenerator[] Generators =
         {
-            new TerrainLayer(), new WaterLayer(), new StreetLayer(), new BuildingLayer(), new VegetationLayer(), new NamesLayer(), new FurnitureLayer(), new LandmarkLayer(),
+            new TerrainLayer(), new WaterLayer(), new StreetLayer(), new BuildingLayer(), new VegetationLayer(), new NamesLayer(), new FurnitureLayer(), new LandmarkLayer(), new RockLayer(),
         };
 
         public static BuildReport Build(string locationId, LocationLayers layers = LocationLayers.All, BuildOptions options = null) =>
@@ -269,7 +269,7 @@ namespace Ushqyr.EditorTools.Geo
             if ((layers & LocationLayers.Landmarks) != 0) ctx.ReplacedByLandmarks = LandmarkLayer.Replaced(db);
             foreach (var g in Generators)
             {
-                if ((layers & g.Layer) == 0) continue;
+                if ((layers & g.Layer) == 0 || (g.Layer == LocationLayers.Rocks && db.Rocks.Count == 0)) continue;
                 var lr = new LayerReport { Layer = g.Layer.ToString(), MeshHash = "0" };
                 var sw = Stopwatch.StartNew();
                 g.Generate(ctx, lr);

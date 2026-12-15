@@ -2,7 +2,7 @@
 import json
 import os
 
-from . import config, export, lock
+from . import config, export, lock, nature
 
 # what every real location is built from (the canopy map has no tile in some places, so it is not in this list)
 REQUIRED_SOURCES = ('osm', 'copernicus-dem-30m', 'esa-worldcover', 'overture')
@@ -42,6 +42,9 @@ def check(loc, out_dir, lock_path=None):
         for o in stats.get('override_orphans', []):
             problems.append('an override matches nothing: %s %s (%s)' % (o.get('kind'), o.get('id') or o.get('at'), o.get('reason')))
         problems += stats.get('landmark_problems', [])
+        wild = stats.get('terrain', {}).get('nature')
+        if wild and wild['rms_m'] > nature.TOLERANCE_M:
+            problems.append('the ground lies %.2f m (RMS) from the elevation model, over the %.1f m limit' % (wild['rms_m'], nature.TOLERANCE_M))
     else:
         problems.append('stats.json is missing')
     if loc.kind != 'test':

@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 53.087634 N, 70.251642 E, ground 320.1 m above sea level
 - Core: 4.000 km². Ring: 5.0 km radius. Far view: 50 km.
-- Content hash: `58958e696724bcaddb47109703c8d3d728a4d317bee8be9473104cd68c0a0cae`
+- Content hash: `9804615f48c7fbb6aa87cce04bcbf5d0b1b0a8a7bf5423488dfe83fb4e95a534`
 
 ![preview](preview.png)
 
@@ -14,10 +14,10 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 |---|---|---|
 | Buildings | 2789 | 49 |
 | Streets and paths (map ways) | 572, 301.4 km | |
-| Trees | 41417 | |
+| Trees | 41466 | |
 | Points (lamps, stops, towers, monuments) | 620 | |
 | Lines (power, rail, tram, fences) | 10 | |
-| Water bodies | 17 | |
+| Water bodies | 20 | |
 | Labels | 164 | |
 
 ## Buildings: where the height comes from
@@ -29,12 +29,12 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 | Floors on the map | 232 (8%) | 0 (0%) |
 | Height from Overture | 0 (0%) | 0 (0%) |
 | Floors from Overture | 0 (0%) | 0 (0%) |
-| Median of neighbours of the same kind | 1229 (44%) | 0 (0%) |
-| Default of its kind | 1328 (48%) | 49 (100%) |
+| Median of neighbours of the same kind | 1226 (44%) | 0 (0%) |
+| Default of its kind | 1331 (48%) | 49 (100%) |
 
 - From the map: 1313 outlines. Added from Overture (not on the map): 1476.
 - Overture outlines not used: 1395 already on the map, 0 from a dataset that is not accepted, 98 under the area limit, 23 too thin.
-- By kit: private_house 2396, generic 355, panel5 30, shop 5, public_soviet 2, panel9 1.
+- By kit: private_house 2396, generic 351, panel5 30, shop 5, public_soviet 2, religious_generic 2, industrial 1, office 1, panel9 1.
 
 ## Streets
 
@@ -50,9 +50,12 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 - Built-up share of the Ring: 1.0%. Open ground (25 m from any building): 96.7%. Estimated from the low percentile (no open ground within 150 m): 0.0%.
 - Share with real relief (smoothed over 30 m, not 80 m): 63.6%. Mean height removed under buildings: -0.1 m.
 
+- Added detail: the finished ground lies 1.50 m (RMS) from the elevation model over the Core at the model's own 30 m spacing (limit 3.0 m; 1.33 m before the detail; the worst of 1961 cells 8.9 m).
+- Loose rocks: 5769. Rock towers placed by rule: 0. Bushes: 52.
+
 ## Trees
 
-- On the map: 60 single trees and 0 along mapped rows. Detected in the canopy-height map: 41357. Stand-ins where the canopy map is empty: 0.
+- On the map: 60 single trees and 0 along mapped rows. Detected in the canopy-height map: 41285. Stand-ins where the canopy map is empty: 69.
 - Canopy map: 37.8% of the area is 3 m or taller.
 
 ## Landmarks
@@ -67,6 +70,10 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 Nothing was skipped.
 
+3 wide water bodies (20.04 km²) were outlined from the land cover because the map has no closed outline for them, 1 of them a sea followed out to the far radius; 1 river lines were cut to what lies outside them.
+
+Bluffs by the sea were steepened over 78.7 ha: the 30 m elevation model smears a cliff into a slope. Foot and top keep their heights.
+
 2 water outlines are made of open pieces that leave the Ring and were not read as outlines; that water is drawn from the land cover instead: `osm:r3284955`, `osm:r946588`.
 
 Overrides: 0. Overrides that match nothing: 0.
@@ -75,8 +82,8 @@ Overrides: 0. Overrides that match nothing: 0.
 
 | Source | Licence | Downloaded | Data as of |
 |---|---|---|---|
-| Meta and WRI High Resolution Canopy Height | CC BY 4.0 | 2026-12-10 |  |
-| Copernicus DEM GLO-30 | Copernicus DEM licence (free, attribution) | 2026-12-10 |  |
-| ESA WorldCover 10 m 2021 v200 | CC BY 4.0 | 2026-12-10 |  |
-| OpenStreetMap, Geofabrik extract of Kazakhstan | ODbL 1.0 | 2026-12-10 | 2026-12-08T21:21:32Z |
-| Overture Maps, buildings theme | ODbL 1.0 for the rows used (OpenStreetMap, Microsoft ML Buildings) | 2026-12-10 | 2026-11-18.0 |
+| Meta and WRI High Resolution Canopy Height | CC BY 4.0 | 2026-12-15 |  |
+| Copernicus DEM GLO-30 | Copernicus DEM licence (free, attribution) | 2026-12-15 |  |
+| ESA WorldCover 10 m 2021 v200 | CC BY 4.0 | 2026-12-15 |  |
+| OpenStreetMap, Geofabrik extract of Kazakhstan | ODbL 1.0 | 2026-12-15 | 2026-12-08T21:21:32Z |
+| Overture Maps, buildings theme | ODbL 1.0 for the rows used (OpenStreetMap, Microsoft ML Buildings) | 2026-12-15 | 2026-11-18.0 |

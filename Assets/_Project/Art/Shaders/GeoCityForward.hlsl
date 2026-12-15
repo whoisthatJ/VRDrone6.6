@@ -14,13 +14,14 @@ TEXTURE2D_ARRAY(_GeoDetail);        SAMPLER(sampler_GeoDetail);
 TEXTURE2D_ARRAY(_GeoDetailNormal);
 
 // the kinds of surface, in the order of GeoCityLook.Layers:
-// plain, asphalt, paving, dirt, grass, plaster, brick, gravel, sheet, foliage, water
-#define GEO_LAYERS 11
+// plain, asphalt, paving, dirt, grass, plaster, brick, gravel, sheet, foliage, water, granite, sandstone
+#define GEO_LAYERS 13
+#define GEO_FIRST_ROCK 11
 // metres one tile of each covers; how strongly its colour and its relief show; how smooth it is
-static const float kGeoTile[GEO_LAYERS]   = { 4.0, 3.0, 3.0, 4.0, 3.0, 4.0, 2.2, 3.0, 2.0, 2.5, 4.0 };
-static const half  kGeoColour[GEO_LAYERS] = { 0.0, 1.0, 0.9, 1.0, 1.0, 0.6, 0.85, 1.0, 0.7, 1.0, 0.0 };
-static const half  kGeoRelief[GEO_LAYERS] = { 0.0, 0.8, 0.5, 0.9, 0.9, 0.4, 0.8, 0.9, 0.9, 1.1, 0.0 };
-static const half  kGeoSmooth[GEO_LAYERS] = { 0.15, 0.22, 0.18, 0.04, 0.04, 0.08, 0.08, 0.08, 0.42, 0.06, 0.92 };
+static const float kGeoTile[GEO_LAYERS]   = { 4.0, 3.0, 3.0, 4.0, 3.0, 4.0, 2.2, 3.0, 2.0, 2.5, 4.0, 7.0, 9.0 };
+static const half  kGeoColour[GEO_LAYERS] = { 0.0, 1.0, 0.9, 1.0, 1.0, 0.6, 0.85, 1.0, 0.7, 1.0, 0.0, 1.0, 1.0 };
+static const half  kGeoRelief[GEO_LAYERS] = { 0.0, 0.8, 0.5, 0.9, 0.9, 0.4, 0.8, 0.9, 0.9, 1.1, 0.0, 1.1, 1.0 };
+static const half  kGeoSmooth[GEO_LAYERS] = { 0.15, 0.22, 0.18, 0.04, 0.04, 0.08, 0.08, 0.08, 0.42, 0.06, 0.92, 0.12, 0.06 };
 
 void GeoCityFragment(
     Varyings input
@@ -60,6 +61,26 @@ void GeoCityFragment(
     half3 wide = SAMPLE_TEXTURE2D_ARRAY(_GeoDetail, sampler_GeoDetail, duv * 0.137 + 0.37, layer).rgb;
     half2 relief = SAMPLE_TEXTURE2D_ARRAY(_GeoDetailNormal, sampler_GeoDetail, duv, layer).rg * 2.0 - 1.0;
 
+    float3 rockLean = 0;
+    UNITY_BRANCH
+    if (layer >= GEO_FIRST_ROCK)
+    {
+        // rock turns every way: all three planes, each as much as the surface faces it, so no seam shows where one hands over
+        float3 w = an * an * an * an;
+        w /= w.x + w.y + w.z;
+        float3 q = p / kGeoTile[layer];
+        // the two upright planes share their height, so beds of rock run on round a corner
+        detail = SAMPLE_TEXTURE2D_ARRAY(_GeoDetail, sampler_GeoDetail, q.zy, layer).rgb * w.x
+               + SAMPLE_TEXTURE2D_ARRAY(_GeoDetail, sampler_GeoDetail, q.xz, layer).rgb * w.y
+               + SAMPLE_TEXTURE2D_ARRAY(_GeoDetail, sampler_GeoDetail, q.xy, layer).rgb * w.z;
+        wide = SAMPLE_TEXTURE2D_ARRAY(_GeoDetail, sampler_GeoDetail, float2((q.x + q.z) * 0.06, q.y * 0.17) + 0.37, layer).rgb;
+        half2 rx = SAMPLE_TEXTURE2D_ARRAY(_GeoDetailNormal, sampler_GeoDetail, q.zy, layer).rg * 2.0 - 1.0;
+        half2 ry = SAMPLE_TEXTURE2D_ARRAY(_GeoDetailNormal, sampler_GeoDetail, q.xz, layer).rg * 2.0 - 1.0;
+        half2 rz = SAMPLE_TEXTURE2D_ARRAY(_GeoDetailNormal, sampler_GeoDetail, q.xy, layer).rg * 2.0 - 1.0;
+        rockLean = float3(0, rx.y, rx.x) * w.x + float3(ry.x, 0, ry.y) * w.y + float3(rz.x, rz.y, 0) * w.z;
+        relief = 0;
+    }
+
     // the facade bands' own relief and glass: u runs along the wall, v up
     half3 facade = half3(0.5, 0.5, 0);
     if (wall) facade = SAMPLE_TEXTURE2D(_GeoFacadeNormal, sampler_GeoFacadeNormal, input.uv).rgb;
@@ -69,7 +90,7 @@ void GeoCityFragment(
     half3 tint = lerp(half3(1, 1, 1), detail * 2.0, strength) * lerp(half3(1, 1, 1), wide * 2.0, strength * 0.6);
     surfaceData.albedo = saturate(surfaceData.albedo * tint);
 
-    float3 n = nGeo + (dT * relief.x + dB * relief.y) * kGeoRelief[layer] * (1.0 - pane);
+    float3 n = nGeo + (dT * relief.x + dB * relief.y + rockLean) * kGeoRelief[layer] * (1.0 - pane);
     if (wall)
     {
         float3 along = normalize(cross(float3(0, 1, 0), nGeo));

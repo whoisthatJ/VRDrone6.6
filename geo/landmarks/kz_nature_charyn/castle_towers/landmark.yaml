@@ -1,0 +1,8 @@
+# A row of bedded sandstone towers growing out of one wall.
+# INSPIRED: our own shape, not a survey or a copy (Docs/locations/RIGHTS_REGISTER.md: natural, decision open). Kazakh name: needs native review.
+name: {kk: "Қамалдар алқабының мұнаралары", ru: "Башни Долины замков", en: "Towers of the Valley of Castles"}
+tier: A
+route: scripted
+mode: inspired
+height_m: 32.0
+anchor: {lat: 43.3505847, lon: 79.0756086, heading: 200}

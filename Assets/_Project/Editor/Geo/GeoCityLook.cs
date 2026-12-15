@@ -34,6 +34,8 @@ namespace Ushqyr.EditorTools.Geo
             ("sheet", "Metal/Steel_Corrugated/Steel_Corrugated"),
             ("foliage", "Ground/Grass_Mossy/Grass_Mossy"),
             ("water", null),
+            ("granite", "Rock/Rock_Granite/Rock_Granite"),
+            ("sandstone", "Rock/Rock_Sandstone/Rock_Sandstone"),
         };
 
         public static int Layer(string name)
@@ -51,9 +53,11 @@ namespace Ushqyr.EditorTools.Geo
                 case "sidewalk": case "footway": case "paved": case "concrete": case "plinth": return Layer("paving");
                 case "ground": case "bare": case "yard": case "sand": case "rock": return Layer("dirt");
                 case "grass": case "park": case "median": case "crop": case "shrub": case "wetland": case "forest": return Layer("grass");
-                case "roof_flat": return Layer("gravel");
+                case "roof_flat": case "scree": return Layer("gravel");
                 case "roof_red": case "roof_green": case "roof_grey": case "roof_blue": case "roof_gold": return Layer("sheet");
-                case "water": return Layer("water");
+                case "water": case "water_glacial": return Layer("water");
+                case "rock_granite": case "cliff": return Layer("granite");
+                case "rock_red": return Layer("sandstone");
                 case "building": return Layer("plaster");
             }
             if (entry.StartsWith("leaf_")) return Layer("foliage");
