@@ -30,14 +30,60 @@ namespace Ushqyr.Edu
         /// <summary>The assistance a person gets while the autopilot is in Manual; set by the mode a ground station picks.</summary>
         public AssistMode PilotAssist { get; private set; } = AssistMode.Position;
 
-        public MavDrone(Autopilot autopilot, double originLat, double originLon, float originAltMsl)
+        /// <param name="realPlace">The scene is a real place built from a map: degrees are then turned into metres on the
+        /// Earth's ellipsoid, so the track lies on the real streets. A made-up venue keeps the plain 111,319.5 m a degree.</param>
+        public MavDrone(Autopilot autopilot, double originLat, double originLon, float originAltMsl, bool realPlace = false)
         {
             _ap = autopilot ?? throw new ArgumentNullException(nameof(autopilot));
             _lat0 = originLat;
             _lon0 = originLon;
             _alt0 = originAltMsl;
             _cosLat = Math.Max(Math.Cos(originLat * Math.PI / 180.0), 1e-6);
+            _real = realPlace;
+            double sin = Math.Sin(originLat * Math.PI / 180.0), w = 1.0 - E2 * sin * sin;
+            _across = A / Math.Sqrt(w);
+            _along = A * (1.0 - E2) / (w * Math.Sqrt(w));
+            _tan = sin / _cosLat;
         }
+
+        private const double A = 6378137.0, E2 = 0.00669437999014, Rad = Math.PI / 180.0;
+        private readonly bool _real;
+        /// <summary>The Earth's radii of curvature at the origin, east-west and north-south.</summary>
+        private readonly double _across, _along, _tan;
+
+        /// <summary>Metres east and north of the origin as latitude and longitude. For a real place the second-order terms
+        /// of the tangent plane are kept: within 5 km it agrees with the map's own projection to a few centimetres.</summary>
+        private void ToDegrees(double east, double north, out double lat, out double lon)
+        {
+            if (!_real)
+            {
+                lat = _lat0 + north / MetresPerDegree;
+                lon = _lon0 + east / (MetresPerDegree * _cosLat);
+                return;
+            }
+            lat = _lat0 + (north / _along - east * east * _tan / (2.0 * _across * _along)) / Rad;
+            lon = _lon0 + east / (_across * _cosLat) * (1.0 + north * _tan / _across) / Rad;
+        }
+
+        private void ToMetres(double lat, double lon, out double east, out double north)
+        {
+            if (!_real)
+            {
+                east = (lon - _lon0) * MetresPerDegree * _cosLat;
+                north = (lat - _lat0) * MetresPerDegree;
+                return;
+            }
+            east = north = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                ToDegrees(east, north, out double la, out double lo);
+                east += (lon - lo) * Rad * _across * _cosLat;
+                north += (lat - la) * Rad * _along;
+            }
+        }
+
+        private double LatAt(double east, double north) { ToDegrees(east, north, out double lat, out _); return lat; }
+        private double LonAt(double east, double north) { ToDegrees(east, north, out _, out double lon); return lon; }
 
         /// <summary>Call every step before the endpoint is polled, with the drone's present state.</summary>
         public void Sync(in QuadState s, in AutopilotSensors sensors, float batteryVolts)
@@ -56,11 +102,14 @@ namespace Ushqyr.Edu
             }
         }
 
-        public Vec3 ToLocal(double lat, double lon, float altRel) =>
-            new Vec3((float)((lon - _lon0) * MetresPerDegree * _cosLat), _ap.Home.y + altRel, (float)((lat - _lat0) * MetresPerDegree));
+        public Vec3 ToLocal(double lat, double lon, float altRel)
+        {
+            ToMetres(lat, lon, out double east, out double north);
+            return new Vec3((float)east, _ap.Home.y + altRel, (float)north);
+        }
 
-        public double Lat => _lat0 + _s.Position.z / MetresPerDegree;
-        public double Lon => _lon0 + _s.Position.x / (MetresPerDegree * _cosLat);
+        public double Lat => LatAt(_s.Position.x, _s.Position.z);
+        public double Lon => LonAt(_s.Position.x, _s.Position.z);
         public float AltMsl => _alt0 + _s.Position.y;
         public float AltRel => _s.Position.y - (_ap.HasHome ? _ap.Home.y : _sensors.GroundY);
         public float VelNorth => _s.Velocity.z;
@@ -75,8 +124,8 @@ namespace Ushqyr.Edu
         public bool Landed => _s.Position.y - _sensors.GroundY < 0.4f;
         public float BatteryVolts => _volts;
         public int BatteryPercent => _sensors.Battery < 0f ? 100 : (int)Math.Round(_sensors.Battery * 100f);
-        public double HomeLat => _lat0 + (_ap.HasHome ? _ap.Home.z : 0f) / MetresPerDegree;
-        public double HomeLon => _lon0 + (_ap.HasHome ? _ap.Home.x : 0f) / (MetresPerDegree * _cosLat);
+        public double HomeLat => _ap.HasHome ? LatAt(_ap.Home.x, _ap.Home.z) : _lat0;
+        public double HomeLon => _ap.HasHome ? LonAt(_ap.Home.x, _ap.Home.z) : _lon0;
         public float HomeAltMsl => _alt0 + (_ap.HasHome ? _ap.Home.y : 0f);
 
         /// <summary>The mission item being flown, counted as the ground station counts (item 0 is the home position).</summary>

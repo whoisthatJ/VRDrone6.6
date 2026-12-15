@@ -44,6 +44,8 @@ namespace Ushqyr.Game
             /// <summary>Every listed landmark is still a plain mass, not a model of the real object.</summary>
             public bool StandIns;
             public string NameKk, NameRu, NameEn;
+            /// <summary>Degrees north and east of the place's origin, for the map of places.</summary>
+            public float Lat, Lon;
             /// <summary>Metres above sea level at the origin.</summary>
             public float HeightM;
             public float CoreKm2, SizeMb;
@@ -57,6 +59,12 @@ namespace Ushqyr.Game
 
         public List<Entry> Tracks = new List<Entry>();
         public List<EnvironmentScene> Environments = new List<EnvironmentScene>();
+
+        /// <summary>In the built simulator the lists hold only the real places that were installed with it.</summary>
+        private void OnEnable()
+        {
+            if (!Application.isEditor) LocationPacks.LeaveOutMissing(Tracks, Environments, LocationPacks.Installed);
+        }
 
         public Entry Find(string id)
         {

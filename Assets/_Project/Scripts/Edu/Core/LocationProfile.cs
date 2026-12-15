@@ -71,6 +71,51 @@ namespace Ushqyr.Edu
             public double[] Outline = new double[0];
         }
 
+        /// <summary>Street names for the map, each once, the widest street first.</summary>
+        public readonly List<MapLabel> Labels = new List<MapLabel>();
+
+        public sealed class MapLabel
+        {
+            public string Kk = "", Ru = "", En = "";
+            /// <summary>Where the name stands, and how far it is turned from "left to right" on the map, anticlockwise, -90 to 90 degrees.</summary>
+            public double X, Z, Deg;
+            /// <summary>How many metres of the street there are to write along.</summary>
+            public double Room;
+
+            /// <summary>
+            /// The middle of the part of the street that lies inside a window of the map, and that part's length in metres;
+            /// false when the street does not pass there.
+            /// </summary>
+            public bool Within(double x0, double z0, double x1, double z1, out double x, out double z, out double length)
+            {
+                double dx = Math.Cos(Deg * Math.PI / 180), dz = Math.Sin(Deg * Math.PI / 180), from = -Room / 2, to = Room / 2;
+                x = X; z = Z; length = 0;
+                foreach (var (at, way, low, high) in new[] { (X, dx, x0, x1), (Z, dz, z0, z1) })
+                {
+                    if (Math.Abs(way) < 1e-9)
+                    {
+                        if (at < low || at > high) return false;
+                        continue;
+                    }
+                    double a = (low - at) / way, b = (high - at) / way;
+                    from = Math.Max(from, Math.Min(a, b));
+                    to = Math.Min(to, Math.Max(a, b));
+                }
+                length = to - from;
+                if (length <= 0) return false;
+                x = X + dx * (from + to) / 2;
+                z = Z + dz * (from + to) / 2;
+                return true;
+            }
+
+            /// <summary>The name in a language; where the map has none in it, Kazakh, then Russian, then English.</summary>
+            public string In(string language)
+            {
+                string own = language == "ru" ? Ru : language == "en" ? En : Kk;
+                return own.Length > 0 ? own : Kk.Length > 0 ? Kk : Ru.Length > 0 ? Ru : En;
+            }
+        }
+
         public int ObstacleSide => 2 * ObstacleHalf + 1;
 
         /// <summary>The top of the highest thing at a point, metres above the ground there; 0 in the open and outside the map.</summary>
@@ -326,6 +371,18 @@ namespace Ushqyr.Edu
                     sb.Append("]}");
                 }
                 sb.Append("],\n");
+                if (Labels.Count > 0)
+                {
+                    string Plain(string s) => s.Replace("\\", "").Replace("\"", "'");
+                    sb.Append("  \"labels\": [\n");
+                    for (int i = 0; i < Labels.Count; i++)
+                    {
+                        MapLabel l = Labels[i];
+                        sb.Append(i > 0 ? ",\n" : "").Append("    {\"x\": ").Append(l.X.ToString("0.#", inv)).Append(", \"z\": ").Append(l.Z.ToString("0.#", inv)).Append(", \"deg\": ").Append(l.Deg.ToString("0.#", inv))
+                            .Append(", \"room\": ").Append(l.Room.ToString("0", inv)).Append(", \"kk\": \"").Append(Plain(l.Kk)).Append("\", \"ru\": \"").Append(Plain(l.Ru)).Append("\", \"en\": \"").Append(Plain(l.En)).Append("\"}");
+                    }
+                    sb.Append("\n  ],\n");
+                }
             }
             sb.Length -= 2;
             sb.Append("\n}\n");
@@ -394,6 +451,11 @@ namespace Ushqyr.Edu
                         for (int i = 0; i < points.Length; i++) points[i] = outline[i] is double v ? v : throw new FormatException("location " + p.Place + ": a no-fly outline holds something that is not a number");
                         p.NoFly.Add(new NoFlyZone { Name = Json.Str(zone, "name", ""), Outline = points });
                     }
+                List<object> labels = Json.Arr(o, "labels");
+                if (labels != null)
+                    foreach (object item in labels)
+                        if (item is Dictionary<string, object> l)
+                            p.Labels.Add(new MapLabel { X = Json.Num(l, "x", 0), Z = Json.Num(l, "z", 0), Deg = Json.Num(l, "deg", 0), Room = Json.Num(l, "room", 0), Kk = Json.Str(l, "kk", ""), Ru = Json.Str(l, "ru", ""), En = Json.Str(l, "en", "") });
             }
             p.FindReach();
             p.FindStructures();

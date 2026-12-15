@@ -6781,6 +6781,18 @@ MonoBehaviour:
     m_Key: A real place built from open elevation and map data. The land follows the measured heights; single rocks and trees are typical, not copies.
     m_Metadata:
       m_Items: []
+  - m_Id: 15470575673442304
+    m_Key: Real places of Kazakhstan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15470575736356864
+    m_Key: All places
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15470575736356865
+    m_Key: "Outline of the country: \xA9 OpenStreetMap contributors. For choosing a place only."
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

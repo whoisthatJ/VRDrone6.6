@@ -3,6 +3,8 @@
     python -m grgeo fetch|build|report|check|release <id|all> [--locations FILE] [--out DIR]
     python -m grgeo landmarks <id> [--only NAME]      make the landmark models of a built location with Blender
     python -m grgeo credits
+    python -m grgeo accept                            the ten cities against the raw map (acceptance tests 2 to 6)
+    python -m grgeo outline                           the country's outline for the menu's map of places
 Run from the geo/ folder with the project's environment (geo/.venv). Exit codes: 0 done, 1 a check failed, 2 usage.
 """
 import argparse
@@ -11,7 +13,7 @@ import sys
 
 from . import config
 
-COMMANDS = ('fetch', 'build', 'report', 'check', 'credits', 'release', 'landmarks')
+COMMANDS = ('fetch', 'build', 'report', 'check', 'credits', 'release', 'landmarks', 'accept', 'outline')
 
 
 def main(argv=None):
@@ -33,6 +35,18 @@ def main(argv=None):
     if a.target != 'all' and a.target not in locs:
         print('grgeo: no location %r. Known: %s' % (a.target, ', '.join(sorted(locs))), file=sys.stderr)
         return 2
+    if a.command == 'outline':
+        from . import outline
+        return outline.run()
+    if a.command == 'accept':
+        from . import accept
+        result = accept.run([locs[k] for k in sorted(locs)], out_root)
+        print(accept.write(result, os.path.join(config.ROOT, 'Docs', 'locations', 'MAP_CHECK.md')))
+        bad = {k: accept.failures(m) for k, m in result.items()}
+        for k in sorted(bad):
+            for p in bad[k]:
+                print('%s: %s' % (k, p))
+        return 1 if any(bad.values()) else 0
     chosen = [locs[k] for k in sorted(locs)] if a.target == 'all' else [locs[a.target]]
     code = 0
     for loc in chosen:

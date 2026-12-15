@@ -18,7 +18,7 @@ namespace Ushqyr.Edu
     {
         public const int GroundStationPort = 14550, ProgramPort = 14551;
         public const string Allowed = "mavlink", ArmNote = "mav_arm", TakeoffNote = "mav_takeoff", GoToNote = "mav_goto";
-        /// <summary>Where the places stand on the map until each has an origin of its own: the EXPO site in Astana.</summary>
+        /// <summary>Where a hand-built venue stands on the map: the EXPO site in Astana. A generated real place has an origin of its own.</summary>
         public const double OriginLat = 51.0893, OriginLon = 71.4161;
         public const float OriginAlt = 350f;
 
@@ -89,7 +89,10 @@ namespace Ushqyr.Edu
             {
                 Close();
                 _for = runner;
-                _drone = new MavDrone(flight.Autopilot, OriginLat, OriginLon, OriginAlt);
+                var place = FindAnyObjectByType<Ushqyr.Geo.GeoLocationRoot>();
+                _drone = place != null
+                    ? new MavDrone(flight.Autopilot, place.originLat, place.originLon, (float)place.originAlt, true)
+                    : new MavDrone(flight.Autopilot, OriginLat, OriginLon, OriginAlt);
                 try
                 {
                     _endpoint = new MavlinkEndpoint(_drone, SystemId(), GroundStationPort);

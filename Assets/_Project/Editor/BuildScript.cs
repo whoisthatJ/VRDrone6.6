@@ -182,7 +182,19 @@ namespace Ushqyr.EditorTools
             UnityEditor.CrashReporting.CrashReportingSettings.enabled = false;
             try
             {
-                Build(path, BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, scenes, new[] { "USHQYR_SCHOOL" }, () => SchoolCheck(path));
+                // the full school version carries the real places as packs beside the program, which the installer offers one by one
+                string packs = "", manifest = null;
+                if (scenes == null)
+                {
+                    string[] places = Geo.LocationPackBuilder.Ready().Select(Geo.LocationFlight.ScenePath).ToArray();
+                    if (places.Length > 0)
+                    {
+                        packs = "\nContent packs:\n" + Geo.LocationPackBuilder.Build(Geo.LocationPackBuilder.Folder, places);
+                        manifest = Geo.LocationPackBuilder.ManifestOf(Geo.LocationPackBuilder.Folder);
+                        scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).Except(places).ToArray();
+                    }
+                }
+                Build(path, BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, scenes, new[] { "USHQYR_SCHOOL" }, () => SchoolCheck(path) + packs, manifest);
             }
             finally
             {
@@ -296,7 +308,7 @@ namespace Ushqyr.EditorTools
         }
 
         private static void Build(string path, BuildTarget target, BuildTargetGroup targetGroup, string[] scenes = null, string[] defines = null,
-            System.Func<string> afterBuild = null)
+            System.Func<string> afterBuild = null, string packsManifest = null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             scenes ??= EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
@@ -308,6 +320,7 @@ namespace Ushqyr.EditorTools
                 targetGroup = targetGroup,
                 options = BuildOptions.None,
                 extraScriptingDefines = defines,
+                assetBundleManifestPath = packsManifest,
             };
 
             ApplyIcon();

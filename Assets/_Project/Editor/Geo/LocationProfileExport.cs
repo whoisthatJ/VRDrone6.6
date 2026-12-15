@@ -123,9 +123,100 @@ namespace Ushqyr.EditorTools.Geo
                     At(World((i - p.ObstacleHalf) * p.ObstacleStep, (j - p.ObstacleHalf) * p.ObstacleStep), out float top, out _);
                     p.Obstacles[j * p.ObstacleSide + i] = (byte)Mathf.Clamp(Mathf.CeilToInt(top * 2f), 0, 255);
                 }
+            StreetNames(db, p, start, yawDeg);
             p.FindReach();
             p.FindStructures();
             return p;
+        }
+
+        /// <summary>The map cuts a street into pieces at its crossings: pieces that meet end to end and go straight on are one line again.</summary>
+        private static List<List<Vector2>> Joined(List<List<Vector2>> lines)
+        {
+            static Vector2 Way(Vector2 from, Vector2 to) => (to - from).normalized;
+            for (bool again = true; again;)
+            {
+                again = false;
+                for (int i = 0; i < lines.Count && !again; i++)
+                    for (int j = i + 1; j < lines.Count && !again; j++)
+                    {
+                        List<Vector2> a = lines[i], b = lines[j];
+                        for (int turn = 0; turn < 4 && !again; turn++)          // the end of one at the start of the other, either of them turned round
+                        {
+                            if (turn == 1 || turn == 3) b.Reverse();
+                            if (turn == 2) a.Reverse();
+                            if ((a[a.Count - 1] - b[0]).sqrMagnitude > 0.36f || Vector2.Angle(Way(a[a.Count - 2], a[a.Count - 1]), Way(b[0], b[1])) > 25f) continue;
+                            a.AddRange(b.Skip(1));
+                            lines.RemoveAt(j);
+                            again = true;
+                        }
+                    }
+            }
+            return lines;
+        }
+
+        /// <summary>
+        /// The names of the streets on the map: each once, at the middle of the longest stretch that runs inside the map
+        /// and keeps its direction; the widest streets first, and none on top of another.
+        /// </summary>
+        private static void StreetNames(Geodatabase db, LocationProfile p, Vector2 start, float yawDeg)
+        {
+            float yaw = yawDeg * Mathf.Deg2Rad, cos = Mathf.Cos(yaw), sin = Mathf.Sin(yaw), edge = (float)(p.Half * p.Step) - 6f;
+            Vector2 Local(Vector3 w) { float dx = w.x - start.x, dz = w.z - start.y; return new Vector2(dx * cos - dz * sin, dx * sin + dz * cos); }
+            var best = new Dictionary<string, (float width, LocationProfile.MapLabel label)>(StringComparer.Ordinal);
+            var pieces = new Dictionary<string, (Geodatabase.Name name, float width, List<List<Vector2>> lines)>(StringComparer.Ordinal);
+            foreach (var r in db.Roads.OrderBy(r => r.Id, StringComparer.Ordinal))
+            {
+                if (r.Name == null || r.Tunnel || r.Centre == null || r.Centre.Length < 2) continue;
+                string key = (r.Name.Kk ?? "") + "|" + (r.Name.Ru ?? "") + "|" + (r.Name.En ?? "");
+                if (key.Length == 2) continue;
+                if (!pieces.TryGetValue(key, out var all)) all = (r.Name, r.Width, new List<List<Vector2>>());
+                all.width = Mathf.Max(all.width, r.Width);
+                all.lines.Add(r.Centre.Select(Local).ToList());
+                pieces[key] = all;
+            }
+            foreach (var street in pieces)
+            foreach (List<Vector2> centre in Joined(street.Value.lines))
+            {
+                string key = street.Key, kk = street.Value.name.Kk ?? "", ru = street.Value.name.Ru ?? "", en = street.Value.name.En ?? "";
+                // walk the street in steps of two metres; a stretch ends at the map's edge or where the street has turned 25 degrees
+                var run = new List<Vector2>();
+                Vector2 heading = Vector2.zero;
+                void Close()
+                {
+                    if (run.Count > 1)
+                    {
+                        Vector2 a = run[0], b = run[run.Count - 1], mid = run[run.Count / 2];
+                        float room = (b - a).magnitude;
+                        if (room >= 30f && (!best.TryGetValue(key, out var had) || room > had.label.Room))
+                        {
+                            float deg = Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
+                            if (deg > 90f) deg -= 180f; else if (deg <= -90f) deg += 180f;
+                            best[key] = (street.Value.width, new LocationProfile.MapLabel { Kk = kk, Ru = ru, En = en, X = Math.Round(mid.x, 1), Z = Math.Round(mid.y, 1), Deg = Math.Round(deg, 1), Room = Math.Round(room) });
+                        }
+                    }
+                    run.Clear();
+                    heading = Vector2.zero;
+                }
+                for (int i = 0; i + 1 < centre.Count; i++)
+                {
+                    Vector2 a = centre[i], b = centre[i + 1];
+                    float length = (b - a).magnitude;
+                    if (length < 0.01f) continue;
+                    Vector2 dir = (b - a) / length;
+                    if (heading != Vector2.zero && Vector2.Angle(heading, dir) > 25f) Close();
+                    if (heading == Vector2.zero) heading = dir;
+                    int steps = Mathf.Max(1, Mathf.CeilToInt(length / 2f));
+                    for (int k = run.Count == 0 ? 0 : 1; k <= steps; k++)
+                    {
+                        Vector2 q = Vector2.Lerp(a, b, k / (float)steps);
+                        if (Mathf.Abs(q.x) > edge || Mathf.Abs(q.y) > edge) { Close(); heading = dir; }
+                        else run.Add(q);
+                    }
+                }
+                Close();
+            }
+            foreach (var l in best.Values.OrderByDescending(v => v.width).ThenByDescending(v => v.label.Room).ThenBy(v => v.label.X).Select(v => v.label))
+                if (p.Labels.Count < 24 && p.Labels.All(o => (o.X - l.X) * (o.X - l.X) + (o.Z - l.Z) * (o.Z - l.Z) > 18 * 18)) p.Labels.Add(l);
         }
 
         /// <summary>The map picture: the profile's square from above, ahead of the start at the top; ground by its kind, buildings, trees.</summary>

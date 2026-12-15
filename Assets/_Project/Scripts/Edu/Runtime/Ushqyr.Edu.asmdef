@@ -6,6 +6,7 @@
         "Ushqyr.Bench",
         "Ushqyr.Flight",
         "Ushqyr.Vehicle",
+        "Ushqyr.Track",
         "Ushqyr.Input",
         "Ushqyr.Core",
         "Unity.InputSystem",

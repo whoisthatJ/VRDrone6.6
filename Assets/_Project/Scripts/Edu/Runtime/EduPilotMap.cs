@@ -85,6 +85,26 @@ namespace Ushqyr.Edu
             return rt;
         }
 
+        /// <summary>The names of the streets along them, in the player's language; a name that has no room on this map is left out.</summary>
+        public static void WriteStreets(RectTransform map, LocationProfile profile, double midX, double midZ, double span, float pixelsPerMetre, Func<double, double, Vector2> onMap, Vector2 anchor, float size)
+        {
+            foreach (LocationProfile.MapLabel l in profile.Labels)
+            {
+                if (!l.Within(midX - span, midZ - span, midX + span, midZ + span, out double x, out double z, out double length)) continue;
+                TextMeshProUGUI t = EduUi.Text(map, l.In(L.Current), 0f, 0f, 10f, size * 1.4f, size, new Color(1f, 1f, 1f, 0.9f), TextAlignmentOptions.Center);
+                float wide = t.GetPreferredValues().x + 4f;
+                if (wide > (float)length * pixelsPerMetre * 1.1f) { Destroy(t.gameObject); continue; }
+                t.outlineWidth = 0.25f;
+                t.outlineColor = new Color32(0, 0, 0, 220);
+                RectTransform rt = t.rectTransform;
+                rt.anchorMin = rt.anchorMax = anchor;
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(wide, size * 1.4f);
+                rt.anchoredPosition = onMap(x, z);
+                rt.localRotation = Quaternion.Euler(0f, 0f, (float)l.Deg);
+            }
+        }
+
         private void Build(Transform canvas)
         {
             ActivityDefinition a = _runner.Activity;
@@ -120,6 +140,8 @@ namespace Ushqyr.Edu
                 image.uvRect = new Rect((float)((_cx - _span + half) / (2 * half)), (float)((_cz - _span + half) / (2 * half)), (float)(_span / half), (float)(_span / half));
             }
             else image.color = new Color(0.12f, 0.14f, 0.17f, 1f);
+
+            if (profile != null) WriteStreets(box, profile, _cx, _cz, _span, _scale, OnMap, Vector2.zero, 14f);
 
             int checkpoint = 0;
             foreach (ActivityObject o in a.Setup.Objects)

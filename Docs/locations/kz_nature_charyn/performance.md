@@ -8,11 +8,13 @@ Flown by `LocationBenchmark` in editor play mode on the development PC (not a pl
 |---|---|---|---|---|---|---|---|
 | High (L6, nature) | 1920×1080 | 179 | 113 | 1.28 M (most 1.72 M) | 745 (most 995) | 576 MB | 1435 MB |
 | High (L6, nature) | 1920×1080 | 179 | 113 | 1.28 M (most 1.72 M) | 745 (most 994) | 576 MB | 1435 MB |
+| Low (L6, nature) | 1920×1080 | 188 | 120 | 0.94 M (most 1.35 M) | 624 (most 830) | 467 MB | 1495 MB |
+| Low (L6, nature) | 1920×1080 | 187 | 97 | 0.94 M (most 1.35 M) | 624 (most 830) | 467 MB | 1494 MB |
 
-In the order flown. Data builds and tests ran on the PC during some of these flights. The other presets were not flown.
+In the order flown. Data builds and tests ran on the PC during some of these flights. Both Low flights are inside the school budget of §12 (60 frames a second, 45 in the slowest 1%, 2 M triangles, 1,200 draw calls), on this PC; a school PC with built-in graphics has not been measured. Medium was not flown.
 The generated files take 224 MB on disk.
 
-Where the last flight's time went (`PlayerLoop` is the game's main-thread work; the rest of the frame is outside it, mostly the editor):
+Where the last High flight's time went (`PlayerLoop` is the game's main-thread work; the rest of the frame is outside it, mostly the editor):
 
 ```
 High (L6, nature): 15568 frames; median 5.45 ms, 99th 7.69 ms, longest 19 16 15 15 14 14 14 14

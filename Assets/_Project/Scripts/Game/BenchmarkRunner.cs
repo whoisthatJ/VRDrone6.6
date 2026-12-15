@@ -105,6 +105,7 @@ namespace Ushqyr.Game
 
         private IEnumerator Measure(string scene, string preset)
         {
+            LocationPacks.Open(scene);
             var load = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
             if (load == null)
             {

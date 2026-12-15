@@ -114,8 +114,33 @@ namespace Ushqyr.Edu
         {
             if (t == null) throw new ArgumentNullException(nameof(t));
             if (p == null) throw new ArgumentNullException(nameof(p));
-            var s = new Site { T = t, P = p, R = new ScenarioRandom(seed, t.Id + "@" + p.Place) };
+            // The best work area first. On broken ground (a real street, a canyon) the work may not fit there: then the
+            // next-best areas are tried in a fixed order, so the same seed still gives the same scenario.
+            Dictionary<string, object> first = null;
+            InvalidOperationException refused = null;
+            try
+            {
+                first = BuildAt(t, p, seed, null, "");
+                if (Validate(first, p).Length == 0) return first;
+            }
+            catch (InvalidOperationException e) { refused = e; }
+            List<double[]> others = OtherSites(t, p);
+            for (int i = 0; i < others.Count; i++)
+                try
+                {
+                    Dictionary<string, object> built = BuildAt(t, p, seed, others[i], "#" + (i + 1).ToString(CultureInfo.InvariantCulture));
+                    if (Validate(built, p).Length == 0) return built;
+                }
+                catch (InvalidOperationException) { }
+            if (first != null) return first;
+            throw refused;
+        }
+
+        private static Dictionary<string, object> BuildAt(ScenarioTemplate t, LocationProfile p, int seed, double[] site, string salt)
+        {
+            var s = new Site { T = t, P = p, R = new ScenarioRandom(seed, t.Id + "@" + p.Place + salt) };
             FindSite(s);
+            if (site != null) { s.Cx = site[0]; s.Cz = site[1]; s.Radius = site[2]; s.H = site[3]; }
             switch (t.Kind)
             {
                 case "search": Search(s); break;
@@ -214,6 +239,44 @@ namespace Ushqyr.Edu
                 return;
             }
             throw new InvalidOperationException("no open area large enough near the start of \"" + p.Place + "\"");
+        }
+
+        /// <summary>Work areas to fall back on, large ones first: up to six of each size, well apart, best ground first.</summary>
+        private static List<double[]> OtherSites(ScenarioTemplate t, LocationProfile p)
+        {
+            var s = new Site { T = t, P = p };
+            var found = new List<double[]>();
+            double roof = p.RoofNear(20);
+            s.Indoors = roof < LocationProfile.OpenSky;
+            foreach (double scale in new[] { 1.0, 0.8, 0.62, 0.48, 0.36, 0.27 })
+            {
+                double r = t.Radius * scale;
+                if (r < 9) break;
+                var ranked = new List<double[]>();
+                foreach (int c in p.OpenCells(0, 0, 95))
+                {
+                    if ((c % p.Side + c / p.Side) % 2 != 0) continue;
+                    p.Centre(c, out double x, out double z);
+                    double away = Math.Sqrt(x * x + z * z);
+                    if (away < r * 0.6 + 6) continue;
+                    double share = p.OpenCells(x, z, r).Count * p.Step * p.Step / (Math.PI * r * r);
+                    if (share >= 0.72) ranked.Add(new[] { x, z, share * 100 - away * 0.25 + (z > 0 ? 6 : 0), c });
+                }
+                ranked.Sort((a, b) => a[2] != b[2] ? b[2].CompareTo(a[2]) : a[3].CompareTo(b[3]));
+                int first = found.Count;
+                foreach (double[] q in ranked)
+                {
+                    bool apart = true;
+                    for (int i = first; i < found.Count; i++)
+                        if (Flat(found[i][0] - q[0], found[i][1] - q[1]) < Math.Max(9, r * 0.4)) { apart = false; break; }
+                    if (!apart) continue;
+                    double h = HeightFor(s, q[0], q[1], r, roof);
+                    if (h <= 0) continue;
+                    found.Add(new[] { q[0], q[1], r, h });
+                    if (found.Count - first >= 6) break;
+                }
+            }
+            return found;
         }
 
         private static readonly Dictionary<string, KeyValuePair<LocationProfile, double[]>> Sites = new Dictionary<string, KeyValuePair<LocationProfile, double[]>>();

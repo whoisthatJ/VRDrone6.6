@@ -259,6 +259,7 @@ namespace Ushqyr.UI
             Vector2 OnMap(double x, double z) => new Vector2((float)(x - _mapX + span) * scale, -(float)(_mapZ + span - z) * scale);
             RectTransform marks = UiKit.Rect(box, "Marks", Vector2.zero, new Vector2(MapSize, MapSize));
             marks.gameObject.AddComponent<RectMask2D>();
+            EduPilotMap.WriteStreets(marks, profile, _mapX, _mapZ, span, scale, OnMap, new Vector2(0f, 1f), 15f);
             void Mark(double x, double z, float size, Texture2D shape, Color colour, string text)
             {
                 Vector2 at = OnMap(x, z);

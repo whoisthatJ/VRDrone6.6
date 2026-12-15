@@ -85,8 +85,7 @@ namespace Ushqyr.Game
                 SaveSystem.Commit();
             }
             PendingEdit = null;
-            SceneManager.LoadScene(scene);
-            return true;
+            return Load(scene);
         }
 
         /// <summary>Opens a track (new, user or a copy of a built-in) in the VR track editor.</summary>
@@ -105,8 +104,7 @@ namespace Ushqyr.Game
                 return false;
             }
             PendingEdit = track;
-            SceneManager.LoadScene(scene);
-            return true;
+            return Load(scene);
         }
 
         /// <summary>
@@ -122,6 +120,17 @@ namespace Ushqyr.Game
                 return false;
             }
             PendingEdit = null;
+            return Load(scene);
+        }
+
+        /// <summary>Opens a venue's scene, from the program or from its content pack; false when this copy does not have it.</summary>
+        private static bool Load(string scene)
+        {
+            if (!LocationPacks.Open(scene))
+            {
+                Debug.LogWarning($"[Ushqyr] The scene '{scene}' is not installed");
+                return false;
+            }
             SceneManager.LoadScene(scene);
             return true;
         }

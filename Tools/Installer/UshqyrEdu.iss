@@ -7,7 +7,7 @@
 ;
 ; For school IT, without any questions:
 ;   Ushqyr_Edu_Setup_1.6.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS
-;        /COMPONENTS="seat,programming,video" /TASKS="firewall,desktopicon" /LICENCE="D:\room12.ushqyr-licences"
+;        /COMPONENTS="seat,programming,video,places\almaty_centre" /TASKS="firewall,desktopicon" /LICENCE="D:\room12.ushqyr-licences"
 ;   /LICENCE=<file>   a licence (or a room's bundle) put beside the program; each PC takes its own from it.
 ;   /LOG=<file>       what the installer did.
 ; Uninstall, silently:  "<folder>\unins000.exe" /VERYSILENT            (keeps the class data and the settings)
@@ -25,6 +25,10 @@
 #ifndef BuildDir
   ; The school build: nothing in it can reach the internet (Docs/edu/school_build.md).
   #define BuildDir "..\..\Builds\School\Windows"
+#endif
+#ifndef PacksDir
+  ; Written beside the school build by LocationPackBuilder.
+  #define PacksDir "..\..\Builds\School\Packs"
 #endif
 #define ThirdParty "..\..\ThirdParty\edu"
 #define RuleName "Ushqyr simulator"
@@ -68,6 +72,34 @@ english.CompProgramming=Programming tools: Python for students' programs (about 
 russian.CompProgramming=Средства программирования: Python для программ учеников (около 120 МБ)
 english.CompVideo=Video export of replays: ffmpeg (about 130 MB)
 russian.CompVideo=Экспорт повторов в видео: ffmpeg (около 130 МБ)
+english.CompPlaces=Real places of Kazakhstan
+russian.CompPlaces=Реальные места Казахстана
+english.Place_kyzylorda_centre=Kyzylorda
+russian.Place_kyzylorda_centre=Кызылорда
+english.Place_almaty_centre=Almaty
+russian.Place_almaty_centre=Алматы
+english.Place_astana_nurzhol=Astana
+russian.Place_astana_nurzhol=Астана
+english.Place_shymkent_centre=Shymkent
+russian.Place_shymkent_centre=Шымкент
+english.Place_karaganda_centre=Karaganda
+russian.Place_karaganda_centre=Караганда
+english.Place_aktobe_centre=Aktobe
+russian.Place_aktobe_centre=Актобе
+english.Place_aktau_seafront=Aktau
+russian.Place_aktau_seafront=Актау
+english.Place_oskemen_strelka=Oskemen (Ust-Kamenogorsk)
+russian.Place_oskemen_strelka=Усть-Каменогорск
+english.Place_pavlodar_embankment=Pavlodar
+russian.Place_pavlodar_embankment=Павлодар
+english.Place_turkistan_azret_sultan=Turkistan
+russian.Place_turkistan_azret_sultan=Туркестан
+english.Place_nature_ile_alatau=Ile-Alatau
+russian.Place_nature_ile_alatau=Иле-Алатау
+english.Place_nature_burabay=Burabay
+russian.Place_nature_burabay=Бурабай (Боровое)
+english.Place_nature_charyn=Charyn Canyon
+russian.Place_nature_charyn=Чарынский каньон
 english.TaskFirewall=Allow the simulator through the Windows firewall on private and domain networks (for classes and races on the school's network)
 russian.TaskFirewall=Разрешить симулятор в брандмауэре Windows для частных и доменных сетей (для занятий и гонок в сети школы)
 english.KeepData=Keep the class data (students, results, replays) and the settings on this PC?
@@ -81,6 +113,49 @@ Name: "custom"; Description: "{code:CustomName}"; Flags: iscustom
 Name: "seat"; Description: "{cm:CompSeat}"; Types: full custom; Flags: fixed
 Name: "programming"; Description: "{cm:CompProgramming}"; Types: full
 Name: "video"; Description: "{cm:CompVideo}"; Types: full
+#ifexist PacksDir + "\shared.pack"
+; The real places: one pack each, and the shared pack with any of them. The simulator lists the ones it finds.
+Name: "places"; Description: "{cm:CompPlaces}"; Types: full
+  #ifexist PacksDir + "\flight_kz_kyzylorda_centre.pack"
+Name: "places\kyzylorda_centre"; Description: "{cm:Place_kyzylorda_centre}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_almaty_centre.pack"
+Name: "places\almaty_centre"; Description: "{cm:Place_almaty_centre}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_astana_nurzhol.pack"
+Name: "places\astana_nurzhol"; Description: "{cm:Place_astana_nurzhol}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_shymkent_centre.pack"
+Name: "places\shymkent_centre"; Description: "{cm:Place_shymkent_centre}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_karaganda_centre.pack"
+Name: "places\karaganda_centre"; Description: "{cm:Place_karaganda_centre}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_aktobe_centre.pack"
+Name: "places\aktobe_centre"; Description: "{cm:Place_aktobe_centre}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_aktau_seafront.pack"
+Name: "places\aktau_seafront"; Description: "{cm:Place_aktau_seafront}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_oskemen_strelka.pack"
+Name: "places\oskemen_strelka"; Description: "{cm:Place_oskemen_strelka}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_pavlodar_embankment.pack"
+Name: "places\pavlodar_embankment"; Description: "{cm:Place_pavlodar_embankment}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_turkistan_azret_sultan.pack"
+Name: "places\turkistan_azret_sultan"; Description: "{cm:Place_turkistan_azret_sultan}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_nature_ile_alatau.pack"
+Name: "places\nature_ile_alatau"; Description: "{cm:Place_nature_ile_alatau}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_nature_burabay.pack"
+Name: "places\nature_burabay"; Description: "{cm:Place_nature_burabay}"; Types: full
+  #endif
+  #ifexist PacksDir + "\flight_kz_nature_charyn.pack"
+Name: "places\nature_charyn"; Description: "{cm:Place_nature_charyn}"; Types: full
+  #endif
+#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -101,6 +176,49 @@ Source: "{#BuildDir}\*"; DestDir: "{app}"; Components: seat; Flags: ignoreversio
 Source: "{#ThirdParty}\python\*"; DestDir: "{app}\Python"; Components: programming; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "cv2,opencv_python_headless-*,*.whl,__pycache__,*.pyc"
 ; ffmpeg (LGPL build) with its licence text, started as a separate program.
 Source: "{#ThirdParty}\ffmpeg\*"; DestDir: "{app}\ffmpeg"; Components: video; Flags: ignoreversion recursesubdirs createallsubdirs
+#ifexist PacksDir + "\shared.pack"
+; The content packs are already compressed: stored as they are, outside the solid archive, so that a place can be skipped quickly.
+Source: "{#PacksDir}\shared.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places; Flags: ignoreversion nocompression solidbreak
+  #ifexist PacksDir + "\flight_kz_kyzylorda_centre.pack"
+Source: "{#PacksDir}\flight_kz_kyzylorda_centre.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\kyzylorda_centre; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_almaty_centre.pack"
+Source: "{#PacksDir}\flight_kz_almaty_centre.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\almaty_centre; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_astana_nurzhol.pack"
+Source: "{#PacksDir}\flight_kz_astana_nurzhol.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\astana_nurzhol; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_shymkent_centre.pack"
+Source: "{#PacksDir}\flight_kz_shymkent_centre.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\shymkent_centre; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_karaganda_centre.pack"
+Source: "{#PacksDir}\flight_kz_karaganda_centre.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\karaganda_centre; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_aktobe_centre.pack"
+Source: "{#PacksDir}\flight_kz_aktobe_centre.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\aktobe_centre; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_aktau_seafront.pack"
+Source: "{#PacksDir}\flight_kz_aktau_seafront.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\aktau_seafront; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_oskemen_strelka.pack"
+Source: "{#PacksDir}\flight_kz_oskemen_strelka.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\oskemen_strelka; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_pavlodar_embankment.pack"
+Source: "{#PacksDir}\flight_kz_pavlodar_embankment.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\pavlodar_embankment; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_turkistan_azret_sultan.pack"
+Source: "{#PacksDir}\flight_kz_turkistan_azret_sultan.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\turkistan_azret_sultan; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_nature_ile_alatau.pack"
+Source: "{#PacksDir}\flight_kz_nature_ile_alatau.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\nature_ile_alatau; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_nature_burabay.pack"
+Source: "{#PacksDir}\flight_kz_nature_burabay.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\nature_burabay; Flags: ignoreversion nocompression
+  #endif
+  #ifexist PacksDir + "\flight_kz_nature_charyn.pack"
+Source: "{#PacksDir}\flight_kz_nature_charyn.pack"; DestDir: "{app}\Ushqyr_Data\StreamingAssets\Packs"; Components: places\nature_charyn; Flags: ignoreversion nocompression
+  #endif
+#endif
 ; What comes from others, and under which terms.
 Source: "..\..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Components: seat; Flags: ignoreversion
 ; A licence given on the command line (/LICENCE=file): one PC's, or a room's bundle.

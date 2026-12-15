@@ -11,6 +11,8 @@ cd geo
 .venv/Scripts/python -m grgeo check   kz_kyzylorda_centre    # exit 1 and the reasons if anything is wrong
 .venv/Scripts/python -m grgeo credits                        # Assets/_Project/Resources/Geo/credits.txt
 .venv/Scripts/python -m grgeo release kz_kyzylorda_centre    # the ODbL hand-over zip, in geo/cache/release
+.venv/Scripts/python -m grgeo accept                         # the ten cities against the raw map: Docs/locations/MAP_CHECK.md
+.venv/Scripts/python -m grgeo outline                        # the country's outline for the menu (Resources/Geo)
 .venv/Scripts/python -m pytest                               # the tests (TestTown and DirtyTown fixtures)
 ```
 
@@ -23,3 +25,4 @@ On Windows set `PYTHONUTF8=1` so names in Kazakh and Russian print.
   geodatabase in the project is built with
   `python -m grgeo build testtown --locations tests/fixtures/locations.test.yaml`.
 - The first build of a location reads the whole country extract (about seven minutes); later builds use `cache/raw`.
+- The yearly update, start to finish: `Docs/locations/UPDATE.md`.

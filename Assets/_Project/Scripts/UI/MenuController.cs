@@ -172,32 +172,42 @@ namespace Ushqyr.UI
         }
 
         private const int TracksPerPage = 4;
-        private int _trackPage;
+        private const int VenuesPerPage = 8;
+        private int _trackPage, _venuePage;
         private string _venue;
 
         /// <summary>Choose track, step 1: one card per venue (scene) with its preview.</summary>
         private void ShowTracks()
         {
             var p = NewPage(L.T("Choose track"));
-            var venues = tracks.Environments;
+            // the built venues here, eight to a page; the real places have a map of their own
             var user = Ushqyr.Track.TrackLibrary.Default.LoadAll();
-            const int cols = 3;
+            var venues = tracks.Environments.FindAll(v => (v.Card == null || !v.Card.Has)
+                                                          && (tracks.TracksFor(v.Environment).Count > 0 || user.Exists(u => u.Environment == v.Environment)));
+            bool places = RealPlaces().Count > 0;
+            int cards = venues.Count + (places ? 1 : 0), pages = Mathf.Max(1, (cards + VenuesPerPage - 1) / VenuesPerPage);
+            _venuePage = Mathf.Clamp(_venuePage, 0, pages - 1);
+            const int cols = 4;
             const float gap = 20f;
             float cw = (ContentWidth - (cols - 1) * gap) / cols, ch = (cw - 16f) * 9f / 16f + 84f;
             string selectedEnv = SelectedEnvironment();
             int shown = 0;
-            for (int i = 0; i < venues.Count; i++)
+            Vector2 Slot(int n) => new Vector2(Margin + (n % cols) * (cw + gap), -130f - (n / cols) * (ch + gap));
+            for (int i = _venuePage * VenuesPerPage; i < cards && i < (_venuePage + 1) * VenuesPerPage; i++)
             {
+                if (i == venues.Count)
+                {
+                    var map = UiKit.Button(p, L.T("Real places of Kazakhstan") + "\n" + RealPlaces().Count, Slot(shown++), new Vector2(cw, ch), ShowPlaces, 34f);
+                    if (RealPlaces().Exists(r => r.Environment == selectedEnv)) UiKit.SetButtonColor(map, UiKit.SelectedColor);
+                    continue;
+                }
                 var v = venues[i];
                 var list = tracks.TracksFor(v.Environment);
                 int mine = 0;
                 foreach (var u in user)
                     if (u.Environment == v.Environment) mine++;
-                if (list.Count == 0 && mine == 0) continue;
-                float x = Margin + (shown % cols) * (cw + gap), y = -130f - (shown / cols) * (ch + gap);
-                shown++;
                 string env = v.Environment;
-                var b = UiKit.Button(p, "", new Vector2(x, y), new Vector2(cw, ch), () =>
+                var b = UiKit.Button(p, "", Slot(shown++), new Vector2(cw, ch), () =>
                 {
                     _venue = env;
                     _trackPage = 0;
@@ -213,10 +223,17 @@ namespace Ushqyr.UI
                 lr.anchoredPosition = new Vector2(0f, 8f);
                 lr.sizeDelta = new Vector2(-24f, 72f);
                 label.alignment = TextAlignmentOptions.BottomLeft;
-                label.fontSize = 24f;
+                label.fontSize = 22f;
                 string name = VenueName(v);
                 string count = (list.Count == 1 ? L.T("1 variation") : L.F("{0} variations", list.Count)) + (mine > 0 ? "  " + L.F("+{0} yours", mine) : "");
-                label.text = $"<size=34><b>{name}</b></size>\n<color=#bbb>{count}</color>";
+                label.text = $"<size=28><b>{name}</b></size>\n<color=#bbb>{count}</color>";
+            }
+            if (pages > 1)
+            {
+                float py = -(Height - 110f);
+                UiKit.Button(p, "<", new Vector2(Width - Margin - 420f, py), new Vector2(90f, 70f), () => { _venuePage = (_venuePage - 1 + pages) % pages; ShowTracks(); });
+                UiKit.Label(p, $"{_venuePage + 1}/{pages}", new Vector2(Width - Margin - 320f, py), new Vector2(120f, 70f), 30f, TextAlignmentOptions.Center);
+                UiKit.Button(p, ">", new Vector2(Width - Margin - 190f, py), new Vector2(90f, 70f), () => { _venuePage = (_venuePage + 1) % pages; ShowTracks(); });
             }
             BackButton(p);
         }
@@ -301,7 +318,8 @@ namespace Ushqyr.UI
                 UiKit.Label(p, $"{_trackPage + 1}/{pages}", new Vector2(Width - Margin - 320f, py), new Vector2(120f, 70f), 30f, TextAlignmentOptions.Center);
                 UiKit.Button(p, ">", new Vector2(Width - Margin - 190f, py), new Vector2(90f, 70f), () => { _trackPage = (_trackPage + 1) % pages; ShowVenue(); });
             }
-            UiKit.Button(p, L.T("All venues"), new Vector2(Margin + 290f, py), new Vector2(260f, 70f), ShowTracks, 30f);
+            if (v.Card != null && v.Card.Has) UiKit.Button(p, L.T("All places"), new Vector2(Margin + 290f, py), new Vector2(260f, 70f), ShowPlaces, 30f);
+            else UiKit.Button(p, L.T("All venues"), new Vector2(Margin + 290f, py), new Vector2(260f, 70f), ShowTracks, 30f);
             BackButton(p);
         }
 

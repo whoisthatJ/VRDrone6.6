@@ -519,6 +519,7 @@ namespace Ushqyr.EditorTools.Geo
             {
                 Has = true,
                 HeightM = Mathf.Round((float)Json.Num(origin, "alt_msl", 0)),
+                Lat = (float)Json.Num(origin, "lat", 0), Lon = (float)Json.Num(origin, "lon", 0),
                 CoreKm2 = Mathf.Round((float)Json.Num(zones, "core_area_m2", 0) / 10000f) / 100f,
                 SizeMb = Mathf.Round(Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".meta")).Sum(f => new FileInfo(f).Length) / 10485.76f) / 100f,
                 DataDate = DataDate(),

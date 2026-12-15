@@ -252,6 +252,17 @@ Unity tests: 646 pass. Python tests: 91 pass.
 - Two Inspired formations in each place (`geo/landmarks/kz_nature_*`).
 - **Thin air** applies in every generated place and was measured in play mode: at Ile-Alatau hover throttle 0.305 against 0.264 at sea level.
 - High in editor play mode: Ile-Alatau 161-172 fps (slowest 1% 98-101), Burabay 168-174 (94-114), Charyn 179 (113).
-- **Not done for L6:** the §13 acceptance run, a look by locals, the Kazakh texts' native review, the rights rows for natural features, the other presets.
+- **Not done for L6:** the §13 acceptance run, a look by locals, the Kazakh texts' native review, the rights rows for natural features, the Medium preset. Low was flown later: 162-188 fps (slowest 1% 46-120).
 
 Unity tests: 659 pass. Python tests: 99 pass.
+
+## Locations L7 and L8 so far (2026-12-16)
+- **Scenarios (D-L64)**: all 10 lay out and validate in all 13 places with 3 seeds (390 of 390).
+- **MAVLink (D-L65)** gives a generated place its own latitude, longitude and height. QGroundControl has not been tried.
+- **Maps (D-L66, D-L67)**: street names on the pilot's map and in the scenario editor; a map of Kazakhstan with 13 pins in the menu (`PlacesMap`, `MenuController.Places.cs`). "Choose track" now has pages.
+- **Content packs (D-L68)**: `LocationPacks` (runtime), `LocationPackBuilder` (editor), components in `Tools/Installer/UshqyrEdu.iss`. Tried in the editor and with a dummy installer; no real build yet.
+- **Acceptance**: `Docs/locations/ACCEPTANCE.md` says what passes and what does not; `MAP_CHECK.md` (`grgeo accept`) and `<id>/acceptance.md` hold the measurements. `UPDATE.md` is the yearly procedure. The 13 ODbL packages are written by `grgeo release` to `geo/cache/release` (not committed).
+- **Waits for people**: confirmation of the places, landmark rights, local reviewers, a climate source, no-fly zones, a build and a school PC, QGroundControl.
+- **Not met**: the slowest 1% of frames in some cities; landmarks; recognition.
+
+Unity tests: 668 pass. Python tests: 106 pass.
