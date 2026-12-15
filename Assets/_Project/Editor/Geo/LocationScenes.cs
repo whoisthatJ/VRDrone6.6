@@ -86,6 +86,10 @@ namespace Ushqyr.EditorTools.Geo
         private const float Duration = 90f, Speed = 27.8f;
         private static Stopwatch clock;
         private static readonly List<float> Frames = new();
+        /// <summary>What each frame's time went on, so that the game's own cost can be told from the editor's.</summary>
+        private static readonly string[] Parts = { "PlayerLoop", "EditorLoop", "GC.Collect", "Gfx.WaitForPresentOnGfxThread", "Gfx.WaitForCommands" };
+        private static Recorder[] recorders;
+        private static readonly List<float[]> Split = new();
         private static double last;
         private static long triSum, callSum, samples, triMax, callMax;
         private static string label, locationId;
@@ -111,6 +115,8 @@ namespace Ushqyr.EditorTools.Geo
             Application.targetFrameRate = -1;
             label = preset + (note.Length > 0 ? " (" + note + ")" : "");
             Frames.Clear();
+            Split.Clear();
+            recorders = Parts.Select(n => { var rec = Recorder.Get(n); rec.enabled = true; return rec; }).ToArray();
             triSum = callSum = samples = triMax = callMax = 0;
             clock = Stopwatch.StartNew();
             last = 0;
@@ -154,6 +160,7 @@ namespace Ushqyr.EditorTools.Geo
             if (t > 3f)
             {
                 Frames.Add((float)(now - last));
+                Split.Add(recorders.Select(x => x.isValid ? x.elapsedNanoseconds / 1e6f : -1f).ToArray());
                 triSum += UnityStats.triangles;
                 callSum += UnityStats.drawCalls;
                 triMax = Math.Max(triMax, UnityStats.triangles);
@@ -171,7 +178,19 @@ namespace Ushqyr.EditorTools.Geo
                 "| {0} | {1}×{2} | {3:0} | {4:0} | {5:0.00} M (most {6:0.00} M) | {7} (most {8}) | {9} MB | {10} MB |",
                 label, Screen.width, Screen.height, 1f / avg, 1f / low, triSum / (double)samples / 1e6, triMax / 1e6, callSum / samples, callMax,
                 Profiler.GetAllocatedMemoryForGraphicsDriver() / (1024 * 1024), Profiler.GetTotalAllocatedMemoryLong() / (1024 * 1024));
+            File.AppendAllText($"Temp/location_benchmark_{locationId}_split.txt", SplitReport());
             File.AppendAllText($"Temp/location_benchmark_{locationId}.txt", Result + "\n");
+        }
+
+        private static string SplitReport()
+        {
+            var ci = CultureInfo.InvariantCulture;
+            var order = Enumerable.Range(0, Frames.Count).OrderByDescending(i => Frames[i]).ToList();
+            var worst = order.Take(Mathf.Max(1, order.Count / 100)).ToList();
+            string Means(IReadOnlyCollection<int> of) => string.Join(", ", Parts.Select((n, k) => n + " " + of.Average(i => Split[i][k]).ToString("0.00", ci)));
+            return string.Format(ci, "{0}: {1} frames; median {2:0.00} ms, 99th {3:0.00} ms, longest {4}\n  all frames, ms: {5}\n  slowest 1%, ms: frame {6:0.00}, {7}\n",
+                label, Frames.Count, Frames[order[order.Count / 2]] * 1000f, Frames[worst[^1]] * 1000f,
+                string.Join(" ", order.Take(8).Select(i => (Frames[i] * 1000f).ToString("0", ci))), Means(order), worst.Average(i => Frames[i]) * 1000f, Means(worst));
         }
     }
 }

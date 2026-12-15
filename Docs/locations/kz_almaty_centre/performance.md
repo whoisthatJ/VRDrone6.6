@@ -94,3 +94,18 @@ Every row since D-L53 above was flown with the city drawn unlit: Unity's static 
 | Low (L5, quiet PC) | 1920×1080 | 141 | 85 | 0.93 M (most 1.78 M) | 544 (most 1032) | 436 MB | 1550 MB |
 
 In the order flown. "L5 kits" rows are first flights after opening the scene. "Quiet PC" rows were flown 11:06 to 12:01 in an editor open for many hours; the graphics card was about 40% busy, so the processor side was the limit. Scenes did not change between rows, yet the rates fell during the day: these numbers are not accepted as final, and a run in a freshly started editor is still to be done.
+
+### After restarting the editor (same day, afternoon)
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High (L5, split) | 1920×1080 | 148 | 60 | 1.43 M (most 2.41 M) | 711 (most 1269) | 517 MB | 1181 MB |
+| High (L5, split) | 1920×1080 | 155 | 63 | 1.40 M (most 2.41 M) | 696 (most 1269) | 517 MB | 1182 MB |
+
+Where the last flight's time went (`PlayerLoop` is the game's main-thread work; the rest of the frame is outside it, mostly the editor):
+
+```
+High (L5, split): 13522 frames; median 6.24 ms, 99th 10.25 ms, longest 233 73 57 47 42 29 28 24
+  all frames, ms: PlayerLoop 3.77, GC.Collect 0.00
+  slowest 1%, ms: frame 15.93, PlayerLoop 7.87, GC.Collect 0.30
+```
