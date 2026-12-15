@@ -52,12 +52,13 @@ namespace Ushqyr.EditorTools.Geo
                 case "ground": case "bare": case "yard": case "sand": case "rock": return Layer("dirt");
                 case "grass": case "park": case "median": case "crop": case "shrub": case "wetland": case "forest": return Layer("grass");
                 case "roof_flat": return Layer("gravel");
-                case "roof_red": case "roof_green": case "roof_grey": case "roof_blue": return Layer("sheet");
+                case "roof_red": case "roof_green": case "roof_grey": case "roof_blue": case "roof_gold": return Layer("sheet");
                 case "water": return Layer("water");
                 case "building": return Layer("plaster");
             }
             if (entry.StartsWith("leaf_")) return Layer("foliage");
-            if (entry.StartsWith("wall_brick")) return Layer("brick");
+            if (entry.StartsWith("wall_brick") || entry.StartsWith("wall_historic")) return Layer("brick");
+            if (entry.StartsWith("wall_industrial")) return Layer("sheet");
             if (entry.StartsWith("wall_glass")) return Layer("plain");
             if (entry.StartsWith("wall_")) return Layer("plaster");
             return Layer("plain");

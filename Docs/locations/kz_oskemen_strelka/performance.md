@@ -1,0 +1,17 @@
+# kz_oskemen_strelka: performance
+
+Flown by `LocationBenchmark` in editor play mode on the development PC (not a player build).
+
+## With the L5 kits (D-L58, 15 Dec 2026)
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High (L5 kits) | 1920×1080 | 153 | 84 | 0.88 M (most 1.36 M) | 613 (most 969) | 445 MB | 1181 MB |
+| Low (L5 kits) | 1920×1080 | 158 | 58 | 0.65 M (most 1.01 M) | 497 (most 784) | 336 MB | 1181 MB |
+| High (L5, after a warm-up flight) | 1920×1080 | 145 | 90 | 0.87 M (most 1.36 M) | 613 (most 969) | 445 MB | 1319 MB |
+| High (L5, after a warm-up flight) | 1920×1080 | 150 | 78 | 0.87 M (most 1.36 M) | 608 (most 969) | 445 MB | 1319 MB |
+| High (L5, quiet PC) | 1920×1080 | 146 | 72 | 0.88 M (most 1.36 M) | 613 (most 969) | 445 MB | 1477 MB |
+| High (L5, quiet PC) | 1920×1080 | 147 | 65 | 0.88 M (most 1.36 M) | 615 (most 969) | 445 MB | 1477 MB |
+| Low (L5, quiet PC) | 1920×1080 | 148 | 49 | 0.64 M (most 1.01 M) | 489 (most 784) | 335 MB | 1432 MB |
+
+In the order flown. "L5 kits" rows are first flights after opening the scene. "Quiet PC" rows were flown 11:06 to 12:01 in an editor open for many hours; the graphics card was about 40% busy, so the processor side was the limit. Scenes did not change between rows, yet the rates fell during the day: these numbers are not accepted as final, and a run in a freshly started editor is still to be done.

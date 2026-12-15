@@ -1,0 +1,87 @@
+{
+    "Version": 1,
+    "Id": "free-kz_karaganda_centre",
+    "Name": "kz_karaganda_centre",
+    "Author": "Ushqyr",
+    "Environment": "kz_karaganda_centre",
+    "Laps": 1,
+    "Spawn": {
+        "Position": {
+            "x": 0.0,
+            "y": 0.17000000178813934,
+            "z": 0.0
+        },
+        "Yaw": 248.0,
+        "Name": "City centre"
+    },
+    "Gates": [],
+    "Props": [],
+    "Route": {
+        "Knots": [],
+        "Closed": true,
+        "CorridorWidth": 4.0,
+        "OuterLineGap": 0.3499999940395355,
+        "FlightHeight": 1.5,
+        "GroundHeight": 0.0,
+        "FinishObstacle": -1,
+        "Obstacles": [],
+        "AirCourse": false
+    },
+    "FreeFlight": true,
+    "ExtraSpawns": [
+        {
+            "Position": {
+                "x": 334.6499938964844,
+                "y": 6.889999866485596,
+                "z": 176.75999450683594
+            },
+            "Yaw": 292.0,
+            "Name": "Town square"
+        },
+        {
+            "Position": {
+                "x": -461.5799865722656,
+                "y": -2.130000114440918,
+                "z": -361.04998779296875
+            },
+            "Yaw": 22.0,
+            "Name": "Park"
+        },
+        {
+            "Position": {
+                "x": 269.9200134277344,
+                "y": 43.119998931884766,
+                "z": -27.389999389648438
+            },
+            "Yaw": 0.0,
+            "Name": "Rooftop"
+        },
+        {
+            "Position": {
+                "x": 251.36000061035156,
+                "y": 19.709999084472656,
+                "z": -388.07000732421875
+            },
+            "Yaw": 180.0,
+            "Name": "Building view"
+        },
+        {
+            "Position": {
+                "x": 449.5299987792969,
+                "y": 8.819999694824219,
+                "z": -486.3500061035156
+            },
+            "Yaw": 65.0,
+            "Name": "Street"
+        },
+        {
+            "Position": {
+                "x": 0.0,
+                "y": 120.0199966430664,
+                "z": 0.0
+            },
+            "Yaw": 0.0,
+            "Name": "Overview"
+        }
+    ]
+}

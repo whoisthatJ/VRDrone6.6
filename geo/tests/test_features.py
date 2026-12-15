@@ -88,6 +88,9 @@ def test_trees_from_the_canopy_map(town):
     assert counts['canopy'] == 2 and len(got) == 2
     assert any(abs(x + 149.5) < 1.1 and abs(z - 119.5) < 1.1 and h == pytest.approx(14.0, abs=0.5) for x, z, h in got)
     assert sum(1 for x in t if x['source'] == 'map') == 3
+    # over water nothing is planted from the canopy map
+    pond = {'id': 'w', 'kind': 'water', 'outer': [[-170.0, 100.0], [-130.0, 100.0], [-130.0, 140.0], [-170.0, 140.0]], 'holes': []}
+    assert trees.build(raw, (a, 1.0), b, st, CFG, water=[pond])[1]['canopy'] == 1
 
 
 def test_stand_in_trees_only_where_the_canopy_map_is_empty(town):

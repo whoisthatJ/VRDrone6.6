@@ -2859,7 +2859,7 @@
    -16
   ]
  ],
- "content_hash": "a0e67a01958554e452654eb2773ab36c26f96116937b3f97a8d91c6be025996a",
+ "content_hash": "a7a432a2a1fc5dbcb68f73c8259a9c1e8fa6c9664dca76592990dd9ea982b85c",
  "counts": {
   "areas": 322,
   "buildings": 16860,
@@ -2870,7 +2870,7 @@
   "lines": 163,
   "points": 4415,
   "roads": 3566,
-  "trees": 11742,
+  "trees": 11737,
   "water": 53
  },
  "generator": "grgeo 0.1",
@@ -2996,7 +2996,7 @@
    "files": [
     {
      "data_timestamp": "2026-12-08T21:21:32Z",
-     "fetched": "2026-12-14",
+     "fetched": "2026-12-15",
      "path": "geo/cache/osm/kazakhstan-261209.osm.pbf",
      "sha256": "dca4c13cca1874da50a26f75f15bc1f14c6eabaaf5ccc72fcab026964da5fcc5"
     }

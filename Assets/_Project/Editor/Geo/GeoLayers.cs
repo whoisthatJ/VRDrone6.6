@@ -276,6 +276,7 @@ namespace Ushqyr.EditorTools.Geo
                     var tris = GeoPolygon.Triangulate(w.Outer, w.Holes, out var pts);
                     for (int i = 0; i < tris.Count; i += 3)
                         b.Triangle(At(pts[tris[i]], y), At(pts[tris[i + 2]], y), At(pts[tris[i + 1]], y), uv);
+                    if (w.Kind == "sea") Offing(b, w.Outer, y, uv);
                     report.Features++;
                 }
                 else if (w.Path != null && w.Path.Length >= 2 && w.Width > 0.5f && w.Path.Any(c => ctx.InReach(c.x, c.y)))
@@ -287,6 +288,29 @@ namespace Ushqyr.EditorTools.Geo
                 }
             }
             ctx.Flush("Water", report, GeoPalette.Material(), false, 0f, false);
+        }
+
+        public const float OffingScale = 6f;
+
+        /// <summary>
+        /// The open sea beyond the far view: every stretch of a sea's outline that lies on the edge of the data is
+        /// drawn on outwards, away from the origin, so that the water meets the sky and not the end of the map.
+        /// </summary>
+        public static void Offing(GeoMeshBuilder b, Vector2[] outer, float y, Vector2 uv)
+        {
+            float limit = 0f;
+            foreach (var p in outer) limit = Mathf.Max(limit, Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y)));
+            // 1 to 4: on which side of the square of the data a point lies (0 = on none)
+            int Side(float v, int low) => v < -limit + 60f ? low : v > limit - 60f ? low + 1 : 0;
+            for (int i = 0; i < outer.Length; i++)
+            {
+                Vector2 p = outer[i], q = outer[(i + 1) % outer.Length];
+                bool same = (Side(p.x, 1) != 0 && Side(p.x, 1) == Side(q.x, 1)) || (Side(p.y, 3) != 0 && Side(p.y, 3) == Side(q.y, 3));
+                if (!same) continue;
+                Vector3 a = At(p, y), c = At(q, y), a1 = At(p * OffingScale, y), c1 = At(q * OffingScale, y);
+                // whichever way the outline runs, the sheet faces up
+                if (Vector3.Cross(c - a, a1 - a).y > 0f) b.Quad(a, c, c1, a1, uv); else b.Quad(a, a1, c1, c, uv);
+            }
         }
 
         private static Vector3 At(Vector2 p, float y) => new(p.x, y, p.y);
@@ -648,14 +672,18 @@ namespace Ushqyr.EditorTools.Geo
                     if (GeoPolygon.SignedArea(h) > 0) h.Reverse();
                     Walls(mesh, h, bottom, wallFrom, top, plinth, kit, variant, bd.MinHeight > 0);
                 }
-                bool gabled = bd.RoofShape == "gabled" && outer.Count == 4 && bd.Holes.Length == 0 && bd.RoofHeight > 0.2f;
-                if (gabled) Gable(mesh, outer, top, bd.RoofHeight, wall, GeoPalette.Uv(HouseRoofs[Pick(bd.Id + "roof", HouseRoofs.Length)]));
+                bool four = outer.Count == 4 && bd.Holes.Length == 0 && bd.RoofHeight > 0.2f;
+                Vector2 sheet = GeoPalette.Uv(HouseRoofs[Pick(bd.Id + "roof", HouseRoofs.Length)]);
+                if (four && bd.RoofShape == "gabled") Gable(mesh, outer, top, bd.RoofHeight, wall, sheet);
+                else if (four && bd.RoofShape == "hipped") Hip(mesh, outer, top, bd.RoofHeight, sheet);
                 else
                 {
-                    Vector2 roof = GeoPalette.Uv("roof_flat");
+                    // an outline that is no plain rectangle keeps a flat top; under a pitched roof it is sheet metal, not gravel
+                    Vector2 roof = bd.RoofShape == "hipped" ? sheet : GeoPalette.Uv("roof_flat");
                     var tris = GeoPolygon.Triangulate(bd.Outer, bd.Holes, out var pts);
                     for (int i = 0; i < tris.Count; i += 3)
                         mesh.Triangle(At(pts[tris[i]], top), At(pts[tris[i + 2]], top), At(pts[tris[i + 1]], top), roof);
+                    if (bd.RoofShape == "dome" || bd.RoofShape == "dome_tower" || bd.RoofShape == "onion") Crown(mesh, bd, outer, floor, top, wall);
                 }
             }
             ctx.Flush("Buildings", report, GeoPalette.Material(), ctx.Options.Colliders);
@@ -691,6 +719,86 @@ namespace Ushqyr.EditorTools.Geo
                     bandFrom = kit.FloorM;
                 }
             }
+        }
+
+        /// <summary>A four-slope roof on a four-cornered outline: the ridge runs along the longer side and stops short of both ends.</summary>
+        private static void Hip(GeoMeshBuilder mesh, List<Vector2> o, float eaves, float rise, Vector2 roof)
+        {
+            int s = (o[1] - o[0]).sqrMagnitude <= (o[2] - o[1]).sqrMagnitude ? 0 : 1;
+            Vector2 p0 = o[s], p1 = o[(s + 1) % 4], p2 = o[(s + 2) % 4], p3 = o[(s + 3) % 4];
+            Vector2 m01 = (p0 + p1) * 0.5f, m23 = (p2 + p3) * 0.5f;
+            float along = (m23 - m01).magnitude, back = Mathf.Min((p1 - p0).magnitude * 0.5f, along * 0.5f);
+            Vector2 dir = along > 1e-3f ? (m23 - m01) / along : Vector2.zero;
+            Vector3 r0 = At(m01 + dir * back, eaves + rise), r1 = At(m23 - dir * back, eaves + rise);
+            mesh.Triangle(At(p0, eaves), r0, At(p1, eaves), roof);                        // the two hipped ends
+            mesh.Triangle(At(p2, eaves), r1, At(p3, eaves), roof);
+            mesh.Quad(At(p1, eaves), r0, r1, At(p2, eaves), roof);                        // the two long slopes
+            mesh.Quad(At(p3, eaves), r1, r0, At(p0, eaves), roof);
+        }
+
+        private static readonly string[] DomeRoofs = { "roof_green", "roof_blue", "roof_gold", "roof_grey" };
+
+        /// <summary>
+        /// What stands on a place of worship that is no landmark: plain masses only, no symbol. "dome": a drum and a
+        /// half ball over the middle; "dome_tower": the same and one slim tower at a corner; "onion": a tall drum with a bulb.
+        /// Nothing is added where the middle of the outline lies outside it or the outline is too small.
+        /// </summary>
+        private static void Crown(GeoMeshBuilder mesh, Geodatabase.Building bd, List<Vector2> outer, float floor, float top, Vector2 wall)
+        {
+            Vector2 c = LocationFlight.Centroid(outer.ToArray());
+            if (!GeoPolygon.Contains(outer, c)) return;
+            float reach = float.MaxValue;
+            for (int i = 0; i < outer.Count; i++) reach = Mathf.Min(reach, GeoPolygon.DistanceToSegment(c, outer[i], outer[(i + 1) % outer.Count]));
+            float r = Mathf.Min(reach * 0.75f, 11f);
+            if (bd.RoofShape == "dome" && bd.RoofHeight > 0.2f)
+            {
+                // a dome the map has as a piece of its own: it fills its outline and is as high as the data say
+                var curve = new[] { (1f, 0f), (0.92f, 0.38f), (0.71f, 0.71f), (0.38f, 0.92f), (0f, 1f) };
+                float lift = bd.RoofHeight / Mathf.Max(reach, 0.1f);
+                Profile(mesh, At(c, top), reach, curve.Select(p => (p.Item1, p.Item2 * lift)).ToArray(), 16, GeoPalette.Uv(DomeRoofs[Pick(bd.Id + "dome", 2)]));
+                return;
+            }
+            if (r < 1.5f) return;
+            Vector2 roof = GeoPalette.Uv(DomeRoofs[Pick(bd.Id + "dome", DomeRoofs.Length)]);
+            var foot = At(c, top);
+            const int sides = 12;
+            if (bd.RoofShape != "onion")
+            {
+                Ring(mesh, foot, r, r, r * 0.45f, sides, wall);
+                Profile(mesh, foot + Vector3.up * r * 0.45f, r, new[] { (1f, 0f), (0.92f, 0.38f), (0.71f, 0.71f), (0.38f, 0.92f), (0f, 1f) }, sides, roof);
+                if (bd.RoofShape != "dome_tower") return;          // a tomb: the dome alone
+                // the tower: at the corner furthest from the middle, a quarter of the way in
+                Vector2 far = outer[0];
+                foreach (var p in outer) if ((p - c).sqrMagnitude > (far - c).sqrMagnitude) far = p;
+                Vector2 at = Vector2.Lerp(far, c, 0.25f);
+                float tr = Mathf.Clamp(r * 0.16f, 0.7f, 1.6f), th = Mathf.Max(top - floor, 6f) * 0.9f + r;
+                Ring(mesh, At(at, top), tr, tr, th, 8, wall);
+                Ring(mesh, At(at, top + th), tr * 1.25f, 0.05f, tr * 3f, 8, roof);
+            }
+            else
+            {
+                float dr = r * 0.5f;
+                Ring(mesh, foot, dr, dr, r * 1.1f, sides, wall);
+                Profile(mesh, foot + Vector3.up * r * 1.1f, dr * 1.35f, new[] { (0.74f, 0f), (1f, 0.3f), (0.9f, 0.62f), (0.5f, 0.95f), (0.16f, 1.3f), (0f, 1.6f) }, sides, roof);
+            }
+        }
+
+        /// <summary>The side of a round mass between two heights, as flat faces.</summary>
+        private static void Ring(GeoMeshBuilder mesh, Vector3 foot, float r0, float r1, float height, int sides, Vector2 uv)
+        {
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / sides, a1 = (i + 1) * Mathf.PI * 2f / sides;
+                Vector3 d0 = new(Mathf.Cos(a0), 0, Mathf.Sin(a0)), d1 = new(Mathf.Cos(a1), 0, Mathf.Sin(a1)), up = Vector3.up * height;
+                mesh.Quad(foot + d0 * r0, foot + up + d0 * r1, foot + up + d1 * r1, foot + d1 * r0, uv);
+            }
+        }
+
+        /// <summary>A round mass turned from a profile of (radius, height) pairs, each a share of <paramref name="r"/>.</summary>
+        private static void Profile(GeoMeshBuilder mesh, Vector3 foot, float r, (float radius, float height)[] profile, int sides, Vector2 uv)
+        {
+            for (int k = 0; k + 1 < profile.Length; k++)
+                Ring(mesh, foot + Vector3.up * profile[k].height * r, profile[k].radius * r, Mathf.Max(profile[k + 1].radius * r, 0.02f), (profile[k + 1].height - profile[k].height) * r, sides, uv);
         }
 
         /// <summary>A two-slope roof on a four-cornered outline: the ridge runs along the longer side.</summary>

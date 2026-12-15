@@ -30,7 +30,7 @@ def _default_height(x, y):
     return 7.0 + 6.0 * stable('height', round(x, 1), round(y, 1))
 
 
-def build(raw, canopy, buildings, streets, cfg, half=None, forest=None):
+def build(raw, canopy, buildings, streets, cfg, half=None, forest=None, water=()):
     """canopy: None or (heights in metres on a grid of `step` metres covering -half..half, row 0 = north, step).
     forest: None or (bool grid, step, extent) of cells that are forest by land cover; stand-ins go there only when
     the canopy map shows nothing. Returns (trees sorted by position, counts)."""
@@ -51,6 +51,8 @@ def build(raw, canopy, buildings, streets, cfg, half=None, forest=None):
         polys = [(b['outer'], b.get('holes') or []) for b in buildings]
         m = mask_of(polys, h, step, n)
         m = ndimage.binary_dilation(m, iterations=max(1, int(round(1.5 / step))))
+        # what the canopy map shows over water is a bank's trees leaning out, reeds, or an islet that comes and goes
+        m |= mask_of([(w['outer'], w.get('holes') or []) for w in water if 'outer' in w], h, step, n)
         for level, s in streets.surfaces.items():
             if level == 0:
                 m |= mask_of(shapes_of(s['carriageway']), h, step, n)

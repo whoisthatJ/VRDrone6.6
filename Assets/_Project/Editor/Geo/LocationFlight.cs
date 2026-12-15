@@ -21,7 +21,11 @@ namespace Ushqyr.EditorTools.Geo
     public static class LocationFlight
     {
         /// <summary>Locations offered for free flight, in menu order.</summary>
-        public static readonly string[] Offered = { "kz_kyzylorda_centre", "kz_almaty_centre", "kz_astana_nurzhol", "kz_shymkent_centre" };
+        public static readonly string[] Offered =
+        {
+            "kz_kyzylorda_centre", "kz_almaty_centre", "kz_astana_nurzhol", "kz_shymkent_centre",
+            "kz_karaganda_centre", "kz_aktobe_centre", "kz_aktau_seafront", "kz_oskemen_strelka", "kz_pavlodar_embankment", "kz_turkistan_azret_sultan",
+        };
 
         public const float CeilingOverGround = 250f, EdgeMargin = 50f, MinSpawns = 6;
 

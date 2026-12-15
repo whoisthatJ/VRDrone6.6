@@ -77,3 +77,17 @@ Every row since D-L53 above was flown with the city drawn unlit: Unity's static 
 |---|---|---|---|---|---|---|---|
 | High (no static batching, lit) | 1920×1080 | 165 | 104 | 0.89 M (most 1.36 M) | 612 (most 953) | 427 MB | 913 MB |
 | Low (no static batching, lit) | 1920×1080 | 179 | 117 | 0.71 M (most 1.11 M) | 452 (most 716) | 318 MB | 914 MB |
+
+## With the L5 kits (D-L58, 15 Dec 2026)
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High (L5 kits) | 1920×1080 | 148 | 58 | 0.90 M (most 1.36 M) | 621 (most 957) | 468 MB | 1181 MB |
+| Low (L5 kits) | 1920×1080 | 158 | 76 | 0.71 M (most 1.11 M) | 450 (most 720) | 359 MB | 1181 MB |
+| High (L5, after a warm-up flight) | 1920×1080 | 133 | 67 | 0.90 M (most 1.36 M) | 617 (most 957) | 429 MB | 1236 MB |
+| High (L5, after a warm-up flight) | 1920×1080 | 142 | 68 | 0.90 M (most 1.36 M) | 619 (most 957) | 429 MB | 1235 MB |
+| High (L5, quiet PC) | 1920×1080 | 116 | 36 | 0.89 M (most 1.36 M) | 607 (most 957) | 428 MB | 1342 MB |
+| High (L5, quiet PC) | 1920×1080 | 132 | 79 | 0.90 M (most 1.36 M) | 618 (most 957) | 428 MB | 1342 MB |
+| Low (L5, quiet PC) | 1920×1080 | 137 | 51 | 0.72 M (most 1.11 M) | 454 (most 720) | 319 MB | 1342 MB |
+
+In the order flown. "L5 kits" rows are first flights after opening the scene. "Quiet PC" rows were flown 11:06 to 12:01 in an editor open for many hours; the graphics card was about 40% busy, so the processor side was the limit. Scenes did not change between rows, yet the rates fell during the day: these numbers are not accepted as final, and a run in a freshly started editor is still to be done.

@@ -1,0 +1,112 @@
+{
+ "buildings": {
+  "height_source": {
+   "default": 9563,
+   "neighbours": 428,
+   "osm_height": 22,
+   "osm_levels": 108,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "height_source_in_core": {
+   "default": 42,
+   "neighbours": 42,
+   "osm_height": 19,
+   "osm_levels": 39,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "kits": {
+   "generic": 1682,
+   "historic_south": 23,
+   "industrial": 1,
+   "panel5": 44,
+   "private_house": 8319,
+   "public_soviet": 23,
+   "religious_generic": 7,
+   "shop": 22
+  },
+  "landmarks": [
+   "mausoleum_of_khoja_ahmed_yasawi"
+  ],
+  "osm": 10121,
+  "overture_added": 0,
+  "overture_dropped": {
+   "in_osm": 14157,
+   "not_accepted_dataset": 0,
+   "too_small": 0,
+   "too_thin": 0
+  }
+ },
+ "counts": {
+  "areas": 385,
+  "buildings": 10121,
+  "buildings_in_core": 142,
+  "graph_edges": 5269,
+  "graph_nodes": 3566,
+  "labels": 693,
+  "lines": 8766,
+  "points": 2625,
+  "roads": 1707,
+  "trees": 15915,
+  "water": 6
+ },
+ "landmark_problems": [],
+ "names": {
+  "streets_kk": 37,
+  "streets_named": 610,
+  "streets_ru": 607
+ },
+ "override_orphans": [],
+ "overrides": 0,
+ "roads": {
+  "bridges": 0,
+  "carriageway_m2": 2209118.6,
+  "length_km": 491.06,
+  "median_m2": 31862.4,
+  "named": 610,
+  "tunnels": 2,
+  "width_source": {
+   "class": 1685,
+   "lanes": 22,
+   "width": 0
+  }
+ },
+ "skipped": [
+  {
+   "id": "osm:w1032434097",
+   "reason": "height='1' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1192948341",
+   "reason": "building:levels='yes' is not a usable number; ignored"
+  }
+ ],
+ "terrain": {
+  "bridges_raised": [],
+  "built_share": 0.1037,
+  "fallback_share": 0.0014,
+  "open_share": 0.4183,
+  "relief_share": 0.0476,
+  "roads_over_15_pct": 0,
+  "roofs_removed_mean_m": 0.4,
+  "steepest_path_pct": 12.8,
+  "steepest_road_pct": 10.0
+ },
+ "trees": {
+  "canopy": 15915,
+  "canopy_share_over_min": 0.0703,
+  "look": 0,
+  "map": 0,
+  "map_row": 0
+ },
+ "water_from_landcover": {
+  "added": 0,
+  "area_m2": 0.0,
+  "lines_cut": 0,
+  "sea": 0
+ },
+ "water_outlines_not_read": []
+}

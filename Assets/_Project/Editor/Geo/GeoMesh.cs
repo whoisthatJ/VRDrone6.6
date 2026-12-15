@@ -306,7 +306,7 @@ namespace Ushqyr.EditorTools.Geo
     /// </summary>
     public static class GeoPalette
     {
-        public const int Width = 256, Height = 8192, SwatchPx = 32, SwatchSlots = 64, FloorPx = 36, Bays = 4;
+        public const int Width = 256, Height = 8192, SwatchPx = 32, SwatchSlots = 76, FloorPx = 36, Bays = 4;
         public const string TexturePath = "Assets/_Project/Art/Materials/Geo/GeoPalette.png";
         public const string MaterialPath = "Assets/_Project/Art/Materials/Geo/M_GeoPalette.mat";
 
@@ -334,6 +334,11 @@ namespace Ushqyr.EditorTools.Geo
             ("wall_shop_a", new Color32(206, 200, 190, 255)), ("wall_shop_b", new Color32(188, 180, 170, 255)), ("wall_shop_c", new Color32(214, 206, 186, 255)),
             ("wall_office_a", new Color32(150, 158, 164, 255)), ("wall_office_b", new Color32(96, 100, 106, 255)), ("wall_office_c", new Color32(170, 160, 140, 255)),
             ("wall_modern_a", new Color32(216, 200, 168, 255)), ("wall_modern_b", new Color32(156, 118, 90, 255)), ("wall_modern_c", new Color32(224, 224, 218, 255)),
+            ("wall_stalin_a", new Color32(214, 178, 110, 255)), ("wall_stalin_b", new Color32(216, 172, 152, 255)), ("wall_stalin_c", new Color32(226, 208, 160, 255)),
+            ("wall_industrial_a", new Color32(150, 160, 166, 255)), ("wall_industrial_b", new Color32(150, 110, 84, 255)), ("wall_industrial_c", new Color32(196, 196, 188, 255)),
+            ("wall_historic_a", new Color32(176, 128, 92, 255)), ("wall_historic_b", new Color32(196, 166, 124, 255)), ("wall_historic_c", new Color32(204, 172, 132, 255)),
+            ("wall_religious_a", new Color32(236, 232, 222, 255)), ("wall_religious_b", new Color32(206, 220, 228, 255)), ("wall_religious_c", new Color32(228, 214, 184, 255)),
+            ("roof_gold", new Color32(196, 160, 72, 255)),
         };
 
         /// <summary>A building kit's façade: which swatch family colours its walls, how many floors its band holds, and its measures.</summary>
@@ -347,15 +352,19 @@ namespace Ushqyr.EditorTools.Geo
 
         public static readonly Kit[] Kits =
         {
-            new Kit { Name = "panel5", Family = "wall_brick", Floors = 6, FloorM = 2.8f, BayM = 3.2f },
-            new Kit { Name = "panel9", Family = "wall_panel", Floors = 16, FloorM = 2.8f, BayM = 3.2f },
+            // a tall wall repeats the floors over its ground floor (GeoLayers.Walls), so a band need not be as high as its buildings
+            new Kit { Name = "panel5", Family = "wall_brick", Floors = 5, FloorM = 2.8f, BayM = 3.2f },
+            new Kit { Name = "panel9", Family = "wall_panel", Floors = 7, FloorM = 2.8f, BayM = 3.2f },
             new Kit { Name = "private_house", Family = "wall_house", Floors = 2, FloorM = 2.9f, BayM = 3.4f },
             new Kit { Name = "public_soviet", Family = "wall_public", Floors = 5, FloorM = 3.6f, BayM = 3.6f },
-            new Kit { Name = "generic", Family = "wall_generic", Floors = 9, FloorM = 3.0f, BayM = 3.2f },
-            // a tall wall repeats the floors over its ground floor (GeoLayers.Walls), so a band need not be as high as a tower
-            new Kit { Name = "office", Family = "wall_office", Floors = 7, FloorM = 3.4f, BayM = 3.0f },
-            new Kit { Name = "modern_housing", Family = "wall_modern", Floors = 9, FloorM = 3.0f, BayM = 3.3f },
+            new Kit { Name = "generic", Family = "wall_generic", Floors = 6, FloorM = 3.0f, BayM = 3.2f },
+            new Kit { Name = "office", Family = "wall_office", Floors = 6, FloorM = 3.4f, BayM = 3.0f },
+            new Kit { Name = "modern_housing", Family = "wall_modern", Floors = 8, FloorM = 3.0f, BayM = 3.3f },
             new Kit { Name = "shop", Family = "wall_shop", Floors = 2, FloorM = 4.0f, BayM = 4.0f },
+            new Kit { Name = "stalin", Family = "wall_stalin", Floors = 4, FloorM = 3.3f, BayM = 3.4f },
+            new Kit { Name = "industrial", Family = "wall_industrial", Floors = 2, FloorM = 4.5f, BayM = 5.0f },
+            new Kit { Name = "historic_south", Family = "wall_historic", Floors = 2, FloorM = 3.2f, BayM = 3.6f },
+            new Kit { Name = "religious_generic", Family = "wall_religious", Floors = 3, FloorM = 4.0f, BayM = 4.0f },
         };
 
         private static readonly Dictionary<string, Vector2> uvs = new();
@@ -536,6 +545,73 @@ namespace Ushqyr.EditorTools.Geo
                         if (f == 0 && b == 0) { Box(0.25f, 0f, 0.75f, 0.8f, door); Box(0.49f, 0f, 0.51f, 0.8f, Shade(door, 0.6f)); Box(0.15f, 0.82f, 0.85f, 0.9f, Shade(wall, 0.75f)); }
                         else Window(0.25f, 0.2f, 0.75f, 0.86f, glass, true);
                         Box(0f, 0.96f, 1f, 1f, Shade(wall, 0.9f));                               // a string course
+                    }
+                    else if (k.Name == "stalin")
+                    {
+                        Color32 trim = Shade(wall, 1.14f), groove = Shade(wall, 0.84f);
+                        if (f == 0)
+                        {
+                            // a rusticated ground floor: grooves in the plaster, a door, and an arch into the yard
+                            Box(0f, 0f, 1f, 1f, Shade(wall, 0.92f));
+                            for (int g = 1; g < 6; g++) Box(0f, g / 6f, 1f, g / 6f + 0.03f, groove);
+                            if (b == 0) { Box(0.32f, 0f, 0.68f, 0.78f, door); Box(0.26f, 0.78f, 0.74f, 0.86f, trim); }
+                            else if (b == 2) { Box(0.16f, 0f, 0.84f, 0.74f, Shade(wall, 0.36f)); Box(0.24f, 0.74f, 0.76f, 0.84f, Shade(wall, 0.36f)); }
+                            else Window(0.3f, 0.26f, 0.7f, 0.8f, glass, true);
+                        }
+                        else
+                        {
+                            Window(0.3f, 0.2f, 0.7f, 0.8f, glass, true);
+                            Box(0.24f, 0.84f, 0.76f, 0.89f, trim);                               // a moulding over the window
+                            Box(0.26f, 0.13f, 0.74f, 0.17f, trim);                               // and a sill under it
+                            if (b % 2 == 0) { Box(0f, 0f, 0.05f, 1f, trim); Box(0.95f, 0f, 1f, 1f, trim); }      // pilasters
+                        }
+                        Box(0f, 0.95f, 1f, 1f, trim);                                            // a cornice at every floor
+                    }
+                    else if (k.Name == "industrial")
+                    {
+                        // corrugated sheet: a ridge every eighth of a bay
+                        for (int s = 1; s < 8; s += 2) Box(s / 8f, 0f, (s + 1) / 8f, 1f, Shade(wall, 0.92f));
+                        if (f == 0)
+                        {
+                            Box(0f, 0f, 1f, 0.07f, Shade(wall, 0.6f));                           // a concrete base
+                            if (b % 2 == 0)
+                            {
+                                Box(0.14f, 0f, 0.86f, 0.8f, Shade(wall, 0.52f));                 // a gate of two leaves
+                                Box(0.495f, 0f, 0.505f, 0.8f, Shade(wall, 0.36f));
+                                Box(0.12f, 0.8f, 0.88f, 0.84f, Shade(wall, 0.7f));
+                            }
+                        }
+                        else if (b % 2 == 1) Window(0.08f, 0.46f, 0.92f, 0.74f, glass, false);   // a strip of glazing under the eaves
+                        if (f == k.Floors - 1) Box(0f, 0.95f, 1f, 1f, Shade(wall, 0.7f));
+                    }
+                    else if (k.Name == "historic_south")
+                    {
+                        // fired brick in courses, few and small openings set deep
+                        for (int g = 0; g < 9; g++) Box(0f, g / 9f, 1f, g / 9f + 0.028f, Shade(wall, 0.88f));
+                        if (f == 0 && b == 0)
+                        {
+                            Box(0.3f, 0f, 0.7f, 0.82f, Shade(wall, 0.8f));                       // a portal niche round the door
+                            Box(0.38f, 0f, 0.62f, 0.7f, door);
+                        }
+                        else if (b % 2 == 1) Window(0.36f, 0.34f, 0.64f, 0.76f, new Color32(48, 52, 58, 255), false);
+                    }
+                    else if (k.Name == "religious_generic")
+                    {
+                        Color32 trim = Shade(wall, 0.86f);
+                        if (f == 0 && b == 0)
+                        {
+                            Box(0.24f, 0f, 0.76f, 0.9f, trim);                                   // a portal
+                            Box(0.34f, 0f, 0.66f, 0.76f, door);
+                            Box(0.495f, 0f, 0.505f, 0.76f, Shade(door, 0.6f));
+                        }
+                        else
+                        {
+                            // a tall narrow window that narrows towards its head
+                            Window(0.38f, 0.14f, 0.62f, 0.76f, glass, false);
+                            Window(0.42f, 0.76f, 0.58f, 0.86f, glass, false);
+                        }
+                        Box(0f, 0.96f, 1f, 1f, trim);
+                        if (f == 0) Box(0f, 0f, 1f, 0.08f, trim);
                     }
                     else if (k.Name == "private_house")
                     {

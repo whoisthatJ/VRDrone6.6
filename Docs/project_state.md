@@ -235,3 +235,13 @@ Unity tests: 602 pass. Python tests: 81 pass.
 - **Not done for L4:** every landmark of Astana, Almaty and Shymkent and the cable car (rights undecided), tunnels, the §13 acceptance run, a look by locals; the gate courses have not been flown through.
 
 Unity tests: 630 pass. Python tests: 81 pass.
+
+## Locations L5 so far (2026-12-15)
+- **Six more cities (D-L58)**: Karaganda, Aktobe, Aktau, Oskemen, Pavlodar, Turkistan have committed geodatabases, generate, and have free flight, a Sprint and a Pro. The customer has not confirmed them. The four older cities were rebuilt and regenerated too (the façade textures changed).
+- New kits (`stalin`, `industrial`, `historic_south`, `religious_generic`), domes, towers and hipped roofs; sea and wide rivers from the land cover.
+- Core areas 1.10 to 1.59 km², Ring 2.5 km radius (19.6 km²), far view 12 km.
+- Two courses (Turkistan Sprint, Oskemen Pro) were started in play mode; none was flown through.
+- **Open: frame rate.** On High most cities were under 144 / 90 in the last runs (`Docs/locations/<id>/performance.md`), while unchanged scenes were faster earlier the same day. Next: the same flights in a freshly started editor.
+- **Not done for L5:** Aktau's cliff shapes, the path at the Strelka's tip that stands in water, landmarks (rights), the §13 acceptance run, a look by locals.
+
+Unity tests: 646 pass. Python tests: 89 pass.

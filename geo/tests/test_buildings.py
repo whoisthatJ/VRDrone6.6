@@ -101,6 +101,28 @@ def test_kits():
     assert k({'building': 'apartments'}, 800, 16) == 'panel9' and k({'building': 'apartments'}, 800, 17) == 'modern_housing'
     assert k({'building': 'apartments'}, 800, 5, modern=True) == 'modern_housing' and k({'building': 'apartments'}, 800, None, modern=True) == 'modern_housing'
     assert k({'building': 'yes'}, 90, None, modern=True) == 'private_house' and k({'building': 'school'}, 900, 2, modern=True) == 'public_soviet'
+    # places of worship that are not landmarks, whatever else the map calls them
+    assert k({'building': 'mosque'}, 600, None) == 'religious_generic' and k({'building': 'yes', 'amenity': 'place_of_worship'}, 90, 1) == 'religious_generic'
+    # sheds, plants and garage rows
+    assert k({'building': 'industrial'}, 3000, None) == 'industrial' and k({'building': 'garages'}, 120, 1) == 'industrial'
+    assert k({'building': 'yes', 'man_made': 'works'}, 3000, None) == 'industrial'
+    # the centres of the 1930s-50s: by the map's date anywhere, by size and floors only in a district listed for it
+    assert k({'building': 'apartments', 'start_date': '1952'}, 800, 5) == 'stalin' and k({'building': 'apartments', 'start_date': '1974'}, 800, 5) == 'panel5'
+    assert k({'building': 'apartments'}, 800, 3, stalin=True) == 'stalin' and k({'building': 'apartments'}, 800, 3) == 'panel5'
+    assert k({'building': 'apartments'}, 800, 5, stalin=True) == 'panel5' and k({'building': 'yes'}, 90, 2, stalin=True) == 'private_house'
+    # old fabric, only in the southern towns listed for it
+    assert k({'building': 'yes', 'historic': 'mausoleum'}, 300, None, south=True) == 'historic_south' and k({'building': 'yes', 'historic': 'mausoleum'}, 300, None) == 'generic'
+    assert k({'building': 'yes', 'amenity': 'place_of_worship', 'historic': 'mausoleum'}, 300, None, south=True) == 'historic_south'
+    assert k({'building': 'yes', 'start_date': '1890'}, 300, None, south=True) == 'historic_south' and k({'building': 'yes', 'historic': 'memorial'}, 300, None, south=True) == 'generic'
+
+
+def test_roofs_by_kit():
+    cfg = {'private_house_roof_m': 2.2, 'stalin_roof_m': 2.6}
+    r = buildings.roof_of
+    assert r({}, 'private_house', cfg) == {'shape': 'gabled', 'height': 2.2} and r({}, 'stalin', cfg) == {'shape': 'hipped', 'height': 2.6}
+    assert r({'building': 'mosque'}, 'religious_generic', cfg)['shape'] == 'dome_tower' and r({'historic': 'mausoleum', 'religion': 'muslim'}, 'historic_south', cfg)['shape'] == 'dome' and r({'religion': 'christian'}, 'religious_generic', cfg)['shape'] == 'onion'
+    assert r({'religion': 'buddhist'}, 'religious_generic', cfg)['shape'] == 'flat' and r({}, 'industrial', cfg)['shape'] == 'flat'
+    assert buildings.year_of({'start_date': '1952-05'}) == 1952 and buildings.year_of({'start_date': 'C19'}) is None and buildings.year_of({}) is None
 
 
 def test_a_height_that_is_not_a_number_is_listed():
@@ -108,3 +130,18 @@ def test_a_height_that_is_not_a_number_is_listed():
     assert b['osm:w9006']['height'] >= 3.0 and b['osm:w9006']['height_source'] != 'osm_height'
     assert any(s['id'] == 'osm:w9006' and "'tall'" in s['reason'] for s in skipped)
     assert buildings.number('12 m', 1, 99) == 12 and buildings.number('12,5', 1, 99) == 12.5 and buildings.number('-1', 1, 99) is None
+
+
+def test_a_part_takes_its_buildings_kit_and_a_mapped_dome_keeps_its_height():
+    sq = lambda a, b: [[a, a], [b, a], [b, b], [a, b]]
+    raw = osmread.RawMap()
+    raw.buildings = [
+        {'id': 'osm:w1', 'tags': {'building': 'yes', 'historic': 'tomb', 'height': '19'}, 'outer': sq(0.0, 40.0), 'holes': [], 'part': False},
+        {'id': 'osm:w2', 'tags': {'building:part': 'yes', 'height': '31', 'roof:shape': 'dome'}, 'outer': sq(10.0, 20.0), 'holes': [], 'part': True},
+        {'id': 'osm:w3', 'tags': {'building:part': 'yes', 'building:levels': '1'}, 'outer': sq(100.0, 120.0), 'holes': [], 'part': True},
+        {'id': 'osm:w4', 'tags': {'building': 'mosque', 'roof:shape': 'dome'}, 'outer': sq(200.0, 230.0), 'holes': [], 'part': False}]
+    b = {x['id']: x for x in buildings.build(raw, [], dict(CFG, south=True), Overrides([]), PROJ, [])[0]}
+    assert b['osm:w1']['kit'] == b['osm:w2']['kit'] == 'historic_south' and b['osm:w3']['kit'] == 'generic'
+    dome = b['osm:w2']
+    assert dome['roof']['shape'] == 'dome' and dome['roof']['height'] > 5 and dome['height'] + dome['roof']['height'] == pytest.approx(31.0, abs=0.02)
+    assert b['osm:w4']['roof'] == {'shape': 'dome_tower', 'height': 0.0}

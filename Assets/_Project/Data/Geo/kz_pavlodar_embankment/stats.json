@@ -1,0 +1,207 @@
+{
+ "buildings": {
+  "height_source": {
+   "default": 2226,
+   "neighbours": 3898,
+   "osm_height": 197,
+   "osm_levels": 4627,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "height_source_in_core": {
+   "default": 60,
+   "neighbours": 234,
+   "osm_height": 53,
+   "osm_levels": 184,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "kits": {
+   "generic": 2233,
+   "industrial": 158,
+   "modern_housing": 1,
+   "office": 4,
+   "panel5": 459,
+   "panel9": 247,
+   "private_house": 7233,
+   "public_soviet": 159,
+   "religious_generic": 11,
+   "shop": 257,
+   "stalin": 186
+  },
+  "landmarks": [
+   "annunciation_cathedral",
+   "merchant_houses_of_the_old_centre"
+  ],
+  "osm": 6701,
+  "overture_added": 4247,
+  "overture_dropped": {
+   "in_osm": 7649,
+   "not_accepted_dataset": 0,
+   "too_small": 206,
+   "too_thin": 70
+  }
+ },
+ "counts": {
+  "areas": 627,
+  "buildings": 10948,
+  "buildings_in_core": 531,
+  "graph_edges": 8917,
+  "graph_nodes": 6411,
+  "labels": 747,
+  "lines": 256,
+  "points": 3892,
+  "roads": 3587,
+  "trees": 14251,
+  "water": 4
+ },
+ "landmark_problems": [],
+ "names": {
+  "streets_kk": 160,
+  "streets_named": 324,
+  "streets_ru": 184
+ },
+ "override_orphans": [],
+ "overrides": 0,
+ "roads": {
+  "bridges": 7,
+  "carriageway_m2": 2275647.4,
+  "length_km": 518.29,
+  "median_m2": 7171.4,
+  "named": 324,
+  "tunnels": 26,
+  "width_source": {
+   "class": 3539,
+   "lanes": 40,
+   "width": 8
+  }
+ },
+ "skipped": [
+  {
+   "id": "osm:w1359893274",
+   "reason": "building:levels='0' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1538436711",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1538436712",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1538436713",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1538436714",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1538436715",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1538436716",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1538436717",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1538436718",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1538436719",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1538436720",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1538436721",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1544257737",
+   "reason": "height='1' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1544257738",
+   "reason": "height='1' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1544257739",
+   "reason": "height='1' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1544257740",
+   "reason": "height='1' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w230503203",
+   "reason": "the outline crosses itself"
+  }
+ ],
+ "terrain": {
+  "bridges_raised": [
+   {
+    "id": "osm:w170209606",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w37202651",
+    "raised_m": 5.54,
+    "ramp_m": 138.4,
+    "ways": 1
+   },
+   {
+    "id": "osm:w42557316",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w57955157",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w58102557",
+    "raised_m": 4.97,
+    "ramp_m": 124.2,
+    "ways": 3
+   }
+  ],
+  "built_share": 0.1989,
+  "fallback_share": 0.0339,
+  "open_share": 0.4096,
+  "relief_share": 0.321,
+  "roads_over_15_pct": 5,
+  "roofs_removed_mean_m": 0.6,
+  "steepest_path_pct": 33.1,
+  "steepest_road_pct": 26.8
+ },
+ "trees": {
+  "canopy": 13463,
+  "canopy_share_over_min": 0.0801,
+  "look": 0,
+  "map": 207,
+  "map_row": 581
+ },
+ "water_from_landcover": {
+  "added": 1,
+  "area_m2": 888849.0,
+  "lines_cut": 1,
+  "sea": 0
+ },
+ "water_outlines_not_read": []
+}

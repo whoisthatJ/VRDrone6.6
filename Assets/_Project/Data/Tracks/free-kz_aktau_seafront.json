@@ -1,0 +1,87 @@
+{
+    "Version": 1,
+    "Id": "free-kz_aktau_seafront",
+    "Name": "kz_aktau_seafront",
+    "Author": "Ushqyr",
+    "Environment": "kz_aktau_seafront",
+    "Laps": 1,
+    "Spawn": {
+        "Position": {
+            "x": 0.0,
+            "y": 0.18000000715255737,
+            "z": 0.0
+        },
+        "Yaw": 112.0,
+        "Name": "City centre"
+    },
+    "Gates": [],
+    "Props": [],
+    "Route": {
+        "Knots": [],
+        "Closed": true,
+        "CorridorWidth": 4.0,
+        "OuterLineGap": 0.3499999940395355,
+        "FlightHeight": 1.5,
+        "GroundHeight": 0.0,
+        "FinishObstacle": -1,
+        "Obstacles": [],
+        "AirCourse": false
+    },
+    "FreeFlight": true,
+    "ExtraSpawns": [
+        {
+            "Position": {
+                "x": -275.0,
+                "y": 7.929999828338623,
+                "z": 379.6499938964844
+            },
+            "Yaw": 135.0,
+            "Name": "Town square"
+        },
+        {
+            "Position": {
+                "x": 67.02999877929688,
+                "y": 3.9000000953674316,
+                "z": 130.77000427246094
+            },
+            "Yaw": 225.0,
+            "Name": "Park"
+        },
+        {
+            "Position": {
+                "x": -480.32000732421875,
+                "y": 28.329999923706055,
+                "z": -372.7699890136719
+            },
+            "Yaw": 0.0,
+            "Name": "Rooftop"
+        },
+        {
+            "Position": {
+                "x": 129.02000427246094,
+                "y": 19.139999389648438,
+                "z": 175.5500030517578
+            },
+            "Yaw": 180.0,
+            "Name": "Building view"
+        },
+        {
+            "Position": {
+                "x": 124.98999786376953,
+                "y": -10.399999618530273,
+                "z": -363.5
+            },
+            "Yaw": 323.0,
+            "Name": "Street"
+        },
+        {
+            "Position": {
+                "x": 0.0,
+                "y": 120.02999877929688,
+                "z": 0.0
+            },
+            "Yaw": 0.0,
+            "Name": "Overview"
+        }
+    ]
+}

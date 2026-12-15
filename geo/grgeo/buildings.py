@@ -3,6 +3,7 @@
 LOCATIONS_PLAN.md section 7, step 2. The L0 data spike found that 96% of the pilot city's buildings carry neither
 floors nor a height, so the last rungs of the height chain do most of the work.
 """
+import math
 import re
 import statistics
 
@@ -19,6 +20,13 @@ GLASS = ('office', 'commercial', 'hotel')
 HOUSING = ('apartments', 'dormitory', 'residential', 'yes')
 MODERN_FROM_LEVELS = 17      # Soviet housing stops at 16 floors; anything taller is housing of this century
 GLASS_FROM_LEVELS = 6        # a shop this tall is a mall or a business centre
+RELIGIOUS = ('mosque', 'church', 'cathedral', 'chapel', 'temple', 'synagogue', 'religious', 'shrine')
+INDUSTRIAL = ('industrial', 'warehouse', 'garages', 'garage', 'hangar', 'shed', 'manufacture', 'service', 'boiler_house')
+OLD = ('monument', 'mausoleum', 'tomb', 'fort', 'castle', 'citadel', 'city_gate', 'ruins', 'caravanserai', 'building', 'heritage')
+TOMBS = ('mausoleum', 'tomb')
+OLD_BUILDINGS = ('ruins', 'mausoleum', 'tomb', 'fort', 'castle', 'caravanserai')
+STALIN_YEARS = (1930, 1959)
+_YEAR = re.compile(r'(1[0-9]{3}|20[0-9]{2})')
 _NUM = re.compile(r'^\s*(-?\d+(?:[.,]\d+)?)\s*(m|м)?\s*$')
 
 
@@ -33,18 +41,53 @@ def number(text, lo, hi):
     return v if lo <= v <= hi else None
 
 
-def kit_of(tags, area, levels, modern=False):
+def year_of(tags):
+    """The year a building dates from, when the map says so ("1952", "1952-05", "~1950"; a century in words gives none)."""
+    m = _YEAR.search(str(tags.get('start_date') or tags.get('construction_date') or ''))
+    return int(m.group(1)) if m else None
+
+
+def roof_of(tags, kit, cfg):
+    """The roof a kit gives when the map names no shape: masses only (a dome, a bulb on a drum, slopes)."""
+    if kit == 'private_house':
+        return {'shape': 'gabled', 'height': cfg['private_house_roof_m']}
+    if kit == 'stalin':
+        return {'shape': 'hipped', 'height': cfg['stalin_roof_m']}
+    b = tags.get('building', '')
+    if b in TOMBS or tags.get('historic') in TOMBS:
+        return {'shape': 'dome', 'height': 0.0}                 # a mausoleum has a dome and no tower, whatever its walls
+    if kit == 'religious_generic':
+        if tags.get('religion') == 'muslim' or b == 'mosque':
+            return {'shape': 'dome_tower', 'height': 0.0}
+        if tags.get('religion') == 'christian' or b in ('church', 'cathedral', 'chapel'):
+            return {'shape': 'onion', 'height': 0.0}
+    return {'shape': 'flat', 'height': 0.0}
+
+
+def kit_of(tags, area, levels, modern=False, stalin=False, south=False):
     """The style kit (section 8): which family of façade, roof and proportions a building is drawn with."""
     b = tags.get('building') or tags.get('building:part') or 'yes'
     amenity = tags.get('amenity', '')
+    year = year_of(tags)
+    # the old fabric of the southern towns: what the map marks as historic or dates before 1917, places of worship among it
+    if south and (b in OLD_BUILDINGS or tags.get('historic') in OLD or (year is not None and year < 1917)):
+        return 'historic_south'
+    if b in RELIGIOUS or amenity == 'place_of_worship':
+        return 'religious_generic'
     if b in PUBLIC or amenity in ('school', 'kindergarten', 'university', 'hospital', 'townhall', 'theatre', 'library', 'community_centre'):
         return 'public_soviet'
     if b in GLASS and (b != 'commercial' or (levels or 0) >= GLASS_FROM_LEVELS):
         return 'office'
     if b in SHOPS or tags.get('shop'):
         return 'office' if (levels or 0) >= GLASS_FROM_LEVELS else 'shop'
+    if b in INDUSTRIAL or tags.get('man_made') == 'works':
+        return 'industrial'
     if b in HOUSES or (b in ('yes', 'residential') and area < 200 and (levels is None or levels <= 2)):
         return 'private_house'
+    # the centres of the 1930s-50s: dated so by the map anywhere, or low housing blocks in a district known for them
+    if b in HOUSING and ((year is not None and STALIN_YEARS[0] <= year <= STALIN_YEARS[1])
+                         or (stalin and levels is not None and 2 <= levels <= 4 and area >= 250)):
+        return 'stalin'
     if b in HOUSING and levels is not None:
         # a district built in this century has no panel blocks: its housing from 3 floors up is modern
         if levels >= MODERN_FROM_LEVELS or (modern and levels >= 3):
@@ -108,6 +151,16 @@ def build(raw, overture, cfg, overrides, proj, skipped, radius=None):
     items += extra
     items = overrides.apply('building', items, lambda b: (sum(p[0] for p in b['outer']) / len(b['outer']), sum(p[1] for p in b['outer']) / len(b['outer'])))
 
+    # a part that says nothing of its use belongs to the building it stands in, and is drawn with that building's kit
+    wholes = [b for b in items if not b.get('part')]
+    whole_tree = STRtree([Polygon(b['outer']) for b in wholes]) if wholes else None
+
+    def whole_of(poly):
+        p = poly.representative_point()
+        hits = [wholes[i] for i in whole_tree.query(p, predicate='within')] if whole_tree is not None else []
+        return min(hits, key=lambda w: (Polygon(w['outer']).area, w['id'])) if hits else None
+
+    flags = (bool(cfg.get('modern')), bool(cfg.get('stalin')), bool(cfg.get('south')))
     out = []
     for b in items:
         tags, oid = b.get('tags', {}), b['id']
@@ -121,7 +174,13 @@ def build(raw, overture, cfg, overrides, proj, skipped, radius=None):
             skipped.append({'id': oid, 'reason': 'height=%r is not a usable number; ignored' % tags['height']})
         if 'levels' in ov:
             levels = float(ov['levels'])
-        kit = ov.get('kit') or kit_of(tags, poly.area, levels, bool(cfg.get('modern')))
+        kit = ov.get('kit') or kit_of(tags, poly.area, levels, *flags)
+        if b.get('part') and 'kit' not in ov and (tags.get('building:part') or 'yes') == 'yes' and not tags.get('building'):
+            whole = whole_of(poly)
+            if whole is not None:
+                wt = whole.get('tags', {})
+                wl = number(wt.get('building:levels'), 0.5, 120)
+                kit = whole.get('override', {}).get('kit') or kit_of(wt, Polygon(whole['outer']).area, levels if wl is None else wl, *flags)
         height = source = None
         if 'height' in ov:
             height, source = float(ov['height']), 'override'
@@ -138,8 +197,18 @@ def build(raw, overture, cfg, overrides, proj, skipped, radius=None):
             height, source = _wall_height(levels, kit, cfg), 'overture_floors'
         c = poly.centroid
         min_h = number(tags.get('min_height'), 0, 900) or 0.0
-        roof = {'shape': 'gabled', 'height': cfg['private_house_roof_m']} if kit == 'private_house' else {'shape': 'flat', 'height': 0.0}
-        if tags.get('roof:shape'):
+        roof = roof_of(tags, kit, cfg)
+        if tags.get('roof:shape') == 'dome':
+            if b.get('part'):
+                # a mapped dome is a piece of its own: it fills its outline, and the mapped height is the top of the dome
+                rise = number(tags.get('roof:height'), 0.5, 60) or math.sqrt(poly.area / math.pi)
+                if h_tag is not None:
+                    rise = max(0.5, min(rise, height - min_h - 0.5))
+                    height -= rise
+                roof = {'shape': 'dome', 'height': round(rise, 2)}
+            elif not roof['shape'].startswith('dome'):
+                roof = {'shape': 'dome', 'height': 0.0}
+        elif tags.get('roof:shape'):
             roof['shape'] = tags['roof:shape']
         item = {'id': oid, 'outer': [[round(x, 2), round(y, 2)] for x, y in b['outer']], 'holes': [[[round(x, 2), round(y, 2)] for x, y in h] for h in (b.get('holes') or [])],
                 'height': height, 'min_height': round(min_h, 2), 'levels': levels, 'height_source': source, 'roof': roof, 'kit': kit,

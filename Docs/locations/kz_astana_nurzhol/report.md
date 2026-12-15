@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 51.129195 N, 71.425018 E, ground 348.3 m above sea level
 - Core: 1.594 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `f4fab83dfd2dfbb715520feef0a21138fc9db6ff127a56cf47402ef8c99f5a2e`
+- Content hash: `75c5481c5f46628283635da7252dab795fd591ff0dce0e32e4f588419d565d7c`
 
 ![preview](preview.png)
 
@@ -14,7 +14,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 |---|---|---|
 | Buildings | 5263 | 193 |
 | Streets and paths (map ways) | 8716, 900.9 km | |
-| Trees | 11160 | |
+| Trees | 11158 | |
 | Points (lamps, stops, towers, monuments) | 5037 | |
 | Lines (power, rail, tram, fences) | 129 | |
 | Water bodies | 90 | |
@@ -29,12 +29,12 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 | Floors on the map | 1394 (26%) | 83 (43%) |
 | Height from Overture | 0 (0%) | 0 (0%) |
 | Floors from Overture | 0 (0%) | 0 (0%) |
-| Median of neighbours of the same kind | 1909 (36%) | 27 (14%) |
-| Default of its kind | 1907 (36%) | 68 (35%) |
+| Median of neighbours of the same kind | 1907 (36%) | 26 (13%) |
+| Default of its kind | 1909 (36%) | 69 (36%) |
 
 - From the map: 3331 outlines. Added from Overture (not on the map): 1932.
 - Overture outlines not used: 4250 already on the map, 0 from a dataset that is not accepted, 89 under the area limit, 29 too thin.
-- By kit: private_house 2902, generic 1387, modern_housing 792, public_soviet 66, shop 61, office 55.
+- By kit: private_house 2894, generic 1332, modern_housing 705, public_soviet 143, office 85, shop 77, industrial 21, religious_generic 6.
 
 ## Streets
 
@@ -57,7 +57,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 ## Trees
 
-- On the map: 337 single trees and 3446 along mapped rows. Detected in the canopy-height map: 7377. Stand-ins where the canopy map is empty: 0.
+- On the map: 337 single trees and 3446 along mapped rows. Detected in the canopy-height map: 7375. Stand-ins where the canopy map is empty: 0.
 - Canopy map: 4.5% of the area is 3 m or taller.
 
 ## Landmarks
@@ -96,5 +96,5 @@ Overrides: 0. Overrides that match nothing: 0.
 | Meta and WRI High Resolution Canopy Height | CC BY 4.0 | 2026-12-14 |  |
 | Copernicus DEM GLO-30 | Copernicus DEM licence (free, attribution) | 2026-12-14 |  |
 | ESA WorldCover 10 m 2021 v200 | CC BY 4.0 | 2026-12-14 |  |
-| OpenStreetMap, Geofabrik extract of Kazakhstan | ODbL 1.0 | 2026-12-14 | 2026-12-08T21:21:32Z |
+| OpenStreetMap, Geofabrik extract of Kazakhstan | ODbL 1.0 | 2026-12-15 | 2026-12-08T21:21:32Z |
 | Overture Maps, buildings theme | ODbL 1.0 for the rows used (OpenStreetMap, Microsoft ML Buildings) | 2026-12-14 | 2026-11-18.0 |

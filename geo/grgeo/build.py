@@ -7,7 +7,7 @@ import numpy as np
 from scipy import ndimage
 from shapely.geometry import Point, Polygon
 
-from . import buildings, config, export, features, fetch, landmarks, lock, osmread, overrides, rasters, streets, terrain, trees
+from . import buildings, config, export, features, fetch, landmarks, lock, osmread, overrides, rasters, streets, terrain, trees, waterbodies
 
 READER_VERSION = 3
 
@@ -51,6 +51,8 @@ def layers_of(loc, overrides_dir=None):
     cfg = config.defaults()
     cfg.update(loc.settings or {})
     cfg['modern'] = loc.id in (cfg.get('modern_districts') or [])
+    cfg['stalin'] = loc.id in (cfg.get('stalin_districts') or [])
+    cfg['south'] = loc.id in (cfg.get('historic_south_districts') or [])
     proj = loc.projection
     radius = loc.ring_radius + 100.0
     skipped = []
@@ -105,9 +107,11 @@ def layers_of(loc, overrides_dir=None):
 
     far_step = max(30.0, float(np.ceil(loc.far_radius / 400.0)))
     heights = terrain.ground(dem_at, blds, radius, cfg, far_half=np.ceil(loc.far_radius / far_step) * far_step, far_step=far_step)
+    wide = waterbodies.build(feats['water'], landcover_at, None if loc.source else dem_at, radius, loc.far_radius, cfg)
     terrain.fit_water(heights, feats['water'])
     terrain.fit_roads(heights, st, raw.rails)
-    tr_, tcounts = trees.build(raw, canopy, blds, st, cfg, half=crown, forest=forest)
+    terrain.sink_far(heights, feats['water'])          # last: everything above reads the wide model as it was measured
+    tr_, tcounts = trees.build(raw, canopy, blds, st, cfg, half=crown, forest=forest, water=feats['water'])
 
     in_core = lambda x, y: loc.core.contains(Point(x, y))
     core_b = [b for b in blds if in_core(*b['outer'][0])]
@@ -127,7 +131,7 @@ def layers_of(loc, overrides_dir=None):
         'names': {'streets_kk': sum(1 for r in st.roads if (r['tags_kk'])), 'streets_ru': sum(1 for r in st.roads if r['tags_ru']),
                   'streets_named': sum(1 for r in st.roads if r['name'])},
         'trees': tcounts, 'terrain': heights.stats,
-        'water_outlines_not_read': sorted(raw.open_outlines),
+        'water_outlines_not_read': sorted(raw.open_outlines), 'water_from_landcover': wide,
         'skipped': sorted(skipped, key=lambda s: (s['id'], s['reason'])),
         'override_orphans': ov.orphans(), 'overrides': len(ov.entries),
     }

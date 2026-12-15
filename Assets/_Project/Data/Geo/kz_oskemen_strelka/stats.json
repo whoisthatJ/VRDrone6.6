@@ -1,0 +1,239 @@
+{
+ "buildings": {
+  "height_source": {
+   "default": 5158,
+   "neighbours": 347,
+   "osm_height": 17,
+   "osm_levels": 450,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "height_source_in_core": {
+   "default": 92,
+   "neighbours": 1,
+   "osm_height": 0,
+   "osm_levels": 42,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "kits": {
+   "generic": 1116,
+   "industrial": 123,
+   "office": 3,
+   "panel5": 287,
+   "panel9": 82,
+   "private_house": 4149,
+   "public_soviet": 66,
+   "religious_generic": 7,
+   "shop": 69,
+   "stalin": 70
+  },
+  "landmarks": [
+   "city_mosque_with_the_blue_dome",
+   "zhastar_park_with_the_ethnographic_village"
+  ],
+  "osm": 3482,
+  "overture_added": 2490,
+  "overture_dropped": {
+   "in_osm": 5332,
+   "not_accepted_dataset": 0,
+   "too_small": 216,
+   "too_thin": 48
+  }
+ },
+ "counts": {
+  "areas": 538,
+  "buildings": 5972,
+  "buildings_in_core": 135,
+  "graph_edges": 7134,
+  "graph_nodes": 5084,
+  "labels": 565,
+  "lines": 74,
+  "points": 3015,
+  "roads": 2794,
+  "trees": 18566,
+  "water": 25
+ },
+ "landmark_problems": [],
+ "names": {
+  "streets_kk": 40,
+  "streets_named": 289,
+  "streets_ru": 226
+ },
+ "override_orphans": [],
+ "overrides": 0,
+ "roads": {
+  "bridges": 36,
+  "carriageway_m2": 1872721.4,
+  "length_km": 453.31,
+  "median_m2": 25139.6,
+  "named": 289,
+  "tunnels": 6,
+  "width_source": {
+   "class": 2626,
+   "lanes": 158,
+   "width": 10
+  }
+ },
+ "skipped": [
+  {
+   "id": "osm:w47857044",
+   "reason": "the name:ru is 123 characters long; ignored"
+  },
+  {
+   "id": "osm:w47857292",
+   "reason": "building:levels='0' is not a usable number; ignored"
+  }
+ ],
+ "terrain": {
+  "bridges_raised": [
+   {
+    "id": "osm:w1326137663",
+    "raised_m": 4.94,
+    "ramp_m": 123.5,
+    "ways": 1
+   },
+   {
+    "id": "osm:w1500323916",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 3
+   },
+   {
+    "id": "osm:w1500323917",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 3
+   },
+   {
+    "id": "osm:w182505123",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w182505125",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w263638418",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w263678171",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w352285744",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w372790091",
+    "raised_m": 4.33,
+    "ramp_m": 108.3,
+    "ways": 1
+   },
+   {
+    "id": "osm:w372790453",
+    "raised_m": 4.89,
+    "ramp_m": 122.2,
+    "ways": 4
+   },
+   {
+    "id": "osm:w372790519",
+    "raised_m": 4.06,
+    "ramp_m": 101.5,
+    "ways": 1
+   },
+   {
+    "id": "osm:w372832654",
+    "raised_m": 1.9,
+    "ramp_m": 47.4,
+    "ways": 1
+   },
+   {
+    "id": "osm:w372950884",
+    "raised_m": 5.01,
+    "ramp_m": 125.2,
+    "ways": 1
+   },
+   {
+    "id": "osm:w44683151",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w44683155",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w48436812",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w48436834",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w71912443",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w71912444",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w83824821",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   }
+  ],
+  "built_share": 0.097,
+  "fallback_share": 0.0009,
+  "open_share": 0.6339,
+  "relief_share": 0.4872,
+  "roads_over_15_pct": 19,
+  "roofs_removed_mean_m": 0.84,
+  "steepest_path_pct": 30.6,
+  "steepest_road_pct": 21.3
+ },
+ "trees": {
+  "canopy": 17216,
+  "canopy_share_over_min": 0.2146,
+  "look": 0,
+  "map": 335,
+  "map_row": 1015
+ },
+ "water_from_landcover": {
+  "added": 8,
+  "area_m2": 2520626.0,
+  "lines_cut": 3,
+  "sea": 0
+ },
+ "water_outlines_not_read": [
+  "osm:r17938614",
+  "osm:r2927893"
+ ]
+}

@@ -1,0 +1,78 @@
+{
+    "Version": 1,
+    "Id": "free-kz_oskemen_strelka",
+    "Name": "kz_oskemen_strelka",
+    "Author": "Ushqyr",
+    "Environment": "kz_oskemen_strelka",
+    "Laps": 1,
+    "Spawn": {
+        "Position": {
+            "x": 0.0,
+            "y": 0.15000000596046448,
+            "z": 0.0
+        },
+        "Yaw": 158.0,
+        "Name": "City centre"
+    },
+    "Gates": [],
+    "Props": [],
+    "Route": {
+        "Knots": [],
+        "Closed": true,
+        "CorridorWidth": 4.0,
+        "OuterLineGap": 0.3499999940395355,
+        "FlightHeight": 1.5,
+        "GroundHeight": 0.0,
+        "FinishObstacle": -1,
+        "Obstacles": [],
+        "AirCourse": false
+    },
+    "FreeFlight": true,
+    "ExtraSpawns": [
+        {
+            "Position": {
+                "x": 25.440000534057617,
+                "y": -0.9700000286102295,
+                "z": -55.90999984741211
+            },
+            "Yaw": 135.0,
+            "Name": "Park"
+        },
+        {
+            "Position": {
+                "x": -250.89999389648438,
+                "y": 40.18000030517578,
+                "z": 27.65999984741211
+            },
+            "Yaw": 0.0,
+            "Name": "Rooftop"
+        },
+        {
+            "Position": {
+                "x": 68.3499984741211,
+                "y": 17.209999084472656,
+                "z": 211.1199951171875
+            },
+            "Yaw": 180.0,
+            "Name": "Building view"
+        },
+        {
+            "Position": {
+                "x": 229.17999267578125,
+                "y": -1.5299999713897705,
+                "z": -140.13999938964844
+            },
+            "Yaw": 345.0,
+            "Name": "Street"
+        },
+        {
+            "Position": {
+                "x": 0.0,
+                "y": 120.0,
+                "z": 0.0
+            },
+            "Yaw": 0.0,
+            "Name": "Overview"
+        }
+    ]
+}

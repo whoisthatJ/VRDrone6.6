@@ -1,0 +1,87 @@
+{
+    "Version": 1,
+    "Id": "free-kz_pavlodar_embankment",
+    "Name": "kz_pavlodar_embankment",
+    "Author": "Ushqyr",
+    "Environment": "kz_pavlodar_embankment",
+    "Laps": 1,
+    "Spawn": {
+        "Position": {
+            "x": 4.0,
+            "y": -0.27000001072883606,
+            "z": 24.0
+        },
+        "Yaw": 0.0,
+        "Name": "City centre"
+    },
+    "Gates": [],
+    "Props": [],
+    "Route": {
+        "Knots": [],
+        "Closed": true,
+        "CorridorWidth": 4.0,
+        "OuterLineGap": 0.3499999940395355,
+        "FlightHeight": 1.5,
+        "GroundHeight": 0.0,
+        "FinishObstacle": -1,
+        "Obstacles": [],
+        "AirCourse": false
+    },
+    "FreeFlight": true,
+    "ExtraSpawns": [
+        {
+            "Position": {
+                "x": 413.2200012207031,
+                "y": -4.320000171661377,
+                "z": -313.6700134277344
+            },
+            "Yaw": 338.0,
+            "Name": "Town square"
+        },
+        {
+            "Position": {
+                "x": 104.04000091552734,
+                "y": -2.559999942779541,
+                "z": 1.409999966621399
+            },
+            "Yaw": 112.0,
+            "Name": "Park"
+        },
+        {
+            "Position": {
+                "x": 410.42999267578125,
+                "y": 32.79999923706055,
+                "z": 277.80999755859375
+            },
+            "Yaw": 0.0,
+            "Name": "Rooftop"
+        },
+        {
+            "Position": {
+                "x": 508.8500061035156,
+                "y": 16.690000534057617,
+                "z": -20.440000534057617
+            },
+            "Yaw": 180.0,
+            "Name": "Building view"
+        },
+        {
+            "Position": {
+                "x": -30.489999771118164,
+                "y": -3.5199999809265137,
+                "z": -337.1700134277344
+            },
+            "Yaw": 89.0,
+            "Name": "Street"
+        },
+        {
+            "Position": {
+                "x": 4.0,
+                "y": 119.58000183105469,
+                "z": 24.0
+            },
+            "Yaw": 0.0,
+            "Name": "Overview"
+        }
+    ]
+}

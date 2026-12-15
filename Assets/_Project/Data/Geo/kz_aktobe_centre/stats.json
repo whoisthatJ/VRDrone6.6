@@ -1,0 +1,356 @@
+{
+ "buildings": {
+  "height_source": {
+   "default": 10307,
+   "neighbours": 4156,
+   "osm_height": 102,
+   "osm_levels": 2949,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "height_source_in_core": {
+   "default": 31,
+   "neighbours": 26,
+   "osm_height": 40,
+   "osm_levels": 177,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "kits": {
+   "generic": 3864,
+   "industrial": 276,
+   "modern_housing": 9,
+   "office": 34,
+   "panel5": 523,
+   "panel9": 291,
+   "private_house": 11878,
+   "public_soviet": 214,
+   "religious_generic": 35,
+   "shop": 390
+  },
+  "landmarks": [
+   "nur_gasyr_mosque",
+   "st_nicholas_cathedral"
+  ],
+  "osm": 11314,
+  "overture_added": 6200,
+  "overture_dropped": {
+   "in_osm": 13730,
+   "not_accepted_dataset": 0,
+   "too_small": 387,
+   "too_thin": 101
+  }
+ },
+ "counts": {
+  "areas": 1453,
+  "buildings": 17514,
+  "buildings_in_core": 274,
+  "graph_edges": 11117,
+  "graph_nodes": 7747,
+  "labels": 1143,
+  "lines": 772,
+  "points": 3545,
+  "roads": 4445,
+  "trees": 9038,
+  "water": 16
+ },
+ "landmark_problems": [],
+ "names": {
+  "streets_kk": 282,
+  "streets_named": 528,
+  "streets_ru": 521
+ },
+ "override_orphans": [],
+ "overrides": 0,
+ "roads": {
+  "bridges": 46,
+  "carriageway_m2": 2459130.7,
+  "length_km": 600.92,
+  "median_m2": 12858.3,
+  "named": 528,
+  "tunnels": 41,
+  "width_source": {
+   "class": 4107,
+   "lanes": 316,
+   "width": 22
+  }
+ },
+ "skipped": [
+  {
+   "id": "osm:w1451553206",
+   "reason": "height='0.5' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1451959393",
+   "reason": "height='1' is not a usable number; ignored"
+  },
+  {
+   "id": "osm:w1452300941",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300942",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300943",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300944",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300945",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300946",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300947",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300948",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300949",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300950",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300951",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1452300953",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1453908896",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1453908897",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1453908898",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w1453908899",
+   "reason": "the outline is smaller than 1 m²"
+  },
+  {
+   "id": "osm:w234559936",
+   "reason": "the name:ru is 132 characters long; ignored"
+  },
+  {
+   "id": "osm:w556291701",
+   "reason": "width='0.6' is not a usable number; ignored"
+  }
+ ],
+ "terrain": {
+  "bridges_raised": [
+   {
+    "id": "osm:w169522503",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w169522507",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w169522566",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w169529935",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w200695880",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w450758803",
+    "raised_m": 4.81,
+    "ramp_m": 120.2,
+    "ways": 3
+   },
+   {
+    "id": "osm:w546536466",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w546536469",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w555723731",
+    "raised_m": 5.04,
+    "ramp_m": 125.9,
+    "ways": 1
+   },
+   {
+    "id": "osm:w555723732",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w556691725",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w556691730",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w557312105",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w557318587",
+    "raised_m": 5.13,
+    "ramp_m": 128.2,
+    "ways": 1
+   },
+   {
+    "id": "osm:w576566759",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w576566767",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w580834171",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w581764669",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w581764671",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w581764674",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w625957753",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w632120211",
+    "raised_m": 4.98,
+    "ramp_m": 124.6,
+    "ways": 1
+   },
+   {
+    "id": "osm:w685163315",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w696300700",
+    "raised_m": 5.06,
+    "ramp_m": 126.5,
+    "ways": 1
+   },
+   {
+    "id": "osm:w696301197",
+    "raised_m": 4.99,
+    "ramp_m": 124.7,
+    "ways": 1
+   },
+   {
+    "id": "osm:w733223534",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w733224597",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   },
+   {
+    "id": "osm:w922409508",
+    "raised_m": 5.0,
+    "ramp_m": 125.0,
+    "ways": 1
+   }
+  ],
+  "built_share": 0.2028,
+  "fallback_share": 0.066,
+  "open_share": 0.3825,
+  "relief_share": 0.1698,
+  "roads_over_15_pct": 1,
+  "roofs_removed_mean_m": 0.61,
+  "steepest_path_pct": 14.0,
+  "steepest_road_pct": 15.8
+ },
+ "trees": {
+  "canopy": 8399,
+  "canopy_share_over_min": 0.0443,
+  "look": 0,
+  "map": 486,
+  "map_row": 153
+ },
+ "water_from_landcover": {
+  "added": 0,
+  "area_m2": 0.0,
+  "lines_cut": 0,
+  "sea": 0
+ },
+ "water_outlines_not_read": []
+}

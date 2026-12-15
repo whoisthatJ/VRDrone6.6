@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 43.243350 N, 76.958116 E, ground 870.4 m above sea level
 - Core: 1.103 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `3dc45405b52f3cca40df40b7b66b9e764f14f3a81e58ffb8a1bf666c3288eba8`
+- Content hash: `0a08c26358b7faf61be6c3f40ae3e3fbdc173250202a79a68b2f5766835e773f`
 
 ![preview](preview.png)
 
@@ -14,7 +14,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 |---|---|---|
 | Buildings | 11921 | 798 |
 | Streets and paths (map ways) | 11731, 835.9 km | |
-| Trees | 40521 | |
+| Trees | 40486 | |
 | Points (lamps, stops, towers, monuments) | 7517 | |
 | Lines (power, rail, tram, fences) | 841 | |
 | Water bodies | 356 | |
@@ -29,12 +29,12 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 | Floors on the map | 1903 (16%) | 116 (15%) |
 | Height from Overture | 0 (0%) | 0 (0%) |
 | Floors from Overture | 0 (0%) | 0 (0%) |
-| Median of neighbours of the same kind | 2033 (17%) | 186 (23%) |
-| Default of its kind | 7091 (59%) | 354 (44%) |
+| Median of neighbours of the same kind | 1813 (15%) | 173 (22%) |
+| Default of its kind | 7311 (61%) | 367 (46%) |
 
 - From the map: 7568 outlines. Added from Overture (not on the map): 4353.
 - Overture outlines not used: 9023 already on the map, 0 from a dataset that is not accepted, 192 under the area limit, 51 too thin.
-- By kit: private_house 7714, generic 2178, panel5 1066, panel9 367, shop 233, public_soviet 160, office 105, modern_housing 98.
+- By kit: private_house 7485, generic 1806, stalin 556, panel5 553, public_soviet 414, shop 360, panel9 348, office 234, modern_housing 90, industrial 60, religious_generic 15.
 
 ## Streets
 
@@ -57,7 +57,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 ## Trees
 
-- On the map: 1094 single trees and 12916 along mapped rows. Detected in the canopy-height map: 26511. Stand-ins where the canopy map is empty: 0.
+- On the map: 1094 single trees and 12916 along mapped rows. Detected in the canopy-height map: 26476. Stand-ins where the canopy map is empty: 0.
 - Canopy map: 33.7% of the area is 3 m or taller.
 
 ## Landmarks
@@ -65,7 +65,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 | Landmark | On the map | In the geodatabase |
 |---|---|---|
 | Hotel Kazakhstan | found `osm:n11224254312` | not a building outline |
-| Palace of the Republic | found `osm:w53280121` | building, 9.6 m (floors on the map) |
+| Palace of the Republic | found `osm:w53280121` | building, 11.1 m (floors on the map) |
 | Abay Square and monument | found `osm:w1044463462` | not a building outline |
 | Kok-Tobe cable car | found `osm:w51155893` | building, 12.0 m (height on the map) |
 | Independence Monument, Republic Square | found `osm:w334078355` | not a building outline |
@@ -99,5 +99,5 @@ Overrides: 0. Overrides that match nothing: 0.
 | Meta and WRI High Resolution Canopy Height | CC BY 4.0 | 2026-12-10 |  |
 | Copernicus DEM GLO-30 | Copernicus DEM licence (free, attribution) | 2026-12-10 |  |
 | ESA WorldCover 10 m 2021 v200 | CC BY 4.0 | 2026-12-10 |  |
-| OpenStreetMap, Geofabrik extract of Kazakhstan | ODbL 1.0 | 2026-12-14 | 2026-12-08T21:21:32Z |
+| OpenStreetMap, Geofabrik extract of Kazakhstan | ODbL 1.0 | 2026-12-15 | 2026-12-08T21:21:32Z |
 | Overture Maps, buildings theme | ODbL 1.0 for the rows used (OpenStreetMap, Microsoft ML Buildings) | 2026-12-10 | 2026-11-18.0 |

@@ -8,3 +8,17 @@ Flown by `LocationBenchmark` in editor play mode on the development PC (not a pl
 | Low (first generation) | 1920×1080 | 176 | 120 | 1.14 M (most 1.71 M) | 805 (most 1187) | 377 MB | 1163 MB |
 | High (modern and glass kits, repeating floors) | 1920×1080 | 161 | 114 | 1.38 M (most 1.96 M) | 994 (most 1479) | 496 MB | 1282 MB |
 | Low (modern and glass kits, repeating floors) | 1920×1080 | 175 | 122 | 1.16 M (most 1.75 M) | 804 (most 1187) | 386 MB | 1283 MB |
+
+## With the L5 kits (D-L58, 15 Dec 2026)
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High (L5 kits) | 1920×1080 | 148 | 85 | 1.39 M (most 1.99 M) | 994 (most 1479) | 488 MB | 1121 MB |
+| Low (L5 kits) | 1920×1080 | 158 | 84 | 1.16 M (most 1.77 M) | 797 (most 1187) | 378 MB | 1122 MB |
+| High (L5, after a warm-up flight) | 1920×1080 | 144 | 88 | 1.39 M (most 1.99 M) | 995 (most 1479) | 488 MB | 1349 MB |
+| High (L5, after a warm-up flight) | 1920×1080 | 147 | 94 | 1.40 M (most 1.99 M) | 999 (most 1479) | 488 MB | 1348 MB |
+| High (L5, quiet PC) | 1920×1080 | 138 | 47 | 1.39 M (most 1.99 M) | 996 (most 1479) | 488 MB | 1433 MB |
+| High (L5, quiet PC) | 1920×1080 | 146 | 82 | 1.39 M (most 1.99 M) | 995 (most 1479) | 488 MB | 1433 MB |
+| Low (L5, quiet PC) | 1920×1080 | 156 | 91 | 1.16 M (most 1.77 M) | 803 (most 1187) | 379 MB | 1433 MB |
+
+In the order flown. "L5 kits" rows are first flights after opening the scene. "Quiet PC" rows were flown 11:06 to 12:01 in an editor open for many hours; the graphics card was about 40% busy, so the processor side was the limit. Scenes did not change between rows, yet the rates fell during the day: these numbers are not accepted as final, and a run in a freshly started editor is still to be done.

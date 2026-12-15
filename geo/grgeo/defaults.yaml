@@ -8,13 +8,21 @@ floor_height_m:            # by style kit
   shop: 4.5
   private_house: 3.0
   public_soviet: 3.6
+  industrial: 4.5
+  historic_south: 3.2
+  religious_generic: 4.0
   generic: 3.0
 plinth_m: 0.6
 parapet_m: 0.6
 private_house_roof_m: 2.2
+stalin_roof_m: 2.6
 # Districts built in this century: their housing is drawn with the modern kit, never as Soviet panel blocks.
 # kz_astana_nurzhol: the seed list dates its landmarks 2002-2010 (the left bank was laid out after 1998).
 modern_districts: [kz_astana_nurzhol]
+# Districts whose centre was built in the 1930s-50s (plan section 8): their low housing blocks get the stalin kit.
+stalin_districts: [kz_karaganda_centre, kz_almaty_centre, kz_oskemen_strelka, kz_pavlodar_embankment]
+# The southern towns with old fabric (plan section 8): what the map marks as historic there gets the historic_south kit.
+historic_south_districts: [kz_turkistan_azret_sultan, kz_shymkent_centre, kz_kyzylorda_centre]
 default_levels:            # by style kit, when nothing says how tall a building is
   modern_housing: 12
   panel5: 5
@@ -23,8 +31,22 @@ default_levels:            # by style kit, when nothing says how tall a building
   public_soviet: 2
   shop: 1
   office: 4
+  stalin: 3
+  industrial: 1
+  historic_south: 1
+  religious_generic: 2
   generic: 2
 neighbour_radius_m: 150
+# Wide water with no closed outline on the map (the sea, big rivers) is taken from the land cover's water class.
+landcover_water:
+  min_m2: 20000            # smaller patches are ponds the map has, or noise
+  island_min_m2: 1500
+  simplify_m: 8            # takes the 10 m staircase out of a bank
+  line_min_m: 30           # a piece of a river's line left outside the outline is kept from this length
+  sea_min_m2: 1000000      # open water this large that reaches the Ring's edge at one flat height is a sea
+  sea_flat_m: 0.6
+  far_flat_m: 0.25         # the elevation model holds open water at one height; low shores differ by more
+  far_step_m: 30
 lane_width_m: {trunk: 3.5, primary: 3.5, secondary: 3.5, motorway: 3.5, tertiary: 3.25, default: 3.0}
 class_width_m:
   motorway: 15

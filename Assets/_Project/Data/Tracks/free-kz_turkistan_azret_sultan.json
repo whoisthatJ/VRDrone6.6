@@ -1,0 +1,78 @@
+{
+    "Version": 1,
+    "Id": "free-kz_turkistan_azret_sultan",
+    "Name": "kz_turkistan_azret_sultan",
+    "Author": "Ushqyr",
+    "Environment": "kz_turkistan_azret_sultan",
+    "Laps": 1,
+    "Spawn": {
+        "Position": {
+            "x": 0.0,
+            "y": 0.23000000417232513,
+            "z": -4.0
+        },
+        "Yaw": 158.0,
+        "Name": "City centre"
+    },
+    "Gates": [],
+    "Props": [],
+    "Route": {
+        "Knots": [],
+        "Closed": true,
+        "CorridorWidth": 4.0,
+        "OuterLineGap": 0.3499999940395355,
+        "FlightHeight": 1.5,
+        "GroundHeight": 0.0,
+        "FinishObstacle": -1,
+        "Obstacles": [],
+        "AirCourse": false
+    },
+    "FreeFlight": true,
+    "ExtraSpawns": [
+        {
+            "Position": {
+                "x": -80.05999755859375,
+                "y": -1.690000057220459,
+                "z": 518.9500122070313
+            },
+            "Yaw": 202.0,
+            "Name": "Park"
+        },
+        {
+            "Position": {
+                "x": 410.3800048828125,
+                "y": 18.81999969482422,
+                "z": -231.1199951171875
+            },
+            "Yaw": 0.0,
+            "Name": "Rooftop"
+        },
+        {
+            "Position": {
+                "x": 410.3800048828125,
+                "y": 22.649999618530273,
+                "z": -161.1199951171875
+            },
+            "Yaw": 180.0,
+            "Name": "Building view"
+        },
+        {
+            "Position": {
+                "x": -304.4599914550781,
+                "y": -0.5099999904632568,
+                "z": 420.2699890136719
+            },
+            "Yaw": 90.0,
+            "Name": "Street"
+        },
+        {
+            "Position": {
+                "x": 0.0,
+                "y": 120.08000183105469,
+                "z": -4.0
+            },
+            "Yaw": 0.0,
+            "Name": "Overview"
+        }
+    ]
+}

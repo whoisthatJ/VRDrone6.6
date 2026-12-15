@@ -1,0 +1,19 @@
+# kz_aktau_seafront: performance
+
+Flown by `LocationBenchmark` in editor play mode on the development PC (not a player build).
+
+## With the L5 kits (D-L58, 15 Dec 2026)
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High (L5 kits) | 1920×1080 | 154 | 56 | 0.75 M (most 1.22 M) | 533 (most 877) | 417 MB | 1078 MB |
+| Low (L5 kits) | 1920×1080 | 173 | 72 | 0.57 M (most 1.58 M) | 403 (most 1058) | 308 MB | 1073 MB |
+| High (L5 kits) | 1920×1080 | 154 | 69 | 0.74 M (most 1.18 M) | 528 (most 877) | 417 MB | 1187 MB |
+| Low (L5 kits) | 1920×1080 | 153 | 98 | 0.58 M (most 0.92 M) | 407 (most 644) | 308 MB | 1187 MB |
+| High (L5, after a warm-up flight) | 1920×1080 | 147 | 72 | 0.74 M (most 1.18 M) | 529 (most 877) | 417 MB | 1210 MB |
+| High (L5, after a warm-up flight) | 1920×1080 | 139 | 56 | 0.74 M (most 1.18 M) | 525 (most 877) | 417 MB | 1210 MB |
+| High (L5, quiet PC) | 1920×1080 | 139 | 86 | 0.74 M (most 1.18 M) | 529 (most 877) | 418 MB | 1376 MB |
+| High (L5, quiet PC) | 1920×1080 | 132 | 44 | 0.75 M (most 1.18 M) | 532 (most 877) | 418 MB | 1375 MB |
+| Low (L5, quiet PC) | 1920×1080 | 140 | 79 | 0.57 M (most 0.92 M) | 402 (most 644) | 308 MB | 1376 MB |
+
+In the order flown. "L5 kits" rows are first flights after opening the scene. "Quiet PC" rows were flown 11:06 to 12:01 in an editor open for many hours; the graphics card was about 40% busy, so the processor side was the limit. Scenes did not change between rows, yet the rates fell during the day: these numbers are not accepted as final, and a run in a freshly started editor is still to be done.

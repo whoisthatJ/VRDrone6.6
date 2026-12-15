@@ -23,10 +23,13 @@ import time
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 from . import terrain
 
 SCHEMA = 1
+CLIFF_REACH_M = 120.0       # how far from the sea a steep shore is drawn as rock
+CLIFF_SLOPE = 0.15           # and how steep it must be (the 30 m elevation model flattens a cliff to this)
 GENERATOR = 'grgeo 0.1'
 CLASSES = ['ground', 'carriageway', 'sidewalk', 'footway', 'median', 'building', 'water', 'grass', 'forest', 'bare', 'crop', 'yard',
            'shrub', 'paved', 'wetland', 'rock', 'snow', 'sand', 'park']
@@ -134,6 +137,19 @@ def surface(layers, x0, y0, x1, y1, step):
     def paint(polygons, cls):
         if polygons:
             out[terrain.box_mask(polygons, x0, y1, step, nx, ny)] = idx[cls]
+
+    # a shore that rises steeply out of the sea is bare rock (Aktau's cliffs), whatever the land cover calls it
+    seas = [(w['outer'], w['holes']) for w in layers['water'] if w.get('kind') == 'sea' and 'outer' in w]
+    if seas and layers.get('heights') is not None:
+        xs = x0 + (np.arange(nx) + 0.5) * step
+        ys = y1 - (np.arange(ny) + 0.5) * step
+        gx, gy = np.meshgrid(xs, ys)
+        h = np.asarray(layers['heights'].sample(gx.ravel(), gy.ravel())).reshape(ny, nx)
+        dz, dx = np.gradient(h, step)
+        sea = terrain.box_mask(seas, x0, y1, step, nx, ny)
+        if sea.any():
+            near = ndimage.binary_dilation(sea, iterations=max(1, int(round(CLIFF_REACH_M / step)))) & ~sea
+            out[near & (np.hypot(dx, dz) >= CLIFF_SLOPE)] = idx['rock']
 
     for kind in sorted(set(AREA_CLASS)):
         paint([(a['outer'], a['holes']) for a in layers['areas'] if a['kind'] == kind], AREA_CLASS[kind])

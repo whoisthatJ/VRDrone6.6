@@ -1,8 +1,8 @@
 {
  "buildings": {
   "height_source": {
-   "default": 7091,
-   "neighbours": 2033,
+   "default": 7311,
+   "neighbours": 1813,
    "osm_height": 894,
    "osm_levels": 1903,
    "override": 0,
@@ -10,8 +10,8 @@
    "overture_height": 0
   },
   "height_source_in_core": {
-   "default": 354,
-   "neighbours": 186,
+   "default": 367,
+   "neighbours": 173,
    "osm_height": 142,
    "osm_levels": 116,
    "override": 0,
@@ -19,14 +19,17 @@
    "overture_height": 0
   },
   "kits": {
-   "generic": 2178,
-   "modern_housing": 98,
-   "office": 105,
-   "panel5": 1066,
-   "panel9": 367,
-   "private_house": 7714,
-   "public_soviet": 160,
-   "shop": 233
+   "generic": 1806,
+   "industrial": 60,
+   "modern_housing": 90,
+   "office": 234,
+   "panel5": 553,
+   "panel9": 348,
+   "private_house": 7485,
+   "public_soviet": 414,
+   "religious_generic": 15,
+   "shop": 360,
+   "stalin": 556
   },
   "landmarks": [
    "central_state_museum",
@@ -52,7 +55,7 @@
   "lines": 841,
   "points": 7517,
   "roads": 11731,
-  "trees": 40521,
+  "trees": 40486,
   "water": 356
  },
  "landmark_problems": [],
@@ -345,11 +348,17 @@
   "steepest_road_pct": 48.5
  },
  "trees": {
-  "canopy": 26511,
+  "canopy": 26476,
   "canopy_share_over_min": 0.3374,
   "look": 0,
   "map": 1094,
   "map_row": 12916
+ },
+ "water_from_landcover": {
+  "added": 0,
+  "area_m2": 0.0,
+  "lines_cut": 0,
+  "sea": 0
  },
  "water_outlines_not_read": [
   "osm:r10060166",

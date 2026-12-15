@@ -6669,6 +6669,78 @@ MonoBehaviour:
     m_Key: Shymkent Pro
     m_Metadata:
       m_Items: []
+  - m_Id: 15224471692455936
+    m_Key: Karaganda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342016
+    m_Key: Karaganda Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342017
+    m_Key: Karaganda Pro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342018
+    m_Key: Aktobe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342019
+    m_Key: Aktobe Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342020
+    m_Key: Aktobe Pro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342021
+    m_Key: Aktau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342022
+    m_Key: Aktau Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342023
+    m_Key: Aktau Pro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342024
+    m_Key: Oskemen (Ust-Kamenogorsk)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342025
+    m_Key: Oskemen (Ust-Kamenogorsk) Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342026
+    m_Key: Oskemen (Ust-Kamenogorsk) Pro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342027
+    m_Key: Pavlodar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342028
+    m_Key: Pavlodar Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342029
+    m_Key: Pavlodar Pro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342030
+    m_Key: Turkistan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342031
+    m_Key: Turkistan Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15224471776342032
+    m_Key: Turkistan Pro
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

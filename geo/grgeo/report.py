@@ -142,6 +142,10 @@ def write(loc, out_dir, docs_dir=None):
             L.append('- and %d more, in `stats.json` of the geodatabase' % (len(s['skipped']) - 200))
     else:
         L.append('Nothing was skipped.')
+    wide = s.get('water_from_landcover') or {}
+    if wide.get('added'):
+        L += ['', '%d wide water bodies (%.2f km²) were outlined from the land cover because the map has no closed outline for them%s; %d river lines were cut to what lies outside them.' % (
+            wide['added'], wide['area_m2'] / 1e6, ', %d of them a sea followed out to the far radius' % wide['sea'] if wide.get('sea') else '', wide['lines_cut'])]
     if s.get('water_outlines_not_read'):
         L += ['', '%d water outlines are made of open pieces that leave the Ring and were not read as outlines; that water is drawn from the land cover instead: %s.' % (
             len(s['water_outlines_not_read']), ', '.join('`%s`' % x for x in s['water_outlines_not_read'][:20]))]

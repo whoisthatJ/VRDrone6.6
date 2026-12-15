@@ -1,0 +1,105 @@
+{
+ "buildings": {
+  "height_source": {
+   "default": 1342,
+   "neighbours": 1056,
+   "osm_height": 26,
+   "osm_levels": 1664,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "height_source_in_core": {
+   "default": 49,
+   "neighbours": 36,
+   "osm_height": 3,
+   "osm_levels": 129,
+   "override": 0,
+   "overture_floors": 0,
+   "overture_height": 0
+  },
+  "kits": {
+   "generic": 1180,
+   "industrial": 18,
+   "modern_housing": 19,
+   "office": 10,
+   "panel5": 722,
+   "panel9": 301,
+   "private_house": 1681,
+   "public_soviet": 67,
+   "religious_generic": 9,
+   "shop": 81
+  },
+  "landmarks": [
+   "melovoy_lighthouse_on_an_apartment_block_roof"
+  ],
+  "osm": 2663,
+  "overture_added": 1425,
+  "overture_dropped": {
+   "in_osm": 3553,
+   "not_accepted_dataset": 0,
+   "too_small": 36,
+   "too_thin": 14
+  }
+ },
+ "counts": {
+  "areas": 380,
+  "buildings": 4088,
+  "buildings_in_core": 217,
+  "graph_edges": 6720,
+  "graph_nodes": 4874,
+  "labels": 605,
+  "lines": 166,
+  "points": 2617,
+  "roads": 2716,
+  "trees": 7308,
+  "water": 2
+ },
+ "landmark_problems": [],
+ "names": {
+  "streets_kk": 21,
+  "streets_named": 137,
+  "streets_ru": 37
+ },
+ "override_orphans": [],
+ "overrides": 0,
+ "roads": {
+  "bridges": 0,
+  "carriageway_m2": 1713448.5,
+  "length_km": 408.03,
+  "median_m2": 20808.7,
+  "named": 137,
+  "tunnels": 1,
+  "width_source": {
+   "class": 2638,
+   "lanes": 76,
+   "width": 2
+  }
+ },
+ "skipped": [],
+ "terrain": {
+  "bridges_raised": [],
+  "built_share": 0.1113,
+  "fallback_share": 0.0,
+  "open_share": 0.5959,
+  "relief_share": 0.2744,
+  "roads_over_15_pct": 10,
+  "roofs_removed_mean_m": 1.25,
+  "steepest_path_pct": 26.7,
+  "steepest_road_pct": 29.2
+ },
+ "trees": {
+  "canopy": 7308,
+  "canopy_share_over_min": 0.0277,
+  "look": 0,
+  "map": 0,
+  "map_row": 0
+ },
+ "water_from_landcover": {
+  "added": 1,
+  "area_m2": 310785019.0,
+  "lines_cut": 0,
+  "sea": 1
+ },
+ "water_outlines_not_read": []
+}

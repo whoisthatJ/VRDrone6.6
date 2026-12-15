@@ -37,6 +37,7 @@ namespace Ushqyr.EditorTools.Geo
         public const float Steepest = 0.5f;       // the line climbs or drops at most 1 m in 2
         public const float GateEvery = 115f;
         public const float Beyond = 150f;         // how far outside a narrow Core its side streets may be followed
+        public const float FarBeyond = 450f;      // the same, in the last round of the search
         public const float MinStreet = 5f;      // a narrower street is not flown along
 
         /// <summary>Why each loop tried by the last <see cref="Build"/> was not taken.</summary>
@@ -78,10 +79,11 @@ namespace Ushqyr.EditorTools.Geo
             Vector2 centre = LocationFlight.Centroid(db.Core);
             // every loop the streets give round a few centres, at several sizes; the one nearest the wanted length that is clear
             // first round the middle of the Core; if that gives nothing (a long, narrow Core has no middle to go round), round every part of it
-            for (int round = 0; round < 2; round++)
+            // and if that gives nothing either (a Core that is half river), look further outside it, for wider loops with fewer crossings
+            for (int round = 0; round < 3; round++)
             {
-                if (round == 1) graph = new Streets(db, Beyond);
-                var found = Loops(graph, round == 0 ? Middle(centre, side) : Everywhere(db, side), side);
+                if (round > 0) graph = new Streets(db, round == 1 ? Beyond : FarBeyond);
+                var found = round == 2 ? Loops(graph, Everywhere(db, side), side, 0.7f, 3, 4, 5) : Loops(graph, round == 0 ? Middle(centre, side) : Everywhere(db, side), side);
                 foreach (var loop in found.Where(l => l.length >= want * 0.6f && l.length <= want * 1.4f).OrderBy(l => Mathf.Abs(l.length - want)).ThenBy(l => l.order).Take(24))
                 {
                     var track = Course(db, air, kind, Knots(loop.points));
@@ -111,13 +113,14 @@ namespace Ushqyr.EditorTools.Geo
         }
 
         /// <summary>The closed ways along the streets that the search finds, each once, with its length.</summary>
-        public static List<(List<Vector2> points, float length, int order)> Loops(Streets graph, Vector2[] centres, float side)
+        public static List<(List<Vector2> points, float length, int order)> Loops(Streets graph, Vector2[] centres, float side, float widest = 0.46f, params int[] stopCounts)
         {
+            if (stopCounts.Length == 0) stopCounts = new[] { 4, 5, 6 };
             var found = new List<(List<Vector2> points, float length, int order)>();
             var lengths = new HashSet<int>();
             foreach (var from in centres)
-                for (float radius = side * 0.1f; radius <= side * 0.46f; radius += side * 0.03f)
-                    foreach (int stops in new[] { 4, 5, 6 })
+                for (float radius = side * 0.1f; radius <= side * widest; radius += side * 0.03f)
+                    foreach (int stops in stopCounts)
                         for (int turn = 0; turn < 4; turn++)
                         {
                             var loop = graph.Loop(from, radius, turn * 2f * Mathf.PI / (stops * 4f), stops);

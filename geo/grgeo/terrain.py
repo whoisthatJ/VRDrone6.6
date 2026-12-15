@@ -23,6 +23,7 @@ RAMP_GRADE = 0.04     # how fast the approaches of a raised bridge climb
 ROAD_STEP_M = 5.0     # centre-lines get a point at least this often
 BLEND_M = 6.0         # the ground returns to its own height this far from a road's edge
 BED_M = 1.0           # a water bed lies this far under the water level
+SEA_BED_M = 3.0       # the sea's bed lies deeper: it is seen from far away, where two close surfaces flicker
 
 
 def _smooth(a, sigma_cells):
@@ -189,6 +190,23 @@ def ground(dem_at, buildings, half, cfg, far_half=0.0, far_step=30.0):
             far[inside] = (wgt * h.sample(fx, fy) + (1.0 - wgt) * far)[inside]
         h.far, h.far_half = far, far_half
     return h
+
+
+def sink_far(heights, water):
+    """Lowers the wide model under every sea to the sea's bed: it has no beds of its own, and would hide the water
+    beyond the Ring. A cell is lowered only when it lies wholly in the sea, so that the shore keeps its height."""
+    if heights.far is None:
+        return 0
+    n = heights.far.shape[0]
+    cells = 0
+    for w in water:
+        if w.get('kind') != 'sea' or 'outer' not in w:
+            continue
+        inside = box_mask([(w['outer'], w.get('holes') or [])], -heights.far_half, heights.far_half, heights.far_step, n, n)
+        inside = ndimage.binary_erosion(inside, iterations=2, border_value=1)      # the mask takes the cells its edge touches too
+        heights.far[inside] = np.minimum(heights.far[inside], w['level'] - SEA_BED_M)
+        cells += int(inside.sum())
+    return cells
 
 
 def _densify(pts, step):
@@ -422,7 +440,10 @@ def fit_water(heights, water):
             heights.burns.append((shapes_of(band), np.array([[p[0], p[1], v - BED_M] for p, v in zip(dense, lv)], dtype='float64')))
         else:
             g = np.atleast_1d(heights.sample([p[0] for p in w['outer']], [p[1] for p in w['outer']]))
-            w['level'] = round(float(g.min()) - 0.3, 2)
+            # an outline taken from the land cover is as rough as its 10 m cells: one low sample must not lower a whole river
+            low = float(np.percentile(g, 5)) if w.get('from') == 'landcover' else float(g.min())
+            w['level'] = round(low - 0.3, 2)
             w['flow_dir'] = None
+            bed = SEA_BED_M if w['kind'] == 'sea' else BED_M
             ring = _densify([[p[0], p[1], 0.0] for p in w['outer'] + w['outer'][:1]], 10.0)
-            heights.burns.append(([(w['outer'], w.get('holes') or [])], np.array([[p[0], p[1], w['level'] - BED_M] for p in ring], dtype='float64')))
+            heights.burns.append(([(w['outer'], w.get('holes') or [])], np.array([[p[0], p[1], w['level'] - bed] for p in ring], dtype='float64')))
