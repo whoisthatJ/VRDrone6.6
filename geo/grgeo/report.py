@@ -146,6 +146,8 @@ def write(loc, out_dir, docs_dir=None):
     if wide.get('added'):
         L += ['', '%d wide water bodies (%.2f km²) were outlined from the land cover because the map has no closed outline for them%s; %d river lines were cut to what lies outside them.' % (
             wide['added'], wide['area_m2'] / 1e6, ', %d of them a sea followed out to the far radius' % wide['sea'] if wide.get('sea') else '', wide['lines_cut'])]
+    if wide.get('bluffs_m2'):
+        L += ['', 'Bluffs by the sea were steepened over %.1f ha: the 30 m elevation model smears a cliff into a slope. Foot and top keep their heights.' % (wide['bluffs_m2'] / 1e4)]
     if s.get('water_outlines_not_read'):
         L += ['', '%d water outlines are made of open pieces that leave the Ring and were not read as outlines; that water is drawn from the land cover instead: %s.' % (
             len(s['water_outlines_not_read']), ', '.join('`%s`' % x for x in s['water_outlines_not_read'][:20]))]

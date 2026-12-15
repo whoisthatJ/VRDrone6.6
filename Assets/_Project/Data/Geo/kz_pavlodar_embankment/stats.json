@@ -199,7 +199,8 @@
  },
  "water_from_landcover": {
   "added": 1,
-  "area_m2": 888849.0,
+  "area_m2": 887927.0,
+  "bluffs_m2": 0.0,
   "lines_cut": 1,
   "sea": 0
  },

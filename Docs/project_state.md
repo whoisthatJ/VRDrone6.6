@@ -242,6 +242,6 @@ Unity tests: 630 pass. Python tests: 81 pass.
 - Core areas 1.10 to 1.59 km², Ring 2.5 km radius (19.6 km²), far view 12 km.
 - Two courses (Turkistan Sprint, Oskemen Pro) were started in play mode; none was flown through.
 - **Open: frame rate.** On High all ten cities average 148-167 in the last runs; the slowest 1% misses 90 in Turkistan, Shymkent and Almaty and varies a lot between repeats (`Docs/locations/<id>/performance.md`). About 40% of a frame is outside the game's own loop. Next: the same flight in a standalone build.
-- **Not done for L5:** Aktau's cliff shapes, the path at the Strelka's tip that stands in water, landmarks (rights), the §13 acceptance run, a look by locals.
+- **Not done for L5:** Aktau's cliffs (steepened slopes only, D-L59), landmarks (rights), the §13 acceptance run, a look by locals.
 
-Unity tests: 646 pass. Python tests: 89 pass.
+Unity tests: 646 pass. Python tests: 91 pass.

@@ -53,8 +53,8 @@
   "lines": 74,
   "points": 3015,
   "roads": 2794,
-  "trees": 18566,
-  "water": 25
+  "trees": 18605,
+  "water": 23
  },
  "landmark_problems": [],
  "names": {
@@ -220,15 +220,16 @@
   "steepest_road_pct": 21.3
  },
  "trees": {
-  "canopy": 17216,
+  "canopy": 17255,
   "canopy_share_over_min": 0.2146,
   "look": 0,
   "map": 335,
   "map_row": 1015
  },
  "water_from_landcover": {
-  "added": 8,
-  "area_m2": 2520626.0,
+  "added": 6,
+  "area_m2": 2418688.0,
+  "bluffs_m2": 0.0,
   "lines_cut": 3,
   "sea": 0
  },

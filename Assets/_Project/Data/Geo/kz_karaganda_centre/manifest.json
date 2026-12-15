@@ -2651,7 +2651,7 @@
    0
   ]
  ],
- "content_hash": "a7b62b4f6135a54dbc7441ae68fb0802550d4c70253d7ab5d021594ddf286ee2",
+ "content_hash": "b9dfc4aa2884e5b3bd49acb6ab7fc3f4eb1b9d164e14db07321e251fcde97d36",
  "counts": {
   "areas": 388,
   "buildings": 10361,
@@ -2662,7 +2662,7 @@
   "lines": 161,
   "points": 3389,
   "roads": 3263,
-  "trees": 16371,
+  "trees": 16372,
   "water": 20
  },
  "generator": "grgeo 0.1",
@@ -2693,7 +2693,7 @@
   "height_core": {
    "file": "rasters/height_core.r16.gz",
    "height": 1151,
-   "min_height": 523,
+   "min_height": 522,
    "south": -575,
    "step_m": 1.0,
    "type": "uint16 little-endian, gzip; height = min_height + value * unit_m; row 0 is the north edge",

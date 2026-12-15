@@ -8,10 +8,6 @@
   ],
   [
    -10,
-   8
-  ],
-  [
-   -10,
    9
   ],
   [
@@ -1787,7 +1783,7 @@
    9
   ]
  ],
- "content_hash": "b631c59f7a52c2fa707b4fc236e8989fdec04bfdf3a056e908e6979685c8e570",
+ "content_hash": "a585d2d49470e6b70f667b8d3d412f29f1593e14ef436b3989a9d6bce8075fa4",
  "counts": {
   "areas": 380,
   "buildings": 4088,

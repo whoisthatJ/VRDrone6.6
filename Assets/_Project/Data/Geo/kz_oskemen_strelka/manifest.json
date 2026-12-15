@@ -2591,7 +2591,7 @@
    -1
   ]
  ],
- "content_hash": "cf4e775c96db5956123053fa51c2bfbe156bf38204f3a3ef1edacefa295b1d17",
+ "content_hash": "81194f875c35575ea3eed9f917495937e5f4048273ba2f8833d7faffa60b34d4",
  "counts": {
   "areas": 538,
   "buildings": 5972,
@@ -2602,8 +2602,8 @@
   "lines": 74,
   "points": 3015,
   "roads": 2794,
-  "trees": 18566,
-  "water": 25
+  "trees": 18605,
+  "water": 23
  },
  "generator": "grgeo 0.1",
  "id": "kz_oskemen_strelka",

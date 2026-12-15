@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 49.805393 N, 73.081246 E, ground 531.6 m above sea level
 - Core: 1.103 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `a7b62b4f6135a54dbc7441ae68fb0802550d4c70253d7ab5d021594ddf286ee2`
+- Content hash: `b9dfc4aa2884e5b3bd49acb6ab7fc3f4eb1b9d164e14db07321e251fcde97d36`
 
 ![preview](preview.png)
 
@@ -14,7 +14,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 |---|---|---|
 | Buildings | 10361 | 150 |
 | Streets and paths (map ways) | 3263, 491.6 km | |
-| Trees | 16371 | |
+| Trees | 16372 | |
 | Points (lamps, stops, towers, monuments) | 3389 | |
 | Lines (power, rail, tram, fences) | 161 | |
 | Water bodies | 20 | |
@@ -57,7 +57,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 ## Trees
 
-- On the map: 295 single trees and 201 along mapped rows. Detected in the canopy-height map: 15875. Stand-ins where the canopy map is empty: 0.
+- On the map: 295 single trees and 201 along mapped rows. Detected in the canopy-height map: 15876. Stand-ins where the canopy map is empty: 0.
 - Canopy map: 17.3% of the area is 3 m or taller.
 
 ## Landmarks
@@ -74,7 +74,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 Nothing was skipped.
 
-1 wide water bodies (0.13 km²) were outlined from the land cover because the map has no closed outline for them; 0 river lines were cut to what lies outside them.
+1 wide water bodies (0.12 km²) were outlined from the land cover because the map has no closed outline for them; 0 river lines were cut to what lies outside them.
 
 2 water outlines are made of open pieces that leave the Ring and were not read as outlines; that water is drawn from the land cover instead: `osm:r1272414`, `osm:r5525141`.
 

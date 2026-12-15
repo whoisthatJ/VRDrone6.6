@@ -6,10 +6,12 @@ import pickle
 import numpy as np
 from scipy import ndimage
 from shapely.geometry import Point, Polygon
+from shapely.ops import unary_union
 
 from . import buildings, config, export, features, fetch, landmarks, lock, osmread, overrides, rasters, streets, terrain, trees, waterbodies
 
 READER_VERSION = 3
+BANK_M = 6.0         # ground kept beside a mapped street, path or building where the land cover says water
 
 
 def _raw(loc, radius):
@@ -107,8 +109,12 @@ def layers_of(loc, overrides_dir=None):
 
     far_step = max(30.0, float(np.ceil(loc.far_radius / 400.0)))
     heights = terrain.ground(dem_at, blds, radius, cfg, far_half=np.ceil(loc.far_radius / far_step) * far_step, far_step=far_step)
-    wide = waterbodies.build(feats['water'], landcover_at, None if loc.source else dem_at, radius, loc.far_radius, cfg)
+    ground0 = st.surfaces.get(0) or {}
+    standing = [ground0[k] for k in ('carriageway', 'sidewalk', 'footway') if k in ground0] + [Polygon(b['outer']).buffer(0) for b in blds if not b['part']]
+    land = unary_union([g.buffer(BANK_M) for g in standing if not g.is_empty])
+    wide = waterbodies.build(feats['water'], landcover_at, None if loc.source else dem_at, radius, loc.far_radius, cfg, land=land)
     terrain.fit_water(heights, feats['water'])
+    wide['bluffs_m2'] = round(terrain.sharpen_bluffs(heights, feats['water'], terrain.shapes_of(land)), 0)
     terrain.fit_roads(heights, st, raw.rails)
     terrain.sink_far(heights, feats['water'])          # last: everything above reads the wide model as it was measured
     tr_, tcounts = trees.build(raw, canopy, blds, st, cfg, half=crown, forest=forest, water=feats['water'])

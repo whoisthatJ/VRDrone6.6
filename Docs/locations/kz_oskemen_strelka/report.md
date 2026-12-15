@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 49.946403 N, 82.598158 E, ground 286.9 m above sea level
 - Core: 1.102 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `cf4e775c96db5956123053fa51c2bfbe156bf38204f3a3ef1edacefa295b1d17`
+- Content hash: `81194f875c35575ea3eed9f917495937e5f4048273ba2f8833d7faffa60b34d4`
 
 ![preview](preview.png)
 
@@ -14,10 +14,10 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 |---|---|---|
 | Buildings | 5972 | 135 |
 | Streets and paths (map ways) | 2794, 453.3 km | |
-| Trees | 18566 | |
+| Trees | 18605 | |
 | Points (lamps, stops, towers, monuments) | 3015 | |
 | Lines (power, rail, tram, fences) | 74 | |
-| Water bodies | 25 | |
+| Water bodies | 23 | |
 | Labels | 565 | |
 
 ## Buildings: where the height comes from
@@ -57,7 +57,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 ## Trees
 
-- On the map: 335 single trees and 1015 along mapped rows. Detected in the canopy-height map: 17216. Stand-ins where the canopy map is empty: 0.
+- On the map: 335 single trees and 1015 along mapped rows. Detected in the canopy-height map: 17255. Stand-ins where the canopy map is empty: 0.
 - Canopy map: 21.5% of the area is 3 m or taller.
 
 ## Landmarks
@@ -78,7 +78,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 - `osm:w47857044`: the name:ru is 123 characters long; ignored
 - `osm:w47857292`: building:levels='0' is not a usable number; ignored
 
-8 wide water bodies (2.52 km²) were outlined from the land cover because the map has no closed outline for them; 3 river lines were cut to what lies outside them.
+6 wide water bodies (2.42 km²) were outlined from the land cover because the map has no closed outline for them; 3 river lines were cut to what lies outside them.
 
 2 water outlines are made of open pieces that leave the Ring and were not read as outlines; that water is drawn from the land cover instead: `osm:r17938614`, `osm:r2927893`.
 

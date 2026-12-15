@@ -23,6 +23,11 @@ RAMP_GRADE = 0.04     # how fast the approaches of a raised bridge climb
 ROAD_STEP_M = 5.0     # centre-lines get a point at least this often
 BLEND_M = 6.0         # the ground returns to its own height this far from a road's edge
 BED_M = 1.0           # a water bed lies this far under the water level
+BLUFF_RELIEF_M = (8.0, 12.0)    # a shore that rises this much within BLUFF_REACH_M is a bluff: none of the effect, all of it
+BLUFF_REACH_M = 30.0
+BLUFF_SEA_M = (120.0, 180.0)    # and stands this near the sea
+BLUFF_CLEAR_M = (5.0, 20.0)     # streets and buildings keep the ground they stand on
+BLUFF_GAIN = 3.0
 SEA_BED_M = 3.0       # the sea's bed lies deeper: it is seen from far away, where two close surfaces flicker
 
 
@@ -190,6 +195,39 @@ def ground(dem_at, buildings, half, cfg, far_half=0.0, far_step=30.0):
             far[inside] = (wgt * h.sample(fx, fy) + (1.0 - wgt) * far)[inside]
         h.far, h.far_half = far, far_half
     return h
+
+
+def sharpen_bluffs(heights, water, standing):
+    """Stands the bluffs of a sea shore up again: the 30 m elevation model smears a cliff into a slope.
+
+    Only the shape between the foot and the top is changed, by steepening it round its middle; foot and top keep the
+    heights the model has, and where the model has no bluff nothing is made up. standing: polygons of streets and
+    buildings, whose ground is kept. Returns the changed area in square metres."""
+    h, n, step = heights.work, heights.work.shape[0], heights.step
+    seas = [w for w in water if w.get('kind') == 'sea' and 'outer' in w]
+    if not seas:
+        return 0.0
+    sea = mask_of([(w['outer'], w.get('holes') or []) for w in seas], heights.half, step, n)
+    if not sea.any() or sea.all():
+        return 0.0
+    size = 2 * int(round(BLUFF_REACH_M / step)) + 1
+    foot = ndimage.minimum_filter(np.where(sea, np.inf, h), size=size)
+    top = ndimage.maximum_filter(np.where(sea, -np.inf, h), size=size)
+    dry = ~sea & np.isfinite(foot) & np.isfinite(top)
+    relief = np.where(dry, top - foot, 0.0)
+    ramp = lambda v, r: np.clip((v - r[0]) / (r[1] - r[0]), 0.0, 1.0)
+    weight = ramp(relief, BLUFF_RELIEF_M) * (1.0 - ramp(ndimage.distance_transform_edt(~sea) * step, BLUFF_SEA_M))
+    kept = mask_of(standing, heights.half, step, n) if standing else np.zeros_like(sea)
+    if kept.any():
+        weight = weight * ramp(ndimage.distance_transform_edt(~kept) * step, BLUFF_CLEAR_M)
+    weight = np.where(dry, weight, 0.0)
+    t = np.where(relief > 0, (h - np.where(dry, foot, 0.0)) / np.maximum(relief, 1e-6), 0.0)
+    t = np.clip((t - 0.5) * BLUFF_GAIN + 0.5, 0.0, 1.0)
+    steep = np.where(dry, foot, 0.0) + relief * t
+    floor = max(w['level'] for w in seas) + 0.5                 # the foot stays out of the water
+    steep = np.maximum(steep, np.minimum(h, floor))
+    heights.work = h + weight * np.where(dry, steep - h, 0.0)
+    return float((weight > 0.5).sum()) * step * step
 
 
 def sink_far(heights, water):

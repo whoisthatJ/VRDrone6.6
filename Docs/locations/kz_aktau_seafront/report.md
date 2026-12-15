@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 43.650900 N, 51.153183 E, ground 11.0 m above sea level
 - Core: 1.102 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `b631c59f7a52c2fa707b4fc236e8989fdec04bfdf3a056e908e6979685c8e570`
+- Content hash: `a585d2d49470e6b70f667b8d3d412f29f1593e14ef436b3989a9d6bce8075fa4`
 
 ![preview](preview.png)
 
@@ -68,7 +68,9 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 Nothing was skipped.
 
-1 wide water bodies (310.79 km²) were outlined from the land cover because the map has no closed outline for them, 1 of them a sea followed out to the far radius; 0 river lines were cut to what lies outside them.
+1 wide water bodies (310.78 km²) were outlined from the land cover because the map has no closed outline for them, 1 of them a sea followed out to the far radius; 0 river lines were cut to what lies outside them.
+
+Bluffs by the sea were steepened over 5.6 ha: the 30 m elevation model smears a cliff into a slope. Foot and top keep their heights.
 
 Overrides: 0. Overrides that match nothing: 0.
 

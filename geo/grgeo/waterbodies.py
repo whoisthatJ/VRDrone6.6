@@ -36,11 +36,14 @@ def _grid(half, step):
     return n, gx, gy
 
 
-def build(water, landcover_at, dem_at, radius, far_radius, cfg):
+def build(water, landcover_at, dem_at, radius, far_radius, cfg, land=None):
     """Adds the wide water to `water` (the features' list) and returns what was done, for the report.
 
     A river line that runs inside one of the new outlines is cut to what lies outside it: the outline replaces the
-    ribbon there and takes the river's name."""
+    ribbon there and takes the river's name.
+
+    land: what the map has standing on the ground (streets, paths, buildings) as one shape, or None. Where it and the
+    10 m land cover disagree the map is right; what is cut off behind a bank path is land too."""
     done = {'added': 0, 'sea': 0, 'lines_cut': 0, 'area_m2': 0.0}
     if landcover_at is None:
         return done
@@ -100,6 +103,8 @@ def build(water, landcover_at, dem_at, radius, far_radius, cfg):
     flat = []
     for p in polys:
         sea = id(p) in sea_ids
+        if land is not None:
+            p = p.difference(land)
         for g in getattr(p, 'geoms', [p]):
             if g.geom_type == 'Polygon' and g.area >= wc['min_m2']:
                 flat.append((g, sea))

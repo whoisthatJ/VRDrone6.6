@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 52.286500 N, 76.962200 E, ground 138.9 m above sea level
 - Core: 1.102 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `887b573a0e254920bc3691ec4e56c4ab51e33d885f822437a26289f734a9e412`
+- Content hash: `e14b6fa9c2f90e90826480ea421e63c57011b41074b68030e55e5bd756ee2143`
 
 ![preview](preview.png)
 
