@@ -19,19 +19,20 @@
    "overture_height": 0
   },
   "kits": {
-   "generic": 1806,
+   "generic": 1807,
    "industrial": 60,
    "modern_housing": 90,
    "office": 234,
-   "panel5": 552,
-   "panel9": 348,
+   "panel5": 553,
+   "panel9": 357,
    "private_house": 7485,
-   "public_soviet": 423,
-   "religious_generic": 15,
-   "shop": 376,
+   "public_soviet": 425,
+   "religious_generic": 16,
+   "shop": 377,
    "stalin": 552
   },
   "landmarks": [
+   "central_state_museum",
    "central_state_museum",
    "central_state_museum",
    "central_state_museum",
@@ -159,6 +160,10 @@
    "not_accepted_dataset": 0,
    "too_small": 192,
    "too_thin": 51
+  },
+  "parts": {
+   "bodies": 15,
+   "lowered": 4
   }
  },
  "counts": {

@@ -276,6 +276,7 @@ The customer called the visuals poor: buildings not after photographs, terrain w
 - **Sky (D-L73)**: `Tools/Art/make_day_sky.py`.
 - **Estimates**: heights of the Obelisk of Glory (28 m), Karaganda's stele (35 m) and Pavlodar's cathedral (46 m); position and plan of the Nur-Astana mosque; the museum's roof dome; Aktobe's mosque was seen only from afar.
 - **Statues (D-L79)**: the figures on Almaty's column and before it, on Shymkent's column, on Karaganda's Miners' Palace, and Miner's Glory; made with `Kit.person` and `Kit.statue`, without faces. Sizes and headings partly estimated: see each `refs.md`.
+- **Buildings in parts (D-L80, `geo/grgeo/parts.py`)**: 68 low bodies the map's rules left undrawn were put back in six cities and 10 hanging parts let down, among them the crowns of the two towers on Almaty's Republic Square. Parts of one building, and a built pair, share one wall colour.
 - **Left out**: the other statues of the Almaty group (no photograph), monuments to named persons, state symbols, brand signs. Not modelled for want of a photograph, a place on the map or a decision: see D-L75.
 - **Not done**: no local person has looked; no permission of a rights holder; no build.
 

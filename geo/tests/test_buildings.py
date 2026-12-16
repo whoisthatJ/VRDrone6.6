@@ -54,7 +54,7 @@ def test_override_wins():
 def test_no_height_never_zero():
     b, counts, _ = built()
     assert all(x['height'] >= 3.0 and x['height_source'] in buildings.HEIGHT_SOURCES for x in b.values())
-    assert sum(counts['height_source'].values()) == len(b)
+    assert sum(counts['height_source'].values()) == sum(1 for x in b.values() if not x.get('body_of'))      # a body put back is not another building
 
 
 def test_building_part():
@@ -145,3 +145,15 @@ def test_a_part_takes_its_buildings_kit_and_a_mapped_dome_keeps_its_height():
     dome = b['osm:w2']
     assert dome['roof']['shape'] == 'dome' and dome['roof']['height'] > 5 and dome['height'] + dome['roof']['height'] == pytest.approx(31.0, abs=0.02)
     assert b['osm:w4']['roof'] == {'shape': 'dome_tower', 'height': 0.0}
+
+
+def test_a_raised_part_never_ends_below_its_foot():
+    sq = lambda a, b: [[a, a], [b, a], [b, b], [a, b]]
+    raw = osmread.RawMap()
+    tags = {'osm:w1': {'height': '1', 'min_height': '6'}, 'osm:w2': {'building:levels': '1', 'min_height': '6'}, 'osm:w3': {'height': '9', 'min_height': '6'}, 'osm:w4': {'height': '2', 'building:min_level': '3'}}
+    raw.buildings = [{'id': i, 'tags': dict(t, **{'building:part': 'yes'}), 'outer': sq(100.0 * k, 100.0 * k + 20), 'holes': [], 'part': True} for k, (i, t) in enumerate(tags.items())]
+    b = {x['id']: x for x in buildings.build(raw, [], CFG, Overrides([]), PROJ, [])[0]}
+    assert (b['osm:w1']['min_height'], b['osm:w1']['height']) == (6, 7)
+    assert b['osm:w2']['min_height'] == 6 and b['osm:w2']['height'] > 8.5
+    assert (b['osm:w3']['min_height'], b['osm:w3']['height']) == (6, 9)
+    assert b['osm:w4']['min_height'] > 8 and abs(b['osm:w4']['height'] - b['osm:w4']['min_height'] - 2) < 0.02

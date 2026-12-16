@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 43.297250 N, 68.271316 E, ground 214.7 m above sea level
 - Core: 1.102 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `f9894ddec3ba1d7e3e799d13a3887e21c76e65417d1d8593291f476ef250e655`
+- Content hash: `4dc3553601b88dca39922bb51592db5dc63d1af3b1fdc50d3f50b8891648612c`
 
 ![preview](preview.png)
 
@@ -34,7 +34,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - From the map: 10121 outlines. Added from Overture (not on the map): 0.
 - Overture outlines not used: 14157 already on the map, 0 from a dataset that is not accepted, 0 under the area limit, 0 too thin.
-- By kit: private_house 8319, generic 1682, panel5 44, historic_south 23, public_soviet 23, shop 22, religious_generic 7, industrial 1.
+- By kit: private_house 8319, generic 1683, panel5 44, historic_south 26, public_soviet 23, shop 22, religious_generic 8, industrial 1.
 
 ## Streets
 

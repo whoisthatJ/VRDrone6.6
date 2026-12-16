@@ -69,7 +69,8 @@ def test_no_timestamps(built):
 
 def test_cells_hold_every_feature_once(built):
     c = _cells(built[0])
-    assert len(c['buildings']) == 8 and len(c['roads']) == 12 and len(c['trees']) == 13 and len(c['water']) == 2 and len(c['lines']) == 2
+    assert [b['id'] for b in c['buildings'] if b.get('body_of')] == ['osm:w122.body']         # the low body round the tower w123
+    assert len(c['buildings']) == 9 and len(c['roads']) == 12 and len(c['trees']) == 13 and len(c['water']) == 2 and len(c['lines']) == 2
     ids = [b['id'] for b in c['buildings']] + [r['id'] for r in c['roads']]
     assert len(ids) == len(set(ids))
     b = [b for b in c['buildings'] if b['id'] == 'osm:w117'][0]

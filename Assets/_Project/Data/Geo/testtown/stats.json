@@ -19,7 +19,7 @@
    "overture_height": 0
   },
   "kits": {
-   "office": 2,
+   "office": 3,
    "panel5": 1,
    "panel9": 1,
    "private_house": 3,
@@ -35,6 +35,10 @@
    "not_accepted_dataset": 0,
    "too_small": 0,
    "too_thin": 0
+  },
+  "parts": {
+   "bodies": 1,
+   "lowered": 0
   }
  },
  "counts": {
@@ -100,6 +104,7 @@
  "water_from_landcover": {
   "added": 0,
   "area_m2": 0.0,
+  "bluffs_m2": 0.0,
   "lines_cut": 0,
   "sea": 0
  },

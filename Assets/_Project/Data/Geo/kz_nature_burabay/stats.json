@@ -37,10 +37,14 @@
    "not_accepted_dataset": 0,
    "too_small": 98,
    "too_thin": 23
+  },
+  "parts": {
+   "bodies": 0,
+   "lowered": 0
   }
  },
  "counts": {
-  "areas": 85,
+  "areas": 86,
   "buildings": 2789,
   "buildings_in_core": 49,
   "graph_edges": 1338,

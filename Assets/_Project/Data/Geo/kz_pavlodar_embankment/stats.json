@@ -69,6 +69,10 @@
    "not_accepted_dataset": 0,
    "too_small": 206,
    "too_thin": 70
+  },
+  "parts": {
+   "bodies": 0,
+   "lowered": 1
   }
  },
  "counts": {

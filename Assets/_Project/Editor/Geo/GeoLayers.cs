@@ -683,8 +683,55 @@ namespace Ushqyr.EditorTools.Geo
             top = hi + Mathf.Max(b.Height, 2.5f);
         }
 
+        /// <summary>The id a building takes its wall colour by: a part takes that of the smallest outline it stands in, so that a tower and its crown match.</summary>
+        public static string LookIdOf(Geodatabase.Building b, IReadOnlyList<Geodatabase.Building> wholes)
+        {
+            if (!b.Part) return b.Id;
+            var c = Middle(b.Outer);
+            string id = b.Id;
+            float least = float.MaxValue;
+            foreach (var w in wholes)
+            {
+                float area = Mathf.Abs(GeoPolygon.SignedArea(w.Outer));
+                if (area >= least || !GeoPolygon.Contains(w.Outer, c)) continue;
+                least = area;
+                id = w.Id;
+            }
+            return id;
+        }
+
+        private static Vector2 Middle(Vector2[] ring)
+        {
+            var c = Vector2.zero;
+            foreach (var p in ring) c += p / ring.Length;
+            return c;
+        }
+
+        /// <summary>
+        /// Buildings in parts that were built as a pair, by id: the same kind, the same part heights, ground areas within 3% and less than 250 m
+        /// apart (the two towers of a square). Each gives the id both take their colour by.
+        /// </summary>
+        public static Dictionary<string, string> Twins(IReadOnlyList<Geodatabase.Building> wholes, IReadOnlyList<Geodatabase.Building> parts)
+        {
+            var middles = parts.Select(p => Middle(p.Outer)).ToArray();
+            var shapes = wholes.Select(w => (middle: Middle(w.Outer), area: Mathf.Abs(GeoPolygon.SignedArea(w.Outer)),
+                kind: w.Kit + " " + string.Join(" ", parts.Where((p, i) => GeoPolygon.Contains(w.Outer, middles[i])).Select(p => Mathf.RoundToInt(p.Height * 10f)).OrderBy(h => h)))).ToArray();
+            var twins = new Dictionary<string, string>();
+            for (int i = 0; i < wholes.Count; i++)
+                for (int j = 0; j < i; j++)
+                {
+                    if (shapes[i].kind != shapes[j].kind || Mathf.Abs(shapes[i].area - shapes[j].area) > 0.03f * Mathf.Max(shapes[i].area, shapes[j].area)) continue;
+                    if ((shapes[i].middle - shapes[j].middle).sqrMagnitude > 250f * 250f) continue;
+                    twins[wholes[i].Id] = twins.TryGetValue(wholes[j].Id, out string first) ? first : wholes[j].Id;
+                    break;
+                }
+            return twins;
+        }
+
         public void Generate(BuildContext ctx, LayerReport report)
         {
+            var wholes = ctx.Db.Buildings.Where(b => b.HasParts && b.Outer.Length >= 3).OrderBy(b => b.Id, StringComparer.Ordinal).ToList();
+            var twins = Twins(wholes, ctx.Db.Buildings.Where(b => b.Part && b.Outer.Length >= 3).ToList());
             foreach (var bd in ctx.Db.Buildings.OrderBy(b => b.Id, StringComparer.Ordinal))
             {
                 if (bd.Outer.Length < 3 || !bd.Outer.Any(c => ctx.InReach(c.x, c.y))) continue;
@@ -696,8 +743,10 @@ namespace Ushqyr.EditorTools.Geo
                 Levels(ctx, bd, out float bottom, out float floor, out float top);
                 float wallFrom = floor + (bd.MinHeight > 0 ? bd.MinHeight : PlinthTop);
                 if (wallFrom > top - 0.5f) wallFrom = Mathf.Max(floor, top - 0.5f);
-                var kit = GeoCityStyle.KitOf(ctx.Db.Id, bd.Kit, bd.Height, bd.Id);
-                int variant = GeoCityStyle.VariantOf(ctx.Db.Id, kit, bd.Id);
+                string look = LookIdOf(bd, wholes);
+                if (twins.TryGetValue(look, out string twin)) look = twin;
+                var kit = GeoCityStyle.KitOf(ctx.Db.Id, bd.Kit, bd.Height, look);
+                int variant = GeoCityStyle.VariantOf(ctx.Db.Id, kit, look);
                 Vector2 wall = GeoPalette.Uv(kit.Wall(variant));
                 Vector2 plinth = GeoPalette.Uv("plinth");
 

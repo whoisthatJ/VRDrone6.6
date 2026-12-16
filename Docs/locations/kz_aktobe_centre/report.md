@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 50.284943 N, 57.189643 E, ground 210.8 m above sea level
 - Core: 1.103 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `aeda808d94007f42fa6cd8ec2ca46692ca5b51d9f4769ca646c76c1190c1dc94`
+- Content hash: `7dd902ba28ab902930cef95c8b49e36d78810e21fb1877589b8f336d6f647b8a`
 
 ![preview](preview.png)
 
@@ -18,7 +18,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 | Points (lamps, stops, towers, monuments) | 3545 | |
 | Lines (power, rail, tram, fences) | 772 | |
 | Water bodies | 16 | |
-| Labels | 1143 | |
+| Labels | 1145 | |
 
 ## Buildings: where the height comes from
 
@@ -29,12 +29,12 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 | Floors on the map | 2949 (17%) | 177 (65%) |
 | Height from Overture | 0 (0%) | 0 (0%) |
 | Floors from Overture | 0 (0%) | 0 (0%) |
-| Median of neighbours of the same kind | 4156 (24%) | 26 (9%) |
-| Default of its kind | 10307 (59%) | 31 (11%) |
+| Median of neighbours of the same kind | 4153 (24%) | 24 (9%) |
+| Default of its kind | 10310 (59%) | 33 (12%) |
 
 - From the map: 11314 outlines. Added from Overture (not on the map): 6200.
 - Overture outlines not used: 13730 already on the map, 0 from a dataset that is not accepted, 387 under the area limit, 101 too thin.
-- By kit: private_house 11878, generic 3864, panel5 523, shop 390, panel9 291, industrial 276, public_soviet 214, religious_generic 35, office 34, modern_housing 9.
+- By kit: private_house 11878, generic 3864, panel5 523, shop 391, panel9 291, industrial 276, public_soviet 218, religious_generic 36, office 35, modern_housing 9.
 
 ## Streets
 

@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 49.805393 N, 73.081246 E, ground 531.6 m above sea level
 - Core: 1.103 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `b9dfc4aa2884e5b3bd49acb6ab7fc3f4eb1b9d164e14db07321e251fcde97d36`
+- Content hash: `622dc5b54cc49a4df03e6f01a9d072678ac1e166c460a5f36f8bc015e4164ea7`
 
 ![preview](preview.png)
 
@@ -12,7 +12,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 | | In the Ring | Of them in the Core |
 |---|---|---|
-| Buildings | 10361 | 150 |
+| Buildings | 10362 | 150 |
 | Streets and paths (map ways) | 3263, 491.6 km | |
 | Trees | 16372 | |
 | Points (lamps, stops, towers, monuments) | 3389 | |
@@ -30,11 +30,11 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 | Height from Overture | 0 (0%) | 0 (0%) |
 | Floors from Overture | 0 (0%) | 0 (0%) |
 | Median of neighbours of the same kind | 724 (7%) | 17 (11%) |
-| Default of its kind | 9219 (89%) | 96 (64%) |
+| Default of its kind | 9220 (89%) | 96 (64%) |
 
-- From the map: 5757 outlines. Added from Overture (not on the map): 4604.
+- From the map: 5758 outlines. Added from Overture (not on the map): 4604.
 - Overture outlines not used: 9065 already on the map, 0 from a dataset that is not accepted, 256 under the area limit, 73 too thin.
-- By kit: private_house 6757, generic 3255, panel5 119, stalin 115, public_soviet 39, shop 26, industrial 19, panel9 19, office 10, religious_generic 2.
+- By kit: private_house 6758, generic 3255, panel5 119, stalin 116, public_soviet 39, shop 26, industrial 19, panel9 19, office 10, religious_generic 2.
 
 ## Streets
 
@@ -76,7 +76,7 @@ Nothing was skipped.
 
 1 wide water bodies (0.12 km²) were outlined from the land cover because the map has no closed outline for them; 0 river lines were cut to what lies outside them.
 
-2 water outlines are made of open pieces that leave the Ring and were not read as outlines; that water is drawn from the land cover instead: `osm:r1272414`, `osm:r5525141`.
+1 water outlines are made of open pieces that leave the Ring and were not read as outlines; that water is drawn from the land cover instead: `osm:r1272414`.
 
 Overrides: 0. Overrides that match nothing: 0.
 

@@ -4,7 +4,7 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 - Origin: 51.129195 N, 71.425018 E, ground 348.3 m above sea level
 - Core: 1.594 km². Ring: 2.5 km radius. Far view: 12 km.
-- Content hash: `75c5481c5f46628283635da7252dab795fd591ff0dce0e32e4f588419d565d7c`
+- Content hash: `021793ad928c929fef3c4e75aec50b43c3b553eec36b4d1479d9c668ae8c49f7`
 
 ![preview](preview.png)
 
@@ -12,29 +12,29 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 | | In the Ring | Of them in the Core |
 |---|---|---|
-| Buildings | 5263 | 193 |
+| Buildings | 5298 | 207 |
 | Streets and paths (map ways) | 8716, 900.9 km | |
-| Trees | 11158 | |
+| Trees | 11153 | |
 | Points (lamps, stops, towers, monuments) | 5037 | |
 | Lines (power, rail, tram, fences) | 129 | |
 | Water bodies | 90 | |
-| Labels | 1099 | |
+| Labels | 1105 | |
 
 ## Buildings: where the height comes from
 
 | Source | In the Ring | In the Core |
 |---|---|---|
 | Set by an override | 0 (0%) | 0 (0%) |
-| Height on the map | 53 (1%) | 15 (8%) |
-| Floors on the map | 1394 (26%) | 83 (43%) |
+| Height on the map | 53 (1%) | 15 (7%) |
+| Floors on the map | 1428 (27%) | 97 (47%) |
 | Height from Overture | 0 (0%) | 0 (0%) |
 | Floors from Overture | 0 (0%) | 0 (0%) |
 | Median of neighbours of the same kind | 1907 (36%) | 26 (13%) |
-| Default of its kind | 1909 (36%) | 69 (36%) |
+| Default of its kind | 1910 (36%) | 69 (33%) |
 
-- From the map: 3331 outlines. Added from Overture (not on the map): 1932.
+- From the map: 3366 outlines. Added from Overture (not on the map): 1932.
 - Overture outlines not used: 4250 already on the map, 0 from a dataset that is not accepted, 89 under the area limit, 29 too thin.
-- By kit: private_house 2894, generic 1332, modern_housing 705, public_soviet 143, office 85, shop 77, industrial 21, religious_generic 6.
+- By kit: private_house 2894, generic 1338, modern_housing 725, public_soviet 150, office 110, shop 86, industrial 21, religious_generic 7.
 
 ## Streets
 
@@ -52,12 +52,12 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 
 ## Ground
 
-- Built-up share of the Ring: 14.3%. Open ground (25 m from any building): 55.1%. Estimated from the low percentile (no open ground within 150 m): 1.3%.
-- Share with real relief (smoothed over 30 m, not 80 m): 25.0%. Mean height removed under buildings: 0.6 m.
+- Built-up share of the Ring: 14.4%. Open ground (25 m from any building): 54.8%. Estimated from the low percentile (no open ground within 150 m): 1.3%.
+- Share with real relief (smoothed over 30 m, not 80 m): 24.9%. Mean height removed under buildings: 0.6 m.
 
 ## Trees
 
-- On the map: 337 single trees and 3446 along mapped rows. Detected in the canopy-height map: 7375. Stand-ins where the canopy map is empty: 0.
+- On the map: 337 single trees and 3446 along mapped rows. Detected in the canopy-height map: 7370. Stand-ins where the canopy map is empty: 0.
 - Canopy map: 4.5% of the area is 3 m or taller.
 
 ## Landmarks
@@ -84,8 +84,6 @@ Written by `grgeo report` from the built geodatabase. Do not edit: rebuild and r
 - `osm:w1135598700`: building:levels='ё' is not a usable number; ignored
 - `osm:w1161754595`: building:levels='Многофункциональный комплекс' is not a usable number; ignored
 - `osm:w502046673`: the outline is smaller than 1 m²
-
-9 water outlines are made of open pieces that leave the Ring and were not read as outlines; that water is drawn from the land cover instead: `osm:r21021892`, `osm:r21023631`, `osm:r3466340`, `osm:r3468477`, `osm:r3471455`, `osm:r3471456`, `osm:r3490440`, `osm:r3492434`, `osm:r8205731`.
 
 Overrides: 0. Overrides that match nothing: 0.
 

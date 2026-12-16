@@ -1,8 +1,8 @@
 {
  "buildings": {
   "height_source": {
-   "default": 1909,
-   "neighbours": 1908,
+   "default": 1910,
+   "neighbours": 1907,
    "osm_height": 53,
    "osm_levels": 1428,
    "override": 0,
@@ -19,14 +19,14 @@
    "overture_height": 0
   },
   "kits": {
-   "generic": 1333,
+   "generic": 1338,
    "industrial": 21,
-   "modern_housing": 717,
-   "office": 103,
+   "modern_housing": 725,
+   "office": 110,
    "private_house": 2894,
-   "public_soviet": 143,
-   "religious_generic": 6,
-   "shop": 81
+   "public_soviet": 150,
+   "religious_generic": 7,
+   "shop": 86
   },
   "landmarks": [
    "ak_orda",
@@ -64,6 +64,9 @@
    "kazmunaygas",
    "kazmunaygas",
    "kazmunaygas",
+   "kazmunaygas",
+   "kazmunaygas",
+   "kazmunaygas",
    "khan_shatyr",
    "khan_shatyr",
    "khan_shatyr",
@@ -71,6 +74,8 @@
    "khan_shatyr",
    "khan_shatyr",
    "khan_shatyr",
+   "khan_shatyr",
+   "northern_lights",
    "northern_lights",
    "northern_lights",
    "northern_lights",
@@ -83,6 +88,10 @@
    "not_accepted_dataset": 0,
    "too_small": 89,
    "too_thin": 29
+  },
+  "parts": {
+   "bodies": 33,
+   "lowered": 0
   }
  },
  "counts": {

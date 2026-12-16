@@ -136,9 +136,9 @@ def layers_of(loc, overrides_dir=None):
         heights.stats['nature'] = dict(nature.tolerance(heights, dem_at, loc.core, calm), **rcounts)
 
     in_core = lambda x, y: loc.core.contains(Point(x, y))
-    core_b = [b for b in blds if in_core(*b['outer'][0])]
+    core_b = [b for b in blds if in_core(*b['outer'][0]) and not b.get('body_of')]
     stats = {
-        'counts': {'buildings': len(blds), 'buildings_in_core': len(core_b), 'roads': len(st.roads), 'trees': len(tr_), 'points': len(feats['points']),
+        'counts': {'buildings': sum(1 for b in blds if not b.get('body_of')), 'buildings_in_core': len(core_b), 'roads': len(st.roads), 'trees': len(tr_), 'points': len(feats['points']),
                    'lines': len(feats['lines']), 'water': len(feats['water']), 'areas': len(feats['areas']), 'labels': len(feats['labels']),
                    'graph_nodes': len(st.graph['nodes']), 'graph_edges': len(st.graph['edges'])},
         'buildings': dict(bcounts, kits={k: sum(1 for b in blds if b['kit'] == k) for k in sorted({b['kit'] for b in blds})},

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using UnityEngine;
 using Ushqyr.EditorTools.Geo;
 
 namespace Ushqyr.Tests.EditMode.Geo
@@ -32,7 +33,7 @@ namespace Ushqyr.Tests.EditMode.Geo
         [Test]
         public void ReadsEveryFeatureOnce()
         {
-            Assert.AreEqual(8, Town.Buildings.Count);
+            Assert.AreEqual(9, Town.Buildings.Count);      // eight of the map and the body put back round the tower
             Assert.AreEqual(12, Town.Roads.Count);
             Assert.AreEqual(13, Town.Trees.Count);
             Assert.AreEqual(2, Town.Waters.Count);
@@ -55,6 +56,30 @@ namespace Ushqyr.Tests.EditMode.Geo
             Assert.IsTrue(Town.Buildings.Single(b => b.Id == "osm:w123").Part);
             Assert.IsTrue(Town.Buildings.Single(b => b.Id == "osm:w122").HasParts);
             Assert.AreEqual("gabled", Town.Buildings.Single(b => b.Id == "osm:w120").RoofShape);
+        }
+
+        [Test]
+        public void PartsTakeTheLookOfTheirBuilding()
+        {
+            var wholes = Town.Buildings.Where(b => b.HasParts).ToList();
+            Assert.AreEqual("osm:w122", Ushqyr.EditorTools.Geo.BuildingLayer.LookIdOf(Town.Buildings.Single(b => b.Id == "osm:w123"), wholes));
+            Assert.AreEqual("osm:w122", Ushqyr.EditorTools.Geo.BuildingLayer.LookIdOf(Town.Buildings.Single(b => b.Id == "osm:w122.body"), wholes));
+            Assert.AreEqual("osm:w117", Ushqyr.EditorTools.Geo.BuildingLayer.LookIdOf(Town.Buildings.Single(b => b.Id == "osm:w117"), wholes));
+        }
+
+        [Test]
+        public void ABuiltPairOfTowersTakesOneLook()
+        {
+            Geodatabase.Building Block(string id, float x, float width, float height, bool part) => new Geodatabase.Building
+            {
+                Id = id, Kit = "panel5", Height = height, Part = part, HasParts = !part,
+                Outer = new[] { new Vector2(x, 0f), new Vector2(x + width, 0f), new Vector2(x + width, 30f), new Vector2(x, 30f) },
+            };
+            var wholes = new[] { Block("a", 0f, 30f, 15f, false), Block("b", 100f, 30.5f, 15f, false), Block("c", 200f, 30f, 15f, false), Block("d", 900f, 30f, 15f, false) };
+            var parts = new[] { Block("a1", 5f, 20f, 57f, true), Block("b1", 105f, 20f, 57f, true), Block("c1", 205f, 20f, 40f, true), Block("d1", 905f, 20f, 57f, true) };
+            var twins = Ushqyr.EditorTools.Geo.BuildingLayer.Twins(wholes, parts);
+            Assert.AreEqual(1, twins.Count, "c is lower, d is far away");
+            Assert.AreEqual("a", twins["b"]);
         }
 
         [Test]

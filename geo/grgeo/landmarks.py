@@ -140,6 +140,7 @@ def attach(marks, blds):
     problems = []
     for lm in marks:
         outline, height = None, 0.0
+        lm['replaces'] = sorted(set(lm['replaces']) | {b['id'] for b in blds if b.get('body_of') in lm['replaces']})   # a body we put back (parts.py) goes with its building
         for i in lm['replaces']:
             b = by_id.get(i)
             if b is None:

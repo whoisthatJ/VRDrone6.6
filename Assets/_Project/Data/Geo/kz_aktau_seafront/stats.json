@@ -24,11 +24,11 @@
    "modern_housing": 19,
    "office": 10,
    "panel5": 722,
-   "panel9": 301,
+   "panel9": 302,
    "private_house": 1681,
-   "public_soviet": 67,
-   "religious_generic": 9,
-   "shop": 81
+   "public_soviet": 68,
+   "religious_generic": 12,
+   "shop": 83
   },
   "landmarks": [
    "melovoy_lighthouse_on_an_apartment_block_roof"
@@ -40,6 +40,10 @@
    "not_accepted_dataset": 0,
    "too_small": 36,
    "too_thin": 14
+  },
+  "parts": {
+   "bodies": 7,
+   "lowered": 0
   }
  },
  "counts": {

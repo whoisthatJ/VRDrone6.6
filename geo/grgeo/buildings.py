@@ -10,7 +10,7 @@ import statistics
 from shapely.geometry import Point, Polygon, shape
 from shapely.strtree import STRtree
 
-from . import names
+from . import names, parts as building_parts
 
 HEIGHT_SOURCES = ('override', 'osm_height', 'osm_levels', 'overture_height', 'overture_floors', 'neighbours', 'default')
 PUBLIC = ('school', 'kindergarten', 'university', 'college', 'hospital', 'public', 'civic', 'government', 'train_station')
@@ -200,6 +200,13 @@ def build(raw, overture, cfg, overrides, proj, skipped, radius=None):
         low = number(tags.get('building:min_level'), 0, 120)
         if b.get('part') and not min_h and low:
             min_h = min(_wall_height(low, kit, cfg), max(0.0, (height or 0.0) - 1.0))      # a bridge between towers, a top storey
+        if b.get('part') and (min_h or low):
+            # a height that ends below the foot of a raised part is the part's own: it stands on that foot
+            foot = min_h if number(tags.get('min_height'), 0, 900) else _wall_height(low, kit, cfg)
+            own = number(tags.get('height'), 0.2, 900)
+            own = (3.0 if height is None else height) if own is None else own
+            if own <= foot:
+                min_h, height, source = foot, foot + own, source or 'default'
         roof = roof_of(tags, kit, cfg)
         if tags.get('roof:shape') == 'dome':
             if b.get('part'):
@@ -242,7 +249,8 @@ def build(raw, overture, cfg, overrides, proj, skipped, radius=None):
             b['has_parts'] = any(p.intersection(q).area > 0.5 * q.area for q, _ in parts)
         b['height'] = round(float(b['height']), 2)
         del b['_c']
+    settled = building_parts.settle(out)
     out.sort(key=lambda b: b['id'])
-    counts = {'osm': len(raw.buildings), 'overture_added': len(extra), 'overture_dropped': dropped,
-              'height_source': {s: sum(1 for b in out if b['height_source'] == s) for s in HEIGHT_SOURCES}}
+    counts = {'osm': len(raw.buildings), 'overture_added': len(extra), 'overture_dropped': dropped, 'parts': settled,
+              'height_source': {s: sum(1 for b in out if b['height_source'] == s and not b.get('body_of')) for s in HEIGHT_SOURCES}}
     return out, counts

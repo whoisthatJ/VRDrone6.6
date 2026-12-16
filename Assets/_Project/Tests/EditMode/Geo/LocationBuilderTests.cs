@@ -86,7 +86,7 @@ namespace Ushqyr.Tests.EditMode.Geo
             Assert.AreEqual("testtown", marker.locationId);
             Assert.AreEqual(db.ContentHash, marker.contentHash);
             Assert.AreEqual(LocationBuilder.GeneratorVersion, marker.generatorVersion);
-            Assert.AreEqual(8, marker.buildingIds.Length);
+            Assert.AreEqual(9, marker.buildingIds.Length);      // eight of the map and the body put back round the tower
             Assert.AreEqual(13, report.Layers.Single(l => l.Layer == "Vegetation").Features);
             Assert.AreEqual(2, report.Layers.Single(l => l.Layer == "Water").Features);
         }

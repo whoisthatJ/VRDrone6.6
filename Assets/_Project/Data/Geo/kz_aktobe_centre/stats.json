@@ -1,8 +1,8 @@
 {
  "buildings": {
   "height_source": {
-   "default": 10307,
-   "neighbours": 4156,
+   "default": 10310,
+   "neighbours": 4153,
    "osm_height": 102,
    "osm_levels": 2949,
    "override": 0,
@@ -10,8 +10,8 @@
    "overture_height": 0
   },
   "height_source_in_core": {
-   "default": 31,
-   "neighbours": 26,
+   "default": 33,
+   "neighbours": 24,
    "osm_height": 40,
    "osm_levels": 177,
    "override": 0,
@@ -22,15 +22,16 @@
    "generic": 3864,
    "industrial": 276,
    "modern_housing": 9,
-   "office": 34,
+   "office": 35,
    "panel5": 523,
    "panel9": 291,
    "private_house": 11878,
-   "public_soviet": 214,
-   "religious_generic": 35,
-   "shop": 390
+   "public_soviet": 218,
+   "religious_generic": 36,
+   "shop": 391
   },
   "landmarks": [
+   "nur_gasyr_mosque",
    "nur_gasyr_mosque",
    "nur_gasyr_mosque",
    "nur_gasyr_mosque",
@@ -68,6 +69,10 @@
    "not_accepted_dataset": 0,
    "too_small": 387,
    "too_thin": 101
+  },
+  "parts": {
+   "bodies": 7,
+   "lowered": 5
   }
  },
  "counts": {

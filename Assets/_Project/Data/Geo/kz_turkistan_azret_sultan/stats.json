@@ -19,13 +19,13 @@
    "overture_height": 0
   },
   "kits": {
-   "generic": 1682,
-   "historic_south": 23,
+   "generic": 1683,
+   "historic_south": 26,
    "industrial": 1,
    "panel5": 44,
    "private_house": 8319,
    "public_soviet": 23,
-   "religious_generic": 7,
+   "religious_generic": 8,
    "shop": 22
   },
   "landmarks": [
@@ -33,6 +33,9 @@
    "citadel_walls",
    "rabia_sultan_begim",
    "rabia_sultan_begim",
+   "rabia_sultan_begim",
+   "yasawi_mausoleum",
+   "yasawi_mausoleum",
    "yasawi_mausoleum",
    "yasawi_mausoleum",
    "yasawi_mausoleum",
@@ -49,6 +52,10 @@
    "not_accepted_dataset": 0,
    "too_small": 0,
    "too_thin": 0
+  },
+  "parts": {
+   "bodies": 5,
+   "lowered": 0
   }
  },
  "counts": {

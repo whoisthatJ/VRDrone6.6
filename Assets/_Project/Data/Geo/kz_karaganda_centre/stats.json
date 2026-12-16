@@ -28,7 +28,7 @@
    "public_soviet": 39,
    "religious_generic": 2,
    "shop": 26,
-   "stalin": 115
+   "stalin": 116
   },
   "landmarks": [
    "miners_palace"
@@ -40,6 +40,10 @@
    "not_accepted_dataset": 0,
    "too_small": 256,
    "too_thin": 73
+  },
+  "parts": {
+   "bodies": 1,
+   "lowered": 0
   }
  },
  "counts": {
