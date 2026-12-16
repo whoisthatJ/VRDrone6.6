@@ -14,6 +14,19 @@ namespace Ushqyr.Edu
         /// <summary>Degrees Celsius; 20 is the surroundings, 37 a person, 80 and more an engine or a fire.</summary>
         public float Temperature = 37f;
 
+        /// <summary>Shown in the thermal view only: the warmth of a thing whose own surface is drawn by something else.</summary>
+        public bool ThermalOnly
+        {
+            get => _thermalOnly;
+            set
+            {
+                _thermalOnly = value;
+                Show(EduThermal.On);
+            }
+        }
+
+        private bool _thermalOnly;
+
         internal static readonly List<EduHeatSource> All = new List<EduHeatSource>();
         private Renderer[] _renderers;
         private Material[][] _own;
@@ -60,6 +73,7 @@ namespace Ushqyr.Edu
             {
                 Renderer r = _renderers[i];
                 if (r == null) continue;
+                if (ThermalOnly) r.enabled = thermal;
                 if (!thermal)
                 {
                     r.sharedMaterials = _own[i];
@@ -150,6 +164,7 @@ namespace Ushqyr.Edu
             }
             if (_volume != null) _volume.enabled = on;
             foreach (EduHeatSource source in EduHeatSource.All) source.Show(on);
+            EduFire.SetPicture(on);
         }
     }
 }

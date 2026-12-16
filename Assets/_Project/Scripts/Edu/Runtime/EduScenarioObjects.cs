@@ -45,39 +45,6 @@ namespace Ushqyr.Edu
         }
     }
 
-    /// <summary>A person who waves: one arm swings above the head.</summary>
-    public sealed class EduWave : MonoBehaviour
-    {
-        public Transform Arm;
-        private float _phase;
-
-        private void Start() => _phase = (Mathf.Abs(transform.position.GetHashCode()) & 255) / 40f;
-
-        private void Update()
-        {
-            if (Arm != null) Arm.localRotation = Quaternion.Euler(0f, 0f, 150f + 35f * Mathf.Sin(Time.time * 5f + _phase));
-        }
-    }
-
-    /// <summary>A flame that flickers.</summary>
-    public sealed class EduFlicker : MonoBehaviour
-    {
-        private Vector3 _size;
-        private float _phase;
-
-        private void Start()
-        {
-            _size = transform.localScale;
-            _phase = (Mathf.Abs(transform.position.GetHashCode()) & 255) / 20f;
-        }
-
-        private void Update()
-        {
-            float k = 1f + 0.18f * Mathf.Sin(Time.time * 9f + _phase) + 0.1f * Mathf.Sin(Time.time * 23f + _phase * 2f);
-            transform.localScale = new Vector3(_size.x * (2f - k), _size.y * k, _size.z * (2f - k));
-        }
-    }
-
     /// <summary>Water that rises through the attempt (a flood): so many metres a minute, up to a highest level.</summary>
     public sealed class EduWater : MonoBehaviour
     {

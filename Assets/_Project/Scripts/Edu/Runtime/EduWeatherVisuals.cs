@@ -37,6 +37,7 @@ namespace Ushqyr.Edu
         {
             _shown = weather;
             _wind = wind;
+            EduFire.SetWind(new Vector3((float)wind.x, 0f, (float)wind.z));
             ShowFog(weather.Visibility);
             ShowRain(Mathf.Clamp01(weather.Rain));
         }
@@ -135,6 +136,7 @@ namespace Ushqyr.Edu
         private void OnDestroy()
         {
             RestoreFog();
+            EduFire.SetWind(Vector3.zero);
             if (_rainMaterial != null) Destroy(_rainMaterial);
             if (_instance == this) _instance = null;
         }

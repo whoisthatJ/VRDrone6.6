@@ -1598,3 +1598,19 @@ Python for students' programs and ffmpeg (neither is packed for macOS), the clas
 
 - **D95. One key for every customer and every build.** Another developer's PC, and every school PC, needs a licence
   issued with it; a second copy of the key is the customer's to make.
+
+**The pictures of the scenarios (16 December 2026, asked for by the customer: "the fire looks very cartoonish").**
+
+- **D96. Fire, smoke, people, cars, flood water and structures are models and simulations, not simple shapes.** Flames are
+  a Blender fire simulation and smoke a rendered volume, each played from a sheet of 64 pictures; with burnt ground that
+  follows the terrain, glowing timber, sparks and a flickering light. People are jointed figures without faces that can
+  be told apart (stand, wave both arms, lie, walk); cars are of no make. Masts and power poles appear where an activity has a fault
+  to photograph; the fault is rust and cracks in a sprayed yellow ring. Zone lines lie on the ground.
+- **D97. Nothing in the flight or the grade changed:** the places, the sizes, the solid parts and the tasks' files are as
+  before (a test compares the solid parts). Wires, cross-arms, ladders and flames cannot be hit.
+- **D98. The wind now leans the smoke** (before, it stood still on purpose, as a sign to fly to). It still rises from the seat.
+- **D99. In the thermal view** flames and embers are the brightest thing and smoke is nearly clear, as for a real camera.
+
+How to make them again: `Tools/Blender/training/` (`simulate_fire.py`, `render_smoke.py`, `pack_flipbooks.py`,
+`build_props.py`), then the menu Ushqyr > Art > Training Props. Cost: three fires seen from 8 m take 0.1 to 0.3 ms a frame
+(High, 1920 x 1080, this PC). **Not measured on a Quest or on a school PC.**
