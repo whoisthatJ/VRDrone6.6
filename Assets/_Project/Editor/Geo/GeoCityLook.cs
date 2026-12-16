@@ -18,17 +18,17 @@ namespace Ushqyr.EditorTools.Geo
         public const string Dir = "Assets/_Project/Art/Materials/Geo";
         public const string MaskPath = Dir + "/GeoMask.png", FacadePath = Dir + "/GeoFacade.png";
         public const string DetailPath = Dir + "/GeoDetail.jpg", DetailNormalPath = Dir + "/GeoDetailNormal.jpg";
-        public const int LayerPx = 512;
+        public const int LayerPx = 1024;
 
         /// <summary>The kinds of surface, in the shader's order (GeoCityForward.hlsl holds each one's tile and strength), and the texture each is made from.</summary>
         public static readonly (string name, string source)[] Layers =
         {
             ("plain", null),
             ("asphalt", "Ground/Asphalt_Old/Asphalt_Old"),
-            ("paving", "Concrete/Concrete_GarageFloor/Concrete_GarageFloor"),
+            ("paving", "Concrete/Concrete_Blocks/Concrete_Blocks"),
             ("dirt", "Ground/Dirt_Field/Dirt_Field"),
             ("grass", "Ground/Grass_Worn/Grass_Worn"),
-            ("plaster", "Concrete/Concrete_Wall/Concrete_Wall"),
+            ("plaster", "Concrete/Concrete_PaintedFloor/Concrete_PaintedFloor"),
             ("brick", "Brick/Brick_Factory/Brick_Factory"),
             ("gravel", "Ground/Gravel/Gravel"),
             ("sheet", "Metal/Steel_Corrugated/Steel_Corrugated"),
@@ -53,17 +53,19 @@ namespace Ushqyr.EditorTools.Geo
                 case "sidewalk": case "footway": case "paved": case "concrete": case "plinth": return Layer("paving");
                 case "ground": case "bare": case "yard": case "sand": case "rock": return Layer("dirt");
                 case "grass": case "park": case "median": case "crop": case "shrub": case "wetland": case "forest": return Layer("grass");
-                case "roof_flat": case "scree": return Layer("gravel");
-                case "roof_red": case "roof_green": case "roof_grey": case "roof_blue": case "roof_gold": return Layer("sheet");
+                case "roof_flat": case "roof_bitumen": case "roof_light": case "scree": return Layer("gravel");
+                case "roof_slate": case "roof_red": case "roof_green": case "roof_grey": case "roof_blue": case "roof_gold": return Layer("sheet");
                 case "water": case "water_glacial": return Layer("water");
                 case "rock_granite": case "cliff": return Layer("granite");
                 case "rock_red": return Layer("sandstone");
                 case "building": return Layer("plaster");
             }
             if (entry.StartsWith("leaf_")) return Layer("foliage");
-            if (entry.StartsWith("wall_brick") || entry.StartsWith("wall_historic")) return Layer("brick");
+            if (entry == "wall_brick_a" || entry == "wall_brick_b" || entry.StartsWith("wall_historic") || entry.StartsWith("lm_brick")) return Layer("brick");
+            if (entry.StartsWith("lm_granite") || entry == "coping") return Layer("paving");
+            if (entry == "lm_limestone" || entry == "lm_cream" || entry == "lm_marble") return Layer("plaster");
             if (entry.StartsWith("wall_industrial")) return Layer("sheet");
-            if (entry.StartsWith("wall_glass")) return Layer("plain");
+            if (entry.StartsWith("wall_glass") || entry.StartsWith("wall_curtain")) return Layer("plain");
             if (entry.StartsWith("wall_")) return Layer("plaster");
             return Layer("plain");
         }
@@ -76,50 +78,37 @@ namespace Ushqyr.EditorTools.Geo
                 for (int y = i * GeoPalette.SwatchPx; y < (i + 1) * GeoPalette.SwatchPx; y++)
                     rows[y] = (byte)LayerOf(GeoPalette.Entries[i].name);
             foreach (var k in GeoPalette.Kits)
-                for (int y = k.Row0; y < k.Row0 + 3 * k.Floors * GeoPalette.FloorPx; y++)
-                    rows[y] = (byte)LayerOf(k.Family + "_a");
+                for (int y = 0; y < k.Rows; y++)
+                    rows[k.Row0 + y] = (byte)LayerOf(k.Wall(y / (k.Floors * GeoPalette.FloorPx)));
             return rows;
         }
 
         /// <summary>
         /// The façades' relief and glass, a pixel for each palette pixel: R and G the surface normal's lean along the
         /// wall and up it (128 = none), B how much of the pixel is glass. A pane is set back, a frame or a balcony
-        /// stands out, a seam is a groove; found from the painted colours, so it always matches the palette.
+        /// stands out, a seam is a groove: the painter says so for each thing it draws. A glass_ swatch is all glass.
         /// </summary>
-        public static Color32[] Facade(Color32[] palette)
+        public static Color32[] Facade(GeoPalette.Painting painting)
         {
             int w = GeoPalette.Width, h = GeoPalette.Height;
-            var height = new float[w * h];
-            var pane = new bool[w * h];
+            float[] height = painting.Relief;
+            bool[] pane = painting.Glass;
             // the first and last row of the band each row lies in: a slope is never taken across a band's edge
             var lo = new int[h];
             var hi = new int[h];
             for (int y = 0; y < h; y++) { lo[y] = 0; hi[y] = -1; }
             foreach (var k in GeoPalette.Kits)
-                for (int v = 0; v < 3; v++)
+                for (int y = 0, band = k.Floors * GeoPalette.FloorPx; y < k.Rows; y++)
                 {
-                    Color32 wall = GeoPalette.Colour(k.Family + "_" + "abc"[v]);
-                    float wallLum = wall.r + wall.g + wall.b;
-                    int y0 = k.Row0 + v * k.Floors * GeoPalette.FloorPx, y1 = y0 + k.Floors * GeoPalette.FloorPx;
-                    for (int y = y0; y < y1; y++) { lo[y] = y0; hi[y] = y1 - 1; }
-                    for (int y = y0; y < y1; y++)
-                        for (int x = 0; x < w; x++)
-                        {
-                            Color32 c = palette[y * w + x];
-                            if (c.r == wall.r && c.g == wall.g && c.b == wall.b) continue;
-                            float lum = c.r + c.g + c.b;
-                            if (GeoPalette.IsGlass(c)) { height[y * w + x] = -1f; pane[y * w + x] = true; }
-                            else if (lum < wallLum * 0.62f) height[y * w + x] = -0.8f;       // a door, the shadow under a lintel
-                            else if (lum < wallLum) height[y * w + x] = -0.3f;               // a seam, a canopy's underside
-                            else height[y * w + x] = 0.35f;                                  // a frame, a balcony front
-                        }
+                    lo[k.Row0 + y] = k.Row0 + y / band * band;
+                    hi[k.Row0 + y] = lo[k.Row0 + y] + band - 1;
                 }
             var px = new Color32[w * h];
             for (int y = 0; y < h; y++)
             {
                 if (hi[y] < 0)
                 {
-                    for (int x = 0; x < w; x++) px[y * w + x] = new Color32(128, 128, 0, 255);
+                    for (int x = 0; x < w; x++) px[y * w + x] = new Color32(128, 128, (byte)(pane[y * w + x] ? 255 : 0), 255);
                     continue;
                 }
                 int ya = Mathf.Max(y - 1, lo[y]), yb = Mathf.Min(y + 1, hi[y]);
@@ -216,7 +205,7 @@ namespace Ushqyr.EditorTools.Geo
             UnityEngine.Object.DestroyImmediate(mask);
 
             var facade = new Texture2D(GeoPalette.Width, GeoPalette.Height, TextureFormat.RGB24, false, true);
-            facade.SetPixels32(Facade(GeoPalette.Pixels()));
+            facade.SetPixels32(Facade(GeoPalette.Paint()));
             File.WriteAllBytes(FacadePath, facade.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(facade);
 
@@ -256,7 +245,7 @@ namespace Ushqyr.EditorTools.Geo
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Default;
             importer.sRGBTexture = false;
-            importer.maxTextureSize = 8192;
+            importer.maxTextureSize = 16384;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.alphaSource = TextureImporterAlphaSource.None;
             set(importer);
@@ -266,12 +255,12 @@ namespace Ushqyr.EditorTools.Geo
         private static Texture2D flat;
 
         /// <summary>
-        /// The material of a stretch of terrain: its surface texture as the colour, and, when the city shader is in
-        /// the project, the kind of surface of every cell, so that earth, grass and asphalt each get their own detail.
+        /// The material of a stretch of terrain: the mean colour of every cell as the plain colour map, and, when the
+        /// city shader is in the project, the smooth maps it mixes the kinds of ground from (see <see cref="GeoGround"/>).
         /// </summary>
-        public static Material Terrain(Texture2D surface, Texture2D kinds, string name)
+        public static Material Terrain(GeoGround ground, string zone)
         {
-            var m = GeoPalette.Lit(surface, name);
+            var m = GeoPalette.Lit(ground.MeanPicture("Surface_" + zone), "M_Terrain_" + zone);
             var shader = Shader.Find(ShaderName);
             var detail = AssetDatabase.LoadAssetAtPath<Texture2DArray>(DetailPath);
             var relief = AssetDatabase.LoadAssetAtPath<Texture2DArray>(DetailNormalPath);
@@ -282,9 +271,14 @@ namespace Ushqyr.EditorTools.Geo
                 flat.SetPixels32(new[] { new Color32(128, 128, 0, 255) });
                 flat.Apply();
             }
+            var mean = m.GetTexture("_BaseMap");
             m.shader = shader;
-            m.SetTexture("_BaseMap", surface);
-            m.SetTexture("_GeoMask", kinds);
+            m.SetTexture("_BaseMap", mean);
+            m.SetVector("_GeoGround", new Vector4(1f, ground.Cell, 1f / (ground.Width * ground.Cell), 1f / (ground.Height * ground.Cell)));
+            m.SetTexture("_GeoWeightA", ground.WeightPicture(0, "SurfaceWeightA_" + zone));
+            m.SetTexture("_GeoWeightB", ground.WeightPicture(4, "SurfaceWeightB_" + zone));
+            m.SetTexture("_GeoGreen", ground.Picture(ground.Green, "SurfaceGreen_" + zone, false, TextureFormat.BC7));
+            m.SetTexture("_GeoBare", ground.Picture(ground.Bare, "SurfaceBare_" + zone, false, TextureFormat.BC7));
             m.SetTexture("_GeoFacadeNormal", flat);
             m.SetTexture("_GeoDetail", detail);
             m.SetTexture("_GeoDetailNormal", relief);

@@ -29,6 +29,9 @@ BLENDER_SCRIPT = os.path.join(config.ROOT, 'Tools', 'Blender', 'landmarks', 'bui
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,40}$')
 
 
+RING_MARGIN = 60.0
+
+
 class LandmarkError(Exception):
     pass
 
@@ -105,7 +108,8 @@ def load(loc, register=None):
         except (KeyError, TypeError, ValueError):
             raise LandmarkError('%s: anchor needs lat and lon (and a heading in degrees clockwise from north)' % where)
         east, north = proj.to_local(lat, lon)
-        if math.hypot(east, north) > loc.ring_radius:
+        # One building over the line is still drawn: the map keeps buildings that touch the Ring (Pavlodar's cathedral).
+        if math.hypot(east, north) > loc.ring_radius + RING_MARGIN:
             raise LandmarkError('%s: the anchor is %.0f m from the origin, outside the Ring' % (where, math.hypot(east, north)))
         if mode != 'mass' and not os.path.isfile(os.path.join(base, name, 'refs.md')):
             raise LandmarkError('%s: refs.md is missing (every reference image with its source and licence)' % where)
@@ -146,6 +150,13 @@ def attach(marks, blds):
             if outline is None or poly.area > Polygon(outline).area:
                 outline = [list(p) for p in b['outer']]
             height = max(height, float(b.get('height') or 0.0))
+        if outline:                                      # a part of the same building that was forgotten would stand inside the model
+            whole = Polygon(outline).buffer(0)
+            for b in blds:
+                if b.get('part') and not b.get('landmark') and b['id'] not in lm['replaces']:
+                    poly = Polygon(b['outer']).buffer(0)
+                    if poly.area > 0 and poly.intersects(whole) and poly.intersection(whole).area > 0.6 * poly.area:
+                        problems.append('landmark %s leaves %s, a part of the building it replaces, standing' % (lm['id'], b['id']))
         lm['outline'] = [[round(x, 2), round(y, 2)] for x, y in (to_model(p[0], p[1], lm) for p in outline)] if outline else []
         if lm.get('height_m') is None:
             lm['height_m'] = round(height, 2) if height > 0 else None

@@ -1,0 +1,14 @@
+# Mausoleum of Khoja Ahmed Yasawi. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Қожа Ахмет Ясауи кесенесі", ru: "Мавзолей Ходжи Ахмеда Ясави", en: "Mausoleum of Khoja Ahmed Yasawi"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 44.0
+replaces: ["osm:w117854803", "osm:w1375026083", "osm:w1375026084", "osm:w1375026085", "osm:w1375026086", "osm:w1375026087", "osm:w1375026088", "osm:w1375061346"]
+anchor: {lat: 43.2977082, lon: 68.2709426, heading: 124.6}
+dimensions:
+  - {what: "plan", metres: 65.5, source: "Wikipedia: 46.5 x 65.5 m; OpenStreetMap w117854803"}
+  - {what: "portal", metres: 37.5, source: "Wikipedia; OpenStreetMap 39 m"}
+  - {what: "main dome, height", metres: 44, source: "Wikipedia (outside 22 m across)"}
+  - {what: "walls", metres: 19, source: "OpenStreetMap w117854803"}

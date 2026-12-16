@@ -1,0 +1,13 @@
+# Annunciation Cathedral. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Благовещен шіркеуі", ru: "Благовещенский собор", en: "Annunciation Cathedral"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 46.0
+replaces: ["osm:w44639683"]
+anchor: {lat: 52.2958479, lon: 76.9284232, heading: 270.0}
+dimensions:
+  - {what: "body", metres: 22, source: "OpenStreetMap w44639683"}
+  - {what: "cornice of the arms", metres: 20, source: "measured on photograph 002 against the width"}
+  - {what: "top of the cross", metres: 46, source: "measured on photographs 001 and 002, about 3 m either way"}

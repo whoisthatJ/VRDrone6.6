@@ -1,0 +1,11 @@
+# Independence Stele. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Тәуелсіздік стеласы", ru: "Стела Независимости", en: "Independence Stele"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 35.0
+replaces: []
+anchor: {lat: 49.8070589, lon: 73.0861773, heading: 336.0}
+dimensions:
+  - {what: "height of the shaft", metres: 35, source: "measured on photograph 012 against the people before it, about 4 m either way"}

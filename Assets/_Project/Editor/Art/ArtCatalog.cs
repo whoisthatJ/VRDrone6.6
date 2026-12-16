@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Ushqyr.EditorTools.Art
 {
-    public enum ArtProvider { PolyHaven, AmbientCG }
+    public enum ArtProvider { PolyHaven, AmbientCG, Own }
     public enum ArtKind { Texture, Hdri, Model }
 
     /// <summary>One CC0 source asset. Textures land in Art/Materials/&lt;Category&gt;/&lt;Name&gt;/&lt;Name&gt;_{Albedo,Normal,ORM,Height}.</summary>
@@ -22,7 +22,7 @@ namespace Ushqyr.EditorTools.Art
         /// <summary>Download into the git-ignored cache (source for baked impostors only).</summary>
         public bool CacheOnly;
 
-        public string Url => Provider == ArtProvider.PolyHaven ? $"https://polyhaven.com/a/{Id}" : $"https://ambientcg.com/view?id={Id}";
+        public string Url => Provider == ArtProvider.Own ? "" : Provider == ArtProvider.PolyHaven ? $"https://polyhaven.com/a/{Id}" : $"https://ambientcg.com/view?id={Id}";
         public string Folder => Kind switch
         {
             ArtKind.Hdri => "Assets/_Project/Art/HDRI",
@@ -101,6 +101,8 @@ namespace Ushqyr.EditorTools.Art
             Hdri("kloofendal_overcast_puresky", "4k"), // Industrial, overcast
             Hdri("qwantani_dusk_2_puresky", "2k"),     // Menu, dusk
             Hdri("qwantani_night_puresky", "1k"),      // Hangar, night outside
+            // the real places, a summer day: painted by Tools/Art/make_day_sky.py, never downloaded
+            new ArtSource { Category = "HDRI", Name = "geo_summer_day", Provider = ArtProvider.Own, Kind = ArtKind.Hdri, Id = "geo_summer_day", Resolution = "4k" },
         };
 
         public static readonly List<ArtSource> Models = new List<ArtSource>

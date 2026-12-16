@@ -1,0 +1,12 @@
+# Two golden towers framing Ak Orda. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Ақорда алдындағы екі алтын мұнара", ru: "Две золотые башни у Акорды", en: "Two golden towers framing Ak Orda"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 80.0
+replaces: ["osm:w263617534"]
+anchor: {lat: 51.1262189, lon: 71.4392537, heading: 0.0}
+dimensions:
+  - {what: "foot, across", metres: 35, source: "OpenStreetMap w263617534"}
+  - {what: "height of the walls", metres: 75, source: "OpenStreetMap building:levels; photograph 119: 2.15 times the width of the foot"}

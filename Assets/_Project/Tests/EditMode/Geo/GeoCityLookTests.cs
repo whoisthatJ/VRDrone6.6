@@ -12,6 +12,17 @@ namespace Ushqyr.Tests.EditMode.Geo
     public class GeoCityLookTests
     {
         [Test]
+        public void OnlyTheDryCitiesHaveParchedGrassAndWateredLandStaysGreener()
+        {
+            Assert.AreEqual(0f, GeoCityStyle.Dryness("kz_almaty_centre", "grass"));
+            Assert.AreEqual(0f, GeoCityStyle.Dryness(null, "grass"));
+            float grass = GeoCityStyle.Dryness("kz_turkistan_azret_sultan", "grass"), park = GeoCityStyle.Dryness("kz_turkistan_azret_sultan", "park");
+            Assert.Greater(grass, park);
+            Assert.Greater(park, 0f);
+            Assert.AreEqual(0f, GeoCityStyle.Dryness("kz_turkistan_azret_sultan", "crop"));
+        }
+
+        [Test]
         public void EveryPaletteRowHasAKindOfSurfaceTheShaderKnows()
         {
             byte[] rows = GeoCityLook.RowLayers();
@@ -53,24 +64,28 @@ namespace Ushqyr.Tests.EditMode.Geo
         [Test]
         public void PanesAreGlassAndSetBackAndPlainWallIsFlat()
         {
-            Color32[] palette = GeoPalette.Pixels();
+            var palette = GeoPalette.Paint();
             Color32[] facade = GeoCityLook.Facade(palette);
-            Assert.AreEqual(palette.Length, facade.Length);
+            Assert.AreEqual(palette.Colour.Length, facade.Length);
             int w = GeoPalette.Width;
-            // no swatch is glass or has relief
+            // no swatch has relief, and only the glass_ ones are glass
             for (int i = 0; i < GeoPalette.SwatchSlots * GeoPalette.SwatchPx * w; i++)
-                if (facade[i].r != 128 || facade[i].g != 128 || facade[i].b != 0) Assert.Fail("a swatch pixel has relief or glass, row " + i / w);
+                {
+                int slot = i / w / GeoPalette.SwatchPx;
+                bool glass = slot < GeoPalette.Entries.Length && GeoPalette.Entries[slot].name.StartsWith("glass_");
+                if (facade[i].r != 128 || facade[i].g != 128 || facade[i].b != (glass ? 255 : 0)) Assert.Fail("a swatch pixel has relief or the wrong glass, row " + i / w);
+            }
             foreach (var kit in GeoPalette.Kits)
             {
-                int y0 = kit.Row0, y1 = kit.Row0 + 3 * kit.Floors * GeoPalette.FloorPx, panes = 0, leaning = 0;
+                int y0 = kit.Row0, y1 = kit.Row0 + kit.Rows, panes = 0, leaning = 0;
                 for (int y = y0; y < y1; y++)
                     for (int x = 0; x < w; x++)
                     {
                         Color32 f = facade[y * w + x];
-                        if (f.b == 255) { panes++; Assert.IsTrue(GeoPalette.IsGlass(palette[y * w + x])); }
+                        if (f.b == 255) { panes++; if (!palette.Glass[y * w + x]) Assert.Fail(kit.Name + ": glass where none is painted"); }
                         if (f.r != 128 || f.g != 128) leaning++;
                     }
-                Assert.Greater(panes, (y1 - y0) * w / 20, kit.Name + ": panes");
+                Assert.Greater(panes, (y1 - y0) * w / 30, kit.Name + ": panes");
                 Assert.Greater(leaning, 0, kit.Name + ": relief");
             }
         }
@@ -105,7 +120,7 @@ namespace Ushqyr.Tests.EditMode.Geo
 
             var facade = new Texture2D(2, 2, TextureFormat.RGB24, false, true);
             facade.LoadImage(File.ReadAllBytes(GeoCityLook.FacadePath));
-            Color32[] now = GeoCityLook.Facade(GeoPalette.Pixels()), was = facade.GetPixels32();
+            Color32[] now = GeoCityLook.Facade(GeoPalette.Paint()), was = facade.GetPixels32();
             Assert.AreEqual(now.Length, was.Length);
             for (int i = 0; i < now.Length; i++)
                 if (now[i].r != was[i].r || now[i].g != was[i].g || now[i].b != was[i].b) Assert.Fail("the saved façade relief differs at pixel " + i);
@@ -129,14 +144,48 @@ namespace Ushqyr.Tests.EditMode.Geo
                 var terrain = report.Root.GetComponentsInChildren<MeshRenderer>().First(r => r.name.StartsWith("Terrain_Core"));
                 Material m = terrain.sharedMaterial;
                 Assert.AreEqual(GeoCityLook.ShaderName, m.shader.name);
-                var kinds = (Texture2D)m.GetTexture("_GeoMask");
-                var surface = (Texture2D)m.GetTexture("_BaseMap");
-                Assert.AreEqual(surface.width, kinds.width);
-                Assert.AreEqual(surface.height, kinds.height);
-                Assert.IsTrue(kinds.GetPixelData<byte>(0).ToArray().All(k => k < GeoCityLook.Layers.Length));
-                Assert.Greater(kinds.GetPixelData<byte>(0).ToArray().Distinct().Count(), 1);
+                Assert.AreEqual(1f, m.GetVector("_GeoGround").x);
+                foreach (string slot in new[] { "_GeoWeightA", "_GeoWeightB", "_GeoGreen", "_GeoBare" })
+                {
+                    Assert.IsNotNull(m.GetTexture(slot), slot);
+                    Assert.AreEqual(GeoGround.Side(db.SurfaceCore.Width), m.GetTexture(slot).width, slot);
+                    Assert.AreEqual(GeoGround.Side(db.SurfaceCore.Height), m.GetTexture(slot).height, slot);
+                }
             }
             finally { Object.DestroyImmediate(report.Root); }
+        }
+
+        [Test]
+        public void GroundPassesFromOneKindToTheNextInSmallSteps()
+        {
+            var db = Geodatabase.Load(Geodatabase.FolderOf("testtown"));
+            var ground = GeoGround.From(db, db.SurfaceCore, GeoPalette.Colour);
+            int w = ground.Width, n = w * ground.Height;
+            float steepest = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float sum = 0f;
+                foreach (var plane in ground.Weight)
+                {
+                    sum += plane[i];
+                    if (i % w > 0) steepest = Mathf.Max(steepest, Mathf.Abs(plane[i] - plane[i - 1]));
+                }
+                Assert.AreEqual(1f, sum, 0.001f, "the shares of a cell add up to one");
+            }
+            Assert.Less(steepest, 0.6f, "no border is a step from all to nothing");
+            Assert.Greater(steepest, 0.05f, "the kinds still differ");
+            var again = GeoGround.From(db, db.SurfaceCore, GeoPalette.Colour);
+            CollectionAssert.AreEqual(ground.Weight[0], again.Weight[0], "the same ground every time");
+        }
+
+        [Test]
+        public void TheShaderAndTheCodeAgreeOnTheKindsOfGround()
+        {
+            string hlsl = File.ReadAllText("Assets/_Project/Art/Shaders/GeoCityForward.hlsl");
+            var m = Regex.Match(hlsl, @"kGeoGroundKind\[8\]\s*=\s*\{([^}]*)\}");
+            Assert.IsTrue(m.Success);
+            int[] kinds = m.Groups[1].Value.Split(',').Select(v => int.Parse(v.Trim())).ToArray();
+            CollectionAssert.AreEqual(GeoGround.Kinds.Select(GeoCityLook.Layer).ToArray(), kinds);
         }
     }
 }

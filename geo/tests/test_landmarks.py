@@ -93,11 +93,28 @@ def test_a_faulty_landmark_file_is_refused_by_name(tmp_path, text, fault):
         landmarks.load(town_with(tmp_path, text))
 
 
+def test_a_landmark_may_stand_one_building_over_the_ring_and_no_further(tmp_path):
+    ring = LOCS['testtown'].ring_radius
+    at = lambda metres: HALL.replace('lat: 45.00027', 'lat: %.7f' % (45.0 + metres / 111132.0)) % 'mass'
+    assert 'hall' in [m['id'] for m in landmarks.load(town_with(tmp_path / 'a', at(ring + 30)))]
+    with pytest.raises(landmarks.LandmarkError, match='outside the Ring'):
+        landmarks.load(town_with(tmp_path / 'b', at(ring + 100)))
+
+
 def test_replacing_what_is_not_a_building_fails_the_check(tmp_path):
     loc = town_with(tmp_path, HALL.replace('osm:w122', 'osm:w424242') % 'mass')
     out = str(tmp_path / 'out')
     build.build(loc, out, overrides_dir=str(tmp_path / 'none'))
     assert any('osm:w424242, which is not a building' in p for p in check.check(loc, out))
+
+
+def test_a_forgotten_part_of_a_replaced_building_is_reported():
+    square = lambda x, s: [[x, 0], [x + s, 0], [x + s, s], [x, s]]
+    blds = [{'id': 'osm:w1', 'outer': square(0, 40), 'height': 10}, {'id': 'osm:w2', 'outer': square(5, 10), 'height': 30, 'part': True},
+            {'id': 'osm:w3', 'outer': square(60, 10), 'height': 5, 'part': True}]
+    mark = lambda ids: {'id': 'hall', 'east': 0.0, 'north': 0.0, 'heading': 0.0, 'replaces': ids}
+    assert landmarks.attach([mark(['osm:w1'])], blds) == ['landmark hall leaves osm:w2, a part of the building it replaces, standing']
+    assert landmarks.attach([mark(['osm:w1', 'osm:w2'])], blds) == []
 
 
 def test_a_mass_without_an_outline_and_an_inspired_one_without_a_script_are_not_made(tmp_path):

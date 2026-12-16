@@ -238,7 +238,7 @@
             {
                 "Position": {
                     "x": 222.73130798339844,
-                    "y": -7.199999809265137,
+                    "y": -8.399999618530273,
                     "z": 410.2104797363281
                 },
                 "TangentIn": {
@@ -256,7 +256,7 @@
             {
                 "Position": {
                     "x": 209.73599243164063,
-                    "y": 0.699999988079071,
+                    "y": -8.699999809265137,
                     "z": 368.4153747558594
                 },
                 "TangentIn": {
@@ -292,7 +292,7 @@
             {
                 "Position": {
                     "x": 183.74533081054688,
-                    "y": 5.699999809265137,
+                    "y": 2.700000047683716,
                     "z": 284.82513427734375
                 },
                 "TangentIn": {
@@ -328,7 +328,7 @@
             {
                 "Position": {
                     "x": 171.95599365234375,
-                    "y": -2.5999999046325684,
+                    "y": 1.600000023841858,
                     "z": 224.08799743652344
                 },
                 "TangentIn": {
@@ -346,7 +346,7 @@
             {
                 "Position": {
                     "x": 176.95999145507813,
-                    "y": 0.4000000059604645,
+                    "y": -3.5999999046325684,
                     "z": 205.76400756835938
                 },
                 "TangentIn": {
@@ -382,7 +382,7 @@
             {
                 "Position": {
                     "x": 234.89361572265625,
-                    "y": 3.5,
+                    "y": 5.699999809265137,
                     "z": 186.40609741210938
                 },
                 "TangentIn": {
@@ -400,7 +400,7 @@
             {
                 "Position": {
                     "x": 272.8245544433594,
-                    "y": 8.0,
+                    "y": 8.100000381469727,
                     "z": 178.4620361328125
                 },
                 "TangentIn": {
@@ -418,7 +418,7 @@
             {
                 "Position": {
                     "x": 310.7554626464844,
-                    "y": 7.599999904632568,
+                    "y": 9.800000190734863,
                     "z": 170.51795959472656
                 },
                 "TangentIn": {
@@ -454,7 +454,7 @@
             {
                 "Position": {
                     "x": 386.6173095703125,
-                    "y": -3.5,
+                    "y": -3.4000000953674316,
                     "z": 154.62982177734375
                 },
                 "TangentIn": {
@@ -803,7 +803,7 @@
         "Obstacles": [
             {
                 "Type": "Double",
-                "Distance": 55.7080078125,
+                "Distance": 55.8253173828125,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -825,62 +825,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 280.29193115234375,
-                "Lateral": 0.0,
-                "Height": 0.0,
-                "Yaw": 0.0,
-                "Scale": 1.0,
-                "Color": "red",
-                "IsCheckpoint": true,
-                "Align3D": false
-            },
-            {
-                "Type": "HoloRing",
-                "Distance": 392.5838623046875,
-                "Lateral": 0.0,
-                "Height": 0.0,
-                "Yaw": 0.0,
-                "Scale": 1.0,
-                "Color": "",
-                "IsCheckpoint": true,
-                "Align3D": true
-            },
-            {
-                "Type": "HoloRing",
-                "Distance": 504.87579345703125,
-                "Lateral": 0.0,
-                "Height": 0.0,
-                "Yaw": 0.0,
-                "Scale": 1.0,
-                "Color": "",
-                "IsCheckpoint": true,
-                "Align3D": true
-            },
-            {
-                "Type": "HoloRing",
-                "Distance": 617.167724609375,
-                "Lateral": 0.0,
-                "Height": 0.0,
-                "Yaw": 0.0,
-                "Scale": 1.0,
-                "Color": "",
-                "IsCheckpoint": true,
-                "Align3D": true
-            },
-            {
-                "Type": "HoloRing",
-                "Distance": 729.4596557617188,
-                "Lateral": 0.0,
-                "Height": 0.0,
-                "Yaw": 0.0,
-                "Scale": 1.0,
-                "Color": "",
-                "IsCheckpoint": true,
-                "Align3D": true
-            },
-            {
-                "Type": "Single",
-                "Distance": 841.7515869140625,
+                "Distance": 280.17462158203125,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -891,7 +836,62 @@
             },
             {
                 "Type": "Single",
-                "Distance": 954.0435791015625,
+                "Distance": 392.3492431640625,
+                "Lateral": 0.0,
+                "Height": 0.0,
+                "Yaw": 0.0,
+                "Scale": 1.0,
+                "Color": "red",
+                "IsCheckpoint": true,
+                "Align3D": false
+            },
+            {
+                "Type": "HoloRing",
+                "Distance": 504.52386474609375,
+                "Lateral": 0.0,
+                "Height": 0.0,
+                "Yaw": 0.0,
+                "Scale": 1.0,
+                "Color": "",
+                "IsCheckpoint": true,
+                "Align3D": true
+            },
+            {
+                "Type": "HoloRing",
+                "Distance": 616.698486328125,
+                "Lateral": 0.0,
+                "Height": 0.0,
+                "Yaw": 0.0,
+                "Scale": 1.0,
+                "Color": "",
+                "IsCheckpoint": true,
+                "Align3D": true
+            },
+            {
+                "Type": "HoloRing",
+                "Distance": 728.8731079101563,
+                "Lateral": 0.0,
+                "Height": 0.0,
+                "Yaw": 0.0,
+                "Scale": 1.0,
+                "Color": "",
+                "IsCheckpoint": true,
+                "Align3D": true
+            },
+            {
+                "Type": "Single",
+                "Distance": 841.0477294921875,
+                "Lateral": 0.0,
+                "Height": 0.0,
+                "Yaw": 0.0,
+                "Scale": 1.0,
+                "Color": "red",
+                "IsCheckpoint": true,
+                "Align3D": false
+            },
+            {
+                "Type": "Single",
+                "Distance": 953.222412109375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -902,7 +902,7 @@
             },
             {
                 "Type": "Double",
-                "Distance": 1066.33544921875,
+                "Distance": 1065.39697265625,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -913,7 +913,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 1178.62744140625,
+                "Distance": 1177.5716552734375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -924,7 +924,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 1290.9193115234375,
+                "Distance": 1289.7462158203125,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -935,7 +935,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 1403.2113037109375,
+                "Distance": 1401.9208984375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,

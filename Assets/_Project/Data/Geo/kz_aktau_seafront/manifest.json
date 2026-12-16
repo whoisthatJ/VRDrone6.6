@@ -1963,7 +1963,9 @@
   "rock",
   "snow",
   "sand",
-  "park"
+  "park",
+  "scree",
+  "cliff"
  ],
  "zones": {
   "core": [

@@ -29,7 +29,18 @@
    "shop": 22
   },
   "landmarks": [
-   "mausoleum_of_khoja_ahmed_yasawi"
+   "citadel_walls",
+   "citadel_walls",
+   "rabia_sultan_begim",
+   "rabia_sultan_begim",
+   "yasawi_mausoleum",
+   "yasawi_mausoleum",
+   "yasawi_mausoleum",
+   "yasawi_mausoleum",
+   "yasawi_mausoleum",
+   "yasawi_mausoleum",
+   "yasawi_mausoleum",
+   "yasawi_mausoleum"
   ],
   "osm": 10121,
   "overture_added": 0,
@@ -105,6 +116,7 @@
  "water_from_landcover": {
   "added": 0,
   "area_m2": 0.0,
+  "bluffs_m2": 0.0,
   "lines_cut": 0,
   "sea": 0
  },

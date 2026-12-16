@@ -1,0 +1,13 @@
+# Baiterek tower. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "«Бәйтерек» монументі", ru: "Монумент «Байтерек»", en: "Baiterek tower"}
+tier: A
+route: scripted
+mode: faithful
+height_m: 105.0
+replaces: ["osm:w230401644", "osm:w230401645"]
+anchor: {lat: 51.1282903, lon: 71.4304544, heading: 104.0}
+dimensions:
+  - {what: "height to the top of the crown", metres: 105, source: "ru.wikipedia: Байтерек (монумент)"}
+  - {what: "diameter of the ball", metres: 22, source: "ru.wikipedia: Байтерек (монумент)"}
+  - {what: "waist of the trunk", metres: 13, source: "measured on photograph 027 against the height"}

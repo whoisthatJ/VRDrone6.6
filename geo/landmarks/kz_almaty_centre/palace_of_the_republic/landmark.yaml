@@ -1,0 +1,13 @@
+# Palace of the Republic. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Республика сарайы", ru: "Дворец Республики", en: "Palace of the Republic"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 18.6
+replaces: ["osm:w53280121"]
+anchor: {lat: 43.2432332, lon: 76.9593970, heading: 264.0}
+dimensions:
+  - {what: "roof, front edge", metres: 88, source: "OpenStreetMap w53280121"}
+  - {what: "roof, depth", metres: 119, source: "OpenStreetMap w53280121"}
+  - {what: "height of the roof edge", metres: 18.6, source: "measured on photograph 008 against the width of the roof"}

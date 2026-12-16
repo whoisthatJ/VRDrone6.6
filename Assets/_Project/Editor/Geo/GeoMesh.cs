@@ -304,31 +304,31 @@ namespace Ushqyr.EditorTools.Geo
     /// wall takes as many floors of its band as it is high. Everything generated shares this material, so a city is
     /// drawn in few batches (the L0 performance spike: draw calls are the limit). The texture is drawn by this code.
     /// </summary>
-    public static class GeoPalette
+    public static partial class GeoPalette
     {
-        public const int Width = 256, Height = 8192, SwatchPx = 32, SwatchSlots = 76, FloorPx = 36, Bays = 4;
+        public const int Width = 512, Height = 16384, SwatchPx = 16, SwatchSlots = 128, FloorPx = 64, Bays = 4;
         public const string TexturePath = "Assets/_Project/Art/Materials/Geo/GeoPalette.png";
         public const string MaterialPath = "Assets/_Project/Art/Materials/Geo/M_GeoPalette.mat";
 
         public static readonly (string name, Color32 colour)[] Entries =
         {
-            ("ground", new Color32(150, 138, 112, 255)), ("carriageway", new Color32(72, 72, 76, 255)), ("sidewalk", new Color32(160, 158, 152, 255)),
-            ("footway", new Color32(176, 168, 150, 255)), ("median", new Color32(110, 132, 86, 255)), ("building", new Color32(120, 116, 110, 255)),
-            ("water", new Color32(64, 104, 132, 255)), ("grass", new Color32(108, 134, 78, 255)), ("forest", new Color32(62, 96, 58, 255)),
-            ("bare", new Color32(176, 160, 126, 255)), ("crop", new Color32(150, 150, 92, 255)), ("yard", new Color32(144, 134, 116, 255)),
+            ("ground", new Color32(146, 136, 116, 255)), ("carriageway", new Color32(76, 75, 73, 255)), ("sidewalk", new Color32(158, 154, 148, 255)),
+            ("footway", new Color32(170, 160, 146, 255)), ("median", new Color32(102, 120, 74, 255)), ("building", new Color32(120, 116, 110, 255)),
+            ("water", new Color32(64, 104, 132, 255)), ("grass", new Color32(104, 120, 72, 255)), ("forest", new Color32(62, 96, 58, 255)),
+            ("bare", new Color32(162, 150, 126, 255)), ("crop", new Color32(150, 150, 92, 255)), ("yard", new Color32(144, 134, 116, 255)),
             ("shrub", new Color32(124, 132, 92, 255)), ("paved", new Color32(150, 148, 144, 255)), ("wetland", new Color32(96, 118, 100, 255)),
             ("rock", new Color32(128, 124, 120, 255)), ("snow", new Color32(236, 240, 244, 255)), ("sand", new Color32(206, 190, 150, 255)),
-            ("park", new Color32(98, 136, 80, 255)),
+            ("park", new Color32(92, 118, 68, 255)),
             ("wall_panel_a", new Color32(196, 192, 182, 255)), ("wall_panel_b", new Color32(178, 184, 188, 255)), ("wall_panel_c", new Color32(204, 196, 170, 255)),
             ("wall_brick_a", new Color32(212, 208, 198, 255)), ("wall_brick_b", new Color32(168, 108, 86, 255)), ("wall_brick_c", new Color32(226, 220, 204, 255)),
             ("wall_house_a", new Color32(232, 226, 210, 255)), ("wall_house_b", new Color32(214, 200, 170, 255)), ("wall_house_c", new Color32(190, 204, 208, 255)),
             ("wall_public_a", new Color32(218, 200, 150, 255)), ("wall_public_b", new Color32(226, 216, 196, 255)), ("wall_public_c", new Color32(200, 170, 150, 255)),
             ("wall_generic_a", new Color32(186, 182, 174, 255)), ("wall_generic_b", new Color32(170, 172, 170, 255)), ("wall_generic_c", new Color32(198, 188, 172, 255)),
-            ("wall_glass", new Color32(120, 150, 170, 255)), ("plinth", new Color32(104, 100, 96, 255)),
+            ("wall_glass", new Color32(120, 150, 170, 255)), ("plinth", new Color32(132, 126, 118, 255)),
             ("roof_flat", new Color32(88, 86, 88, 255)), ("roof_red", new Color32(150, 74, 60, 255)), ("roof_green", new Color32(78, 112, 92, 255)),
             ("roof_grey", new Color32(128, 130, 134, 255)), ("roof_blue", new Color32(72, 100, 140, 255)),
-            ("trunk", new Color32(92, 74, 58, 255)), ("leaf_poplar", new Color32(86, 128, 66, 255)), ("leaf_elm", new Color32(72, 112, 60, 255)),
-            ("leaf_ash", new Color32(98, 132, 72, 255)), ("leaf_birch", new Color32(112, 144, 78, 255)), ("leaf_pine", new Color32(46, 84, 58, 255)),
+            ("trunk", new Color32(92, 74, 58, 255)), ("leaf_poplar", new Color32(84, 110, 58, 255)), ("leaf_elm", new Color32(72, 98, 52, 255)),
+            ("leaf_ash", new Color32(92, 114, 60, 255)), ("leaf_birch", new Color32(104, 124, 66, 255)), ("leaf_pine", new Color32(46, 84, 58, 255)),
             ("concrete", new Color32(168, 166, 160, 255)), ("metal", new Color32(96, 100, 106, 255)), ("marking", new Color32(232, 232, 226, 255)),
             ("plate", new Color32(22, 70, 150, 255)),
             ("wall_shop_a", new Color32(206, 200, 190, 255)), ("wall_shop_b", new Color32(188, 180, 170, 255)), ("wall_shop_c", new Color32(214, 206, 186, 255)),
@@ -340,32 +340,30 @@ namespace Ushqyr.EditorTools.Geo
             ("wall_religious_a", new Color32(236, 232, 222, 255)), ("wall_religious_b", new Color32(206, 220, 228, 255)), ("wall_religious_c", new Color32(228, 214, 184, 255)),
             ("roof_gold", new Color32(196, 160, 72, 255)),
             ("rock_granite", new Color32(146, 140, 134, 255)), ("rock_red", new Color32(178, 112, 78, 255)), ("water_glacial", new Color32(46, 118, 124, 255)),
-        };
-
-        /// <summary>A building kit's façade: which swatch family colours its walls, how many floors its band holds, and its measures.</summary>
-        public sealed class Kit
-        {
-            public string Name, Family;
-            public int Floors;
-            public float FloorM, BayM;
-            public int Row0;                 // the first pixel row of variant a; variants b and c follow
-        }
-
-        public static readonly Kit[] Kits =
-        {
-            // a tall wall repeats the floors over its ground floor (GeoLayers.Walls), so a band need not be as high as its buildings
-            new Kit { Name = "panel5", Family = "wall_brick", Floors = 5, FloorM = 2.8f, BayM = 3.2f },
-            new Kit { Name = "panel9", Family = "wall_panel", Floors = 7, FloorM = 2.8f, BayM = 3.2f },
-            new Kit { Name = "private_house", Family = "wall_house", Floors = 2, FloorM = 2.9f, BayM = 3.4f },
-            new Kit { Name = "public_soviet", Family = "wall_public", Floors = 5, FloorM = 3.6f, BayM = 3.6f },
-            new Kit { Name = "generic", Family = "wall_generic", Floors = 6, FloorM = 3.0f, BayM = 3.2f },
-            new Kit { Name = "office", Family = "wall_office", Floors = 6, FloorM = 3.4f, BayM = 3.0f },
-            new Kit { Name = "modern_housing", Family = "wall_modern", Floors = 8, FloorM = 3.0f, BayM = 3.3f },
-            new Kit { Name = "shop", Family = "wall_shop", Floors = 2, FloorM = 4.0f, BayM = 4.0f },
-            new Kit { Name = "stalin", Family = "wall_stalin", Floors = 4, FloorM = 3.3f, BayM = 3.4f },
-            new Kit { Name = "industrial", Family = "wall_industrial", Floors = 2, FloorM = 4.5f, BayM = 5.0f },
-            new Kit { Name = "historic_south", Family = "wall_historic", Floors = 2, FloorM = 3.2f, BayM = 3.6f },
-            new Kit { Name = "religious_generic", Family = "wall_religious", Floors = 3, FloorM = 4.0f, BayM = 4.0f },
+            // further wall colours, read off photographs of the ten cities (Docs/locations/<id>/photos.md)
+            ("wall_brick_d", new Color32(196, 168, 130, 255)), ("wall_brick_e", new Color32(206, 188, 152, 255)),
+            ("wall_panel_d", new Color32(218, 204, 172, 255)), ("wall_panel_e", new Color32(222, 222, 216, 255)),
+            ("wall_house_d", new Color32(186, 150, 122, 255)),
+            ("wall_public_d", new Color32(230, 228, 220, 255)), ("wall_public_e", new Color32(192, 182, 164, 255)),
+            ("wall_generic_d", new Color32(206, 178, 142, 255)),
+            ("wall_office_d", new Color32(212, 212, 206, 255)),
+            ("wall_modern_d", new Color32(222, 206, 178, 255)), ("wall_modern_e", new Color32(190, 190, 184, 255)),
+            ("wall_shop_d", new Color32(176, 180, 182, 255)),
+            ("wall_stalin_d", new Color32(150, 146, 142, 255)), ("wall_stalin_e", new Color32(206, 212, 190, 255)),
+            ("wall_curtain_a", new Color32(86, 142, 140, 255)), ("wall_curtain_b", new Color32(82, 124, 158, 255)),
+            ("wall_curtain_c", new Color32(64, 82, 96, 255)), ("wall_curtain_d", new Color32(112, 156, 150, 255)),
+            ("wall_band_a", new Color32(234, 236, 236, 255)), ("wall_band_b", new Color32(222, 216, 202, 255)),
+            ("roof_bitumen", new Color32(112, 112, 112, 255)), ("roof_light", new Color32(162, 160, 154, 255)), ("roof_slate", new Color32(142, 142, 138, 255)),
+            ("coping", new Color32(172, 172, 168, 255)),
+            // what landmarks are made of
+            ("lm_white", new Color32(238, 238, 232, 255)), ("lm_marble", new Color32(222, 220, 210, 255)), ("lm_cream", new Color32(226, 212, 182, 255)),
+            ("lm_limestone", new Color32(214, 198, 164, 255)), ("lm_granite_red", new Color32(134, 82, 72, 255)), ("lm_granite_dark", new Color32(82, 80, 82, 255)), ("lm_granite_grey", new Color32(158, 156, 152, 255)),
+            ("lm_gold", new Color32(204, 160, 62, 255)), ("lm_bronze", new Color32(112, 84, 52, 255)), ("lm_steel", new Color32(196, 200, 204, 255)),
+            ("lm_turquoise", new Color32(58, 150, 160, 255)), ("lm_blue", new Color32(44, 92, 152, 255)),
+            ("lm_brick", new Color32(192, 152, 108, 255)), ("lm_brick_red", new Color32(160, 82, 62, 255)),
+            ("lm_shadow", new Color32(52, 50, 50, 255)), ("lm_membrane", new Color32(226, 226, 214, 255)), ("lm_granite_pink", new Color32(178, 148, 132, 255)), ("lm_tile_blue", new Color32(74, 138, 178, 255)), ("lm_clay", new Color32(184, 156, 118, 255)), ("lm_brick_shade", new Color32(146, 112, 80, 255)), ("lm_pale_blue", new Color32(176, 198, 222, 255)), ("lm_teal", new Color32(34, 148, 132, 255)),
+            ("glass_clear", new Color32(74, 94, 110, 255)), ("glass_teal", new Color32(62, 146, 152, 255)), ("glass_blue", new Color32(62, 108, 156, 255)),
+            ("glass_gold", new Color32(186, 146, 66, 255)), ("glass_dark", new Color32(44, 54, 64, 255)), ("glass_copper", new Color32(178, 112, 78, 255)),
         };
 
         private static readonly Dictionary<string, Vector2> uvs = new();
@@ -378,7 +376,7 @@ namespace Ushqyr.EditorTools.Geo
             foreach (var k in Kits)
             {
                 k.Row0 = row;
-                row += 3 * k.Floors * FloorPx;
+                row += k.Rows;
                 kits[k.Name] = k;
             }
             if (row > Height) throw new InvalidOperationException("the façade bands do not fit the texture");
@@ -412,12 +410,6 @@ namespace Ushqyr.EditorTools.Geo
             return new Vector2(along / (kit.BayM * Bays), row / Height);
         }
 
-        private static readonly HashSet<int> panes = new();
-        private static int Key(Color32 c) => c.r << 16 | c.g << 8 | c.b;
-
-        /// <summary>Whether a palette pixel is a window pane (known once the pixels have been painted).</summary>
-        public static bool IsGlass(Color32 c) => panes.Contains(Key(c));
-
         public static Texture2D Texture()
         {
             var px = Pixels();
@@ -429,205 +421,8 @@ namespace Ushqyr.EditorTools.Geo
             return tex;
         }
 
-        /// <summary>The palette's pixels, row 0 first: the swatches, then every kit's façade bands.</summary>
-        public static Color32[] Pixels()
-        {
-            var px = new Color32[Width * Height];
-            var none = new Color32(255, 0, 255, 255);
-            for (int i = 0; i < px.Length; i++) px[i] = none;
-            for (int i = 0; i < Entries.Length; i++) Fill(px, 0, i * SwatchPx, Width, (i + 1) * SwatchPx, Entries[i].colour);
-            foreach (var k in Kits)
-                for (int v = 0; v < 3; v++)
-                    Band(px, k, v);
-            return px;
-        }
-
-        private static void Fill(Color32[] px, int x0, int y0, int x1, int y1, Color32 c)
-        {
-            for (int y = Mathf.Max(0, y0); y < Mathf.Min(Height, y1); y++)
-                for (int x = Mathf.Max(0, x0); x < Mathf.Min(Width, x1); x++)
-                    px[y * Width + x] = c;
-        }
-
-        private static Color32 Shade(Color32 c, float f) =>
-            new((byte)Mathf.Clamp(c.r * f, 0, 255), (byte)Mathf.Clamp(c.g * f, 0, 255), (byte)Mathf.Clamp(c.b * f, 0, 255), 255);
-
-        private static int Noise(int a, int b, int c)
-        {
-            uint h = (uint)(a * 73856093) ^ (uint)(b * 19349663) ^ (uint)(c * 83492791);
-            h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
-            return (int)(h & 0xff);
-        }
-
-        /// <summary>Paints one band: the wall, and on every floor of every bay a window, with what the kit adds (entrances, balconies, shop fronts, glass).</summary>
-        private static void Band(Color32[] px, Kit k, int variant)
-        {
-            Color32 wall = Colour(k.Family + "_" + "abc"[variant]);
-            int y0 = k.Row0 + variant * k.Floors * FloorPx, bay = Width / Bays;
-            Fill(px, 0, y0, Width, y0 + k.Floors * FloorPx, wall);
-            Color32 frame = new Color32(236, 236, 230, 255), door = new Color32(78, 62, 52, 255);
-            bool panel = k.Name == "panel5" || k.Name == "panel9";
-            Color32[] officeGlass = { new Color32(70, 110, 140, 255), new Color32(52, 62, 74, 255), new Color32(150, 126, 72, 255) };
-            for (int f = 0; f < k.Floors; f++)
-            {
-                int fy = y0 + f * FloorPx;
-                for (int b = 0; b < Bays; b++)
-                {
-                    int bx = b * bay, n = Noise(b, f, variant * 7 + k.Floors);
-                    // a pane: dark, some with a pale curtain, a few warm
-                    Color32 glass = n < 150 ? new Color32(56, 68, 82, 255) : n < 225 ? new Color32(104, 114, 120, 255) : new Color32(150, 136, 104, 255);
-                    void Window(float x0, float y0f, float x1, float y1f, Color32 g, bool cross)
-                    {
-                        int ax = bx + Mathf.RoundToInt(x0 * bay), bx1 = bx + Mathf.RoundToInt(x1 * bay), ay = fy + Mathf.RoundToInt(y0f * FloorPx), by = fy + Mathf.RoundToInt(y1f * FloorPx);
-                        Fill(px, ax - 1, ay - 1, bx1 + 1, by + 1, frame);
-                        Fill(px, ax, ay, bx1, by, g);
-                        panes.Add(Key(g));
-                        Fill(px, ax, by - 1, bx1, by, Shade(g, 0.55f));                          // the lintel's shadow on the pane
-                        if (cross) Fill(px, (ax + bx1) / 2, ay, (ax + bx1) / 2 + 1, by, frame);
-                    }
-                    void Box(float x0, float y0f, float x1, float y1f, Color32 c) =>
-                        Fill(px, bx + Mathf.RoundToInt(x0 * bay), fy + Mathf.RoundToInt(y0f * FloorPx), bx + Mathf.RoundToInt(x1 * bay), fy + Mathf.RoundToInt(y1f * FloorPx), c);
-
-                    if (panel)
-                    {
-                        Box(0f, 0f, 1f, 0.03f, Shade(wall, 0.86f));                              // the seam between floors
-                        Box(0f, 0f, 0.016f, 1f, Shade(wall, 0.86f));                             // and between panels
-                        if (f == 0 && b == 0) { Box(0.3f, 0f, 0.7f, 0.78f, door); Box(0.2f, 0.8f, 0.8f, 0.88f, Shade(wall, 0.7f)); }       // an entrance under its canopy
-                        else if (f > 0 && (b % 2 == 1))
-                        {
-                            Window(0.2f, 0.36f, 0.8f, 0.84f, glass, true);
-                            Box(0.1f, 0.04f, 0.9f, 0.4f, Shade(wall, n % 3 == 0 ? 0.8f : 1.08f));   // a balcony, glazed or painted as its owner liked
-                            Box(0.1f, 0.38f, 0.9f, 0.41f, Shade(wall, 0.6f));
-                        }
-                        else Window(0.24f, 0.3f, 0.76f, 0.8f, glass, true);
-                    }
-                    else if (k.Name == "office")
-                    {
-                        Color32 pane = Shade(officeGlass[variant], 0.85f + (n % 5) * 0.05f);
-                        panes.Add(Key(pane));
-                        Box(0f, 0f, 1f, 1f, pane);
-                        Box(0f, 0f, 1f, 0.1f, wall);                                             // the floor slab
-                        Box(0f, 0f, 0.03f, 1f, wall);                                            // a mullion
-                    }
-                    else if (k.Name == "modern_housing")
-                    {
-                        Color32 seam = Shade(wall, 0.88f), tinted = new Color32(74, 96, 112, 255);
-                        if (f == 0)
-                        {
-                            // shops in the podium: a glazed front under a dark band, a door in the first bay
-                            Color32 podium = Shade(wall, 0.62f);
-                            Box(0f, 0f, 1f, 1f, podium);
-                            if (b == 0) { Box(0.32f, 0f, 0.68f, 0.76f, door); Box(0.49f, 0f, 0.51f, 0.76f, Shade(door, 0.6f)); }
-                            else Window(0.06f, 0.05f, 0.94f, 0.74f, tinted, true);
-                        }
-                        else
-                        {
-                            Box(0f, 0f, 1f, 0.03f, seam);                                        // cassette cladding: a joint at every floor
-                            Box(0f, 0f, 0.012f, 1f, seam);                                       // and every half bay
-                            Box(0.5f, 0f, 0.512f, 1f, seam);
-                            if (b % 2 == 1)
-                            {
-                                // a glazed balcony the full width of the bay, the same on every floor
-                                Window(0.08f, 0.06f, 0.92f, 0.9f, Shade(tinted, 0.9f + (n % 4) * 0.06f), false);
-                                Box(0.08f, 0.06f, 0.92f, 0.34f, Shade(wall, 0.78f));              // its solid lower part
-                                Box(0.36f, 0.34f, 0.37f, 0.9f, frame);
-                                Box(0.64f, 0.34f, 0.65f, 0.9f, frame);
-                            }
-                            else Window(0.22f, 0.26f, 0.78f, 0.84f, glass, false);
-                        }
-                    }
-                    else if (k.Name == "shop")
-                    {
-                        if (f == 0) { Window(0.06f, 0.06f, 0.94f, 0.72f, new Color32(64, 80, 92, 255), true); Box(0.03f, 0.78f, 0.97f, 0.95f, Shade(wall, 0.72f)); }   // a shop front under a blank sign band
-                        else Window(0.2f, 0.25f, 0.8f, 0.75f, glass, true);
-                    }
-                    else if (k.Name == "public_soviet")
-                    {
-                        if (f == 0 && b == 0) { Box(0.25f, 0f, 0.75f, 0.8f, door); Box(0.49f, 0f, 0.51f, 0.8f, Shade(door, 0.6f)); Box(0.15f, 0.82f, 0.85f, 0.9f, Shade(wall, 0.75f)); }
-                        else Window(0.25f, 0.2f, 0.75f, 0.86f, glass, true);
-                        Box(0f, 0.96f, 1f, 1f, Shade(wall, 0.9f));                               // a string course
-                    }
-                    else if (k.Name == "stalin")
-                    {
-                        Color32 trim = Shade(wall, 1.14f), groove = Shade(wall, 0.84f);
-                        if (f == 0)
-                        {
-                            // a rusticated ground floor: grooves in the plaster, a door, and an arch into the yard
-                            Box(0f, 0f, 1f, 1f, Shade(wall, 0.92f));
-                            for (int g = 1; g < 6; g++) Box(0f, g / 6f, 1f, g / 6f + 0.03f, groove);
-                            if (b == 0) { Box(0.32f, 0f, 0.68f, 0.78f, door); Box(0.26f, 0.78f, 0.74f, 0.86f, trim); }
-                            else if (b == 2) { Box(0.16f, 0f, 0.84f, 0.74f, Shade(wall, 0.36f)); Box(0.24f, 0.74f, 0.76f, 0.84f, Shade(wall, 0.36f)); }
-                            else Window(0.3f, 0.26f, 0.7f, 0.8f, glass, true);
-                        }
-                        else
-                        {
-                            Window(0.3f, 0.2f, 0.7f, 0.8f, glass, true);
-                            Box(0.24f, 0.84f, 0.76f, 0.89f, trim);                               // a moulding over the window
-                            Box(0.26f, 0.13f, 0.74f, 0.17f, trim);                               // and a sill under it
-                            if (b % 2 == 0) { Box(0f, 0f, 0.05f, 1f, trim); Box(0.95f, 0f, 1f, 1f, trim); }      // pilasters
-                        }
-                        Box(0f, 0.95f, 1f, 1f, trim);                                            // a cornice at every floor
-                    }
-                    else if (k.Name == "industrial")
-                    {
-                        // corrugated sheet: a ridge every eighth of a bay
-                        for (int s = 1; s < 8; s += 2) Box(s / 8f, 0f, (s + 1) / 8f, 1f, Shade(wall, 0.92f));
-                        if (f == 0)
-                        {
-                            Box(0f, 0f, 1f, 0.07f, Shade(wall, 0.6f));                           // a concrete base
-                            if (b % 2 == 0)
-                            {
-                                Box(0.14f, 0f, 0.86f, 0.8f, Shade(wall, 0.52f));                 // a gate of two leaves
-                                Box(0.495f, 0f, 0.505f, 0.8f, Shade(wall, 0.36f));
-                                Box(0.12f, 0.8f, 0.88f, 0.84f, Shade(wall, 0.7f));
-                            }
-                        }
-                        else if (b % 2 == 1) Window(0.08f, 0.46f, 0.92f, 0.74f, glass, false);   // a strip of glazing under the eaves
-                        if (f == k.Floors - 1) Box(0f, 0.95f, 1f, 1f, Shade(wall, 0.7f));
-                    }
-                    else if (k.Name == "historic_south")
-                    {
-                        // fired brick in courses, few and small openings set deep
-                        for (int g = 0; g < 9; g++) Box(0f, g / 9f, 1f, g / 9f + 0.028f, Shade(wall, 0.88f));
-                        if (f == 0 && b == 0)
-                        {
-                            Box(0.3f, 0f, 0.7f, 0.82f, Shade(wall, 0.8f));                       // a portal niche round the door
-                            Box(0.38f, 0f, 0.62f, 0.7f, door);
-                        }
-                        else if (b % 2 == 1) Window(0.36f, 0.34f, 0.64f, 0.76f, new Color32(48, 52, 58, 255), false);
-                    }
-                    else if (k.Name == "religious_generic")
-                    {
-                        Color32 trim = Shade(wall, 0.86f);
-                        if (f == 0 && b == 0)
-                        {
-                            Box(0.24f, 0f, 0.76f, 0.9f, trim);                                   // a portal
-                            Box(0.34f, 0f, 0.66f, 0.76f, door);
-                            Box(0.495f, 0f, 0.505f, 0.76f, Shade(door, 0.6f));
-                        }
-                        else
-                        {
-                            // a tall narrow window that narrows towards its head
-                            Window(0.38f, 0.14f, 0.62f, 0.76f, glass, false);
-                            Window(0.42f, 0.76f, 0.58f, 0.86f, glass, false);
-                        }
-                        Box(0f, 0.96f, 1f, 1f, trim);
-                        if (f == 0) Box(0f, 0f, 1f, 0.08f, trim);
-                    }
-                    else if (k.Name == "private_house")
-                    {
-                        if (f == 0 && b == 0) Box(0.36f, 0f, 0.64f, 0.72f, door);
-                        else Window(0.3f, 0.3f, 0.7f, 0.76f, glass, true);
-                        if (f == 0) Box(0f, 0f, 1f, 0.1f, Shade(wall, 0.72f));                   // a painted base
-                    }
-                    else
-                    {
-                        if (f == 0 && b == 0) Box(0.34f, 0f, 0.66f, 0.76f, door);
-                        else Window(0.25f, 0.3f, 0.75f, 0.78f, glass, true);
-                    }
-                }
-            }
-        }
+        /// <summary>The palette's pixels, row 0 first: the swatches, then every kit's façade bands (GeoFacades.cs).</summary>
+        public static Color32[] Pixels() => Paint().Colour;
 
         /// <summary>The shared material: the saved asset when it exists, otherwise one made in memory (tests, a clean clone).</summary>
         public static Material Material()
@@ -659,7 +454,7 @@ namespace Ushqyr.EditorTools.Geo
             UnityEngine.Object.DestroyImmediate(tex);
             UnityEditor.AssetDatabase.ImportAsset(TexturePath);
             var importer = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(TexturePath);
-            importer.maxTextureSize = 8192;
+            importer.maxTextureSize = 16384;
             importer.npotScale = UnityEditor.TextureImporterNPOTScale.None;
             importer.filterMode = FilterMode.Trilinear;
             importer.anisoLevel = 8;

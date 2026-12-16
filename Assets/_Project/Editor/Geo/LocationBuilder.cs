@@ -80,6 +80,8 @@ namespace Ushqyr.EditorTools.Geo
         public readonly List<string> StreetIds = new(), BuildingIds = new();
         /// <summary>Buildings a landmark's model stands in place of (empty when the landmarks are not being built).</summary>
         public HashSet<string> ReplacedByLandmarks = new();
+        /// <summary>What the ground of each zone is drawn with (finest zone first), for what must look like the ground beside it. Empty when the terrain is not built.</summary>
+        public readonly List<(Geodatabase.SurfaceRaster surface, Material material)> GroundLooks = new();
         private readonly Dictionary<(int, int, int), GeoMeshBuilder> chunks = new();
 
         public float Limit => Options.RingLimit > 0 ? Mathf.Min(Options.RingLimit, Db.RingRadius) : Db.RingRadius;

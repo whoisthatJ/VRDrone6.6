@@ -2,17 +2,17 @@
 
 Written by `LocationAcceptance.Run` from the generated scene. Do not edit: build and measure again.
 
-- Geodatabase: `a7a432a2a1fc5dbcb68f73c8259a9c1e8fa6c9664dca76592990dd9ea982b85c`
+- Geodatabase: `a23e4a0ab41c1f3555d7ffdbead05dea7237d9ca6052d6e071fca3c69f098b41`
 - Generator version: 1
-- Generated: 2428004 triangles in 1563 objects
+- Generated: 2440647 triangles in 1584 objects
 
 | # | Test | Measured | Result |
 |---|---|---|---|
 | 2 | Area | Core 1.103 km² by its outline (at least 1.00 km² is required) | passes |
 | 3 | Streets: complete | 370 of 370 mapped streets and paths of the Core are in the scene; 1 tunnels are skipped, as the plan says | passes |
 | 4 | Streets: position | the generated surface lies under the map's centre-line at 100.0% of 4395 sampled points (95% within 1.5 m is required; here the tolerance is 0 m sideways, 0.3 m in height) | passes |
-| 5 | Streets: names | 76 of 76 named streets of the Core have a plate with the snapshot's Kazakh and Russian name; 874 of 874 map labels are exported | passes |
-| 6 | Buildings | 435 of 435 Core outlines (100.0%) are present with every corner within 1 m (98% is required); 190 (43.7%) have a height from data, the rest from neighbours or the default of their kind | passes |
+| 5 | Streets: names | 76 of 76 named streets of the Core have a plate with the snapshot's Kazakh and Russian name; 885 of 885 map labels are exported | passes |
+| 6 | Buildings | 436 of 436 Core outlines (100.0%) are present with every corner within 1 m (98% is required); 190 (43.6%) have a height from data, the rest from neighbours or the default of their kind | passes |
 | 7 | Overlay proof | `overlay.png` beside this file | passes |
 
 These are the proposed tests of LOCATIONS_PLAN.md §13; the customer has not agreed them yet. Tests 1 and 8–13 belong to later milestones.

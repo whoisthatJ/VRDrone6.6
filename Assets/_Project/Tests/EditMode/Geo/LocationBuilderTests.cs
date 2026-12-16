@@ -292,6 +292,37 @@ namespace Ushqyr.Tests.EditMode.Geo
         }
 
         [Test]
+        public void TheGroundKnowsWhereASheetOfWaterLies()
+        {
+            foreach (var s in new[] { db.SurfaceCore, db.SurfaceRing })
+            {
+                var sheeted = GeoGround.Sheeted(db, s);
+                bool At(float x, float z) => sheeted[Mathf.FloorToInt((float)((z - s.South) / s.Step)) * s.Width + Mathf.FloorToInt((float)((x - s.West) / s.Step))];
+                Assert.IsTrue(At(150f, -52f) || s == db.SurfaceCore && 150f > s.West + s.Width * s.Step, "the pond");
+                Assert.IsFalse(At(0f, 0f), "dry land");
+            }
+        }
+
+        [Test]
+        public void ASideSlopeIsDrawnLikeTheGroundItRunsInto()
+        {
+            var banks = report.Root.transform.Find("Streets").Cast<Transform>().Where(c => c.name.StartsWith("Banks")).SelectMany(c => c.GetComponentsInChildren<MeshRenderer>()).ToList();
+            Assert.IsNotEmpty(banks);
+            var ground = report.Root.transform.Find("Terrain").GetComponentsInChildren<MeshRenderer>().ToList();
+            foreach (var bank in banks)
+            {
+                var like = ground.Where(g => g.sharedMaterial == bank.sharedMaterial).ToList();
+                Assert.IsNotEmpty(like, bank.name + " is not drawn with a material of the ground");
+                // the same place of the ground's maps at the same place of the world
+                var g0 = like[0].GetComponent<MeshFilter>().sharedMesh;
+                var b0 = bank.GetComponent<MeshFilter>().sharedMesh;
+                Vector3 ga = g0.vertices[0], gb = g0.vertices.OrderByDescending(v => Mathf.Abs(v.x - ga.x)).First();
+                float ua = g0.uv[0].x, perMetre = (g0.uv[Array.IndexOf(g0.vertices, gb)].x - ua) / (gb.x - ga.x);
+                Assert.AreEqual(Mathf.Clamp01(ua + (b0.vertices[0].x - ga.x) * perMetre), b0.uv[0].x, 2e-3f, bank.name);
+            }
+        }
+
+        [Test]
         public void TreesStandWhereTheDataPutThem()
         {
             // the three mapped trees at (-150, -50), (-140, -50), (-130, -55)
@@ -310,7 +341,7 @@ namespace Ushqyr.Tests.EditMode.Geo
         {
             var pond = db.Waters.Single(w => w.Outer != null);
             Assert.AreEqual(db.Y(pond.Levels[0]), HitsOf("Water", 150f, -52f), 0.01f);
-            Assert.Greater(HitsOf("Water", 150f, -52f), Hits("Terrain", 150f, -52f)[0]);             // over its bed
+            Assert.Greater(HitsOf("Water", 150f, -52f), Hits("Terrain", 150f, -52f)[0] + Ushqyr.EditorTools.Geo.TerrainLayer.PondDepth - 0.05f);             // over its bed
             Assert.Greater(HitsOf("Water", -100f, -160.5f), float.MinValue);                         // the river
         }
 
@@ -415,8 +446,8 @@ namespace Ushqyr.Tests.EditMode.Geo
             foreach (var k in GeoPalette.Kits)
             {
                 Assert.AreEqual(row, k.Row0, k.Name + ": bands follow each other without a gap");
-                row += 3 * k.Floors * GeoPalette.FloorPx;
-                foreach (char v in "abc") Assert.AreNotEqual(GeoPalette.Uv("ground"), GeoPalette.Uv(k.Family + "_" + v), k.Name + " has no wall colour " + v);
+                row += k.Rows;
+                for (int v = 0; v < k.Variants; v++) Assert.IsTrue(GeoPalette.Has(k.Wall(v)), k.Name + " has no wall colour " + v);
             }
             Assert.LessOrEqual(row, GeoPalette.Height);
             foreach (string kit in new[] { "panel5", "panel9", "private_house", "public_soviet" }) Assert.AreEqual(kit, GeoPalette.KitOf(kit).Name);
@@ -447,7 +478,7 @@ namespace Ushqyr.Tests.EditMode.Geo
             foreach (var b in db.Buildings.Where(b => !b.HasParts))
             {
                 var kit = GeoPalette.KitOf(b.Kit);
-                float v0 = kit.Row0 / (float)GeoPalette.Height, v1 = (kit.Row0 + 3 * kit.Floors * GeoPalette.FloorPx) / (float)GeoPalette.Height;
+                float v0 = kit.Row0 / (float)GeoPalette.Height, v1 = (kit.Row0 + kit.Rows) / (float)GeoPalette.Height;
                 float swatches = GeoPalette.SwatchSlots * GeoPalette.SwatchPx / (float)GeoPalette.Height;
                 int walls = 0;
                 foreach (var mf in report.Root.transform.Find("Buildings").GetComponentsInChildren<MeshFilter>())
@@ -476,7 +507,7 @@ namespace Ushqyr.Tests.EditMode.Geo
             Assert.AreEqual(9f / kitOfSchool.FloorM * GeoPalette.FloorPx / GeoPalette.Height, head.y - foot.y, 1.5f / GeoPalette.Height);
             // a tower taller than its band is stretched, not cut
             var tall = GeoPalette.KitOf("panel5");
-            Assert.LessOrEqual(GeoPalette.WallUv(tall, 2, 0f, 60f, 60f).y, (tall.Row0 + 3 * tall.Floors * GeoPalette.FloorPx) / (float)GeoPalette.Height);
+            Assert.LessOrEqual(GeoPalette.WallUv(tall, 2, 0f, 60f, 60f).y, (tall.Row0 + tall.Rows) / (float)GeoPalette.Height);
             Assert.Greater(GeoPalette.WallUv(tall, 2, 0f, 60f, 60f).y, GeoPalette.WallUv(tall, 2, 0f, 30f, 60f).y);
         }
 

@@ -38,3 +38,11 @@ High (L5, split): 12906 frames; median 6.62 ms, 99th 10.55 ms, longest 56 55 43 
   all frames, ms: PlayerLoop 3.97, GC.Collect 0.01
   slowest 1%, ms: frame 15.71, PlayerLoop 9.74, GC.Collect 0.42
 ```
+
+### After the work on the visuals (16 December 2026)
+
+Faithful landmarks, façades after photographs, the mixed ground and the new sky. One flight in the editor's play mode, in an editor that had been open for many hours (the process held 2 GB), so compare with the rows above with care.
+
+| Preset | Picture | Frames a second | Slowest 1% | Triangles in view | Draw calls | Graphics memory | Process memory |
+|---|---|---|---|---|---|---|---|
+| High (visuals) | 1920×1080 | 146 | 70 | 1.32 M (most 1.95 M) | 739 (most 1247) | 507 MB | 2070 MB |

@@ -197,6 +197,9 @@ def build(raw, overture, cfg, overrides, proj, skipped, radius=None):
             height, source = _wall_height(levels, kit, cfg), 'overture_floors'
         c = poly.centroid
         min_h = number(tags.get('min_height'), 0, 900) or 0.0
+        low = number(tags.get('building:min_level'), 0, 120)
+        if b.get('part') and not min_h and low:
+            min_h = min(_wall_height(low, kit, cfg), max(0.0, (height or 0.0) - 1.0))      # a bridge between towers, a top storey
         roof = roof_of(tags, kit, cfg)
         if tags.get('roof:shape') == 'dome':
             if b.get('part'):

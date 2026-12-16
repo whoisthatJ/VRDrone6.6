@@ -1,0 +1,13 @@
+# Mashkhur Zhusup mosque. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Мәшһүр Жүсіп мешіті", ru: "Мечеть имени Машхура Жусупа", en: "Mashkhur Zhusup mosque"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 63.0
+replaces: ["osm:w1538000759", "osm:w1538000751", "osm:w1538000755", "osm:w1538000756", "osm:w1538000757", "osm:w1538000758", "osm:w1538000760", "osm:w1538000761", "osm:w1538000762", "osm:w1538000763", "osm:w1538000765", "osm:w1538000766", "osm:w1538000767", "osm:w1538000768", "osm:w1538000769", "osm:w1538000770", "osm:w1538000771", "osm:w1538000772", "osm:w1538000775", "osm:w1538000776", "osm:w1538436729", "osm:w1538436730", "osm:w1538436731", "osm:w1538436732", "osm:w1543056590", "osm:w1544257741"]
+anchor: {lat: 52.2864371, lon: 76.9621516, heading: 63.9}
+dimensions:
+  - {what: "minarets", metres: 63, source: "OpenStreetMap w1538000756"}
+  - {what: "dome, across at its foot", metres: 28, source: "measured on photograph 000; OpenStreetMap w1538000755: 26.6"}
+  - {what: "top of the dome", metres: 48.5, source: "measured on photograph 000 against the minarets"}

@@ -1,0 +1,13 @@
+# Nur Gasyr mosque. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "«Нұр Ғасыр» мешіті", ru: "Мечеть «Нур Гасыр»", en: "Nur Gasyr mosque"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 63.0
+replaces: ["osm:w1450644503", "osm:w136989367", "osm:w550838408", "osm:w549303469", "osm:w549303472", "osm:w549303475", "osm:w549303479", "osm:w1450644014", "osm:w1450644015"]
+anchor: {lat: 50.2817372, lon: 57.1890229, heading: 40.8}
+dimensions:
+  - {what: "minarets", metres: 63, source: "OpenStreetMap w549303469"}
+  - {what: "walls", metres: 30, source: "OpenStreetMap w136989367"}
+  - {what: "dome, across", metres: 15.2, source: "OpenStreetMap w550838408"}

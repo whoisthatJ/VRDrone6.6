@@ -1,0 +1,14 @@
+# Kok-Tobe TV tower. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Көктөбе телемұнарасы", ru: "Телебашня Кок-Тобе", en: "Kok-Tobe TV tower"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 371.5
+replaces: ["osm:w539144120", "osm:w1369180473", "osm:w1369180474", "osm:w1369180475", "osm:w1369180476", "osm:w1369180477", "osm:w1369180478", "osm:w1369180479", "osm:w1369180480", "osm:w1369180481", "osm:w1369180482", "osm:w1369180483", "osm:w1369180484", "osm:w1369180485", "osm:w1369180486", "osm:w1369180487", "osm:w1369180488", "osm:w1369180489", "osm:w1369180490", "osm:w1462264276", "osm:w1462264277", "osm:w1462264278", "osm:w1462264279"]
+anchor: {lat: 43.2287037, lon: 76.9763132, heading: 0.0}
+dimensions:
+  - {what: "height with the mast", metres: 371.5, source: "Wikipedia, Alma-Ata Tower; OpenStreetMap w1369180490"}
+  - {what: "balconies", metres: 181, source: "levels written on drawing 104 (39.1, 44.0, 126.6, 161.3, 173.5, 178.2, 181.1, 214.7, 230.7, 253.0 and 286.8 m)"}
+  - {what: "lower cabin, across", metres: 26.4, source: "OpenStreetMap w1369180478"}
+  - {what: "upper cabin, across", metres: 20.6, source: "OpenStreetMap w1369180484"}

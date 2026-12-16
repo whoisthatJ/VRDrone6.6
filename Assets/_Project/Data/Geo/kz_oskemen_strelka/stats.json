@@ -1,7 +1,7 @@
 {
  "buildings": {
   "height_source": {
-   "default": 5158,
+   "default": 5159,
    "neighbours": 347,
    "osm_height": 17,
    "osm_levels": 450,
@@ -10,7 +10,7 @@
    "overture_height": 0
   },
   "height_source_in_core": {
-   "default": 92,
+   "default": 93,
    "neighbours": 1,
    "osm_height": 0,
    "osm_levels": 42,
@@ -19,7 +19,7 @@
    "overture_height": 0
   },
   "kits": {
-   "generic": 1116,
+   "generic": 1117,
    "industrial": 123,
    "office": 3,
    "panel5": 287,
@@ -34,7 +34,7 @@
    "city_mosque_with_the_blue_dome",
    "zhastar_park_with_the_ethnographic_village"
   ],
-  "osm": 3482,
+  "osm": 3483,
   "overture_added": 2490,
   "overture_dropped": {
    "in_osm": 5332,
@@ -45,8 +45,8 @@
  },
  "counts": {
   "areas": 538,
-  "buildings": 5972,
-  "buildings_in_core": 135,
+  "buildings": 5973,
+  "buildings_in_core": 136,
   "graph_edges": 7134,
   "graph_nodes": 5084,
   "labels": 565,
@@ -212,7 +212,7 @@
   ],
   "built_share": 0.097,
   "fallback_share": 0.0009,
-  "open_share": 0.6339,
+  "open_share": 0.6338,
   "relief_share": 0.4872,
   "roads_over_15_pct": 19,
   "roofs_removed_mean_m": 0.84,
@@ -234,7 +234,6 @@
   "sea": 0
  },
  "water_outlines_not_read": [
-  "osm:r17938614",
   "osm:r2927893"
  ]
 }

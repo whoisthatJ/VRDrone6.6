@@ -10,7 +10,7 @@ from shapely.ops import unary_union
 
 from . import buildings, config, export, features, fetch, landmarks, lock, nature, osmread, overrides, rasters, streets, terrain, trees, waterbodies
 
-READER_VERSION = 3
+READER_VERSION = 4
 BANK_M = 6.0         # ground kept beside a mapped street, path or building where the land cover says water
 
 

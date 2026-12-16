@@ -1,0 +1,14 @@
+# KazMunayGas building with the arch. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "«ҚазМұнайГаз» ғимараты және арка", ru: "Здание «КазМунайГаз» с аркой", en: "KazMunayGas building with the arch"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 72.0
+replaces: ["osm:r3466340", "osm:r3490440", "osm:r3490441", "osm:r3490442", "osm:r3490443", "osm:r3490444", "osm:r3490445", "osm:r3490446", "osm:r3490447", "osm:r3490448", "osm:r3490449", "osm:r3490450", "osm:r3492433", "osm:r3492434"]
+anchor: {lat: 51.1311359, lon: 71.4121608, heading: 104.4}
+dimensions:
+  - {what: "storeys of the towers", metres: 17, source: "OpenStreetMap r3490440"}
+  - {what: "storeys of the wings", metres: 7, source: "OpenStreetMap r3492433"}
+  - {what: "storeys over the arch", metres: 13, source: "OpenStreetMap r3490449"}
+  - {what: "top of the arch", metres: 27, source: "measured on photograph 097 against the towers"}

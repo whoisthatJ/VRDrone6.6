@@ -24,6 +24,11 @@ Shader "Ushqyr/Geo City"
         _MetallicGlossMap("Metallic", 2D) = "white" {}
 
         [NoScaleOffset] _GeoMask("Geo surface kind of each palette row", 2D) = "black" {}
+        _GeoGround("Geo ground: 1 on terrain, metres a cell, pictures a metre", Vector) = (0,1,0,0)
+        [NoScaleOffset] _GeoWeightA("Geo ground: grass, dirt, paving, asphalt", 2D) = "black" {}
+        [NoScaleOffset] _GeoWeightB("Geo ground: gravel, granite, sandstone, plain", 2D) = "black" {}
+        [NoScaleOffset] _GeoGreen("Geo ground: colour of the green kinds", 2D) = "grey" {}
+        [NoScaleOffset] _GeoBare("Geo ground: colour of the others", 2D) = "grey" {}
         [NoScaleOffset] _GeoFacadeNormal("Geo facade relief (RG) and glass (B)", 2D) = "grey" {}
         [NoScaleOffset] _GeoDetail("Geo detail layers", 2DArray) = "" {}
         [NoScaleOffset] _GeoDetailNormal("Geo detail relief layers", 2DArray) = "" {}

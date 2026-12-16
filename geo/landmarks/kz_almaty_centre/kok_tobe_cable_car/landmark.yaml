@@ -1,0 +1,12 @@
+# Kok-Tobe cable car. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Көктөбе аспалы жолы", ru: "Канатная дорога на Кок-Тобе", en: "Kok-Tobe cable car"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 17.0
+replaces: ["osm:w51155893"]
+anchor: {lat: 43.2423434, lon: 76.9589853, heading: 0.0}
+dimensions:
+  - {what: "outline", metres: 30, source: "OpenStreetMap w51155893"}
+  - {what: "height", metres: 17, source: "four storeys of glass on photograph 185"}

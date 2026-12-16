@@ -1,0 +1,13 @@
+# Nur-Astana mosque. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Нұр-Астана мешіті", ru: "Мечеть Нур-Астана", en: "Nur-Astana mosque"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 63.0
+replaces: []
+anchor: {lat: 51.1252386, lon: 71.4146051, heading: 56.0}
+dimensions:
+  - {what: "minarets", metres: 63, source: "en.wikipedia: Nur Astana Mosque"}
+  - {what: "top of the dome", metres: 40, source: "en.wikipedia: Nur Astana Mosque"}
+  - {what: "between the two near minarets", metres: 28, source: "measured on photograph 012 against the minarets"}

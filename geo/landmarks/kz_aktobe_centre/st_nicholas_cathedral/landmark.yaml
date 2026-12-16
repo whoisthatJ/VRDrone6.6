@@ -1,0 +1,13 @@
+# St Nicholas Cathedral. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Қасиетті Николай шіркеуі", ru: "Свято-Никольский собор", en: "St Nicholas Cathedral"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 35.0
+replaces: ["osm:w1451577783", "osm:w111575246", "osm:w1451577784", "osm:w1451577785", "osm:w1451577786", "osm:w1451577787", "osm:w1451577788", "osm:w1451577789", "osm:w1451577790", "osm:w550061301", "osm:w550061302", "osm:w550061303", "osm:w550061304", "osm:w550061305", "osm:w550061306", "osm:w550061307", "osm:w550061308", "osm:w550061309", "osm:w550061310"]
+anchor: {lat: 50.2870026, lon: 57.1923721, heading: 277.0}
+dimensions:
+  - {what: "walls", metres: 15, source: "OpenStreetMap w111575246"}
+  - {what: "gables", metres: 17, source: "OpenStreetMap w1451577786"}
+  - {what: "top of the bell tower", metres: 35, source: "OpenStreetMap w550061307"}

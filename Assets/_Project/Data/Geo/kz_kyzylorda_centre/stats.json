@@ -43,12 +43,12 @@
   }
  },
  "counts": {
-  "areas": 125,
+  "areas": 126,
   "buildings": 16576,
   "buildings_in_core": 751,
   "graph_edges": 4341,
   "graph_nodes": 3155,
-  "labels": 406,
+  "labels": 407,
   "lines": 148,
   "points": 2602,
   "roads": 1677,

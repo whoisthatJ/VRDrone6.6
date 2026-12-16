@@ -1,0 +1,14 @@
+# Central State Museum. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Орталық мемлекеттік музей", ru: "Центральный государственный музей", en: "Central State Museum"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 23.0
+replaces: ["osm:w444574821", "osm:w1368115110", "osm:w1368115111", "osm:w1368115112", "osm:w1368115113", "osm:w1368115114", "osm:w1368115115", "osm:w1368115116", "osm:w1368115117", "osm:w1368115118"]
+anchor: {lat: 43.2358788, lon: 76.9507356, heading: 264.6}
+dimensions:
+  - {what: "length", metres: 119, source: "OpenStreetMap w444574821"}
+  - {what: "width", metres: 47, source: "OpenStreetMap w444574821"}
+  - {what: "turrets", metres: 8, source: "OpenStreetMap w1368115111-8"}
+  - {what: "walls", metres: 16, source: "estimated on photograph 069 from the doors"}

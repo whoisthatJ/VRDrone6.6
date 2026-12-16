@@ -1,0 +1,12 @@
+# Shanyrak ensemble, Unity and Accord boulevard. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "«Шаңырақ» ансамблі, Бірлік және келісім бульвары", ru: "Ансамбль «Шанырак», бульвар Единства и согласия", en: "Shanyrak ensemble, Unity and Accord boulevard"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 20.0
+replaces: ["osm:w358567097"]
+anchor: {lat: 50.2842238, lon: 57.1915133, heading: 3.6}
+dimensions:
+  - {what: "span", metres: 40, source: "OpenStreetMap w358567097"}
+  - {what: "height", metres: 20, source: "measured on photographs 010 and 019 against the span"}

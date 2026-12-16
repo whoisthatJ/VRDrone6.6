@@ -1,0 +1,13 @@
+# Rabia Sultan Begim mausoleum. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Рабия Сұлтан Бегім кесенесі", ru: "Мавзолей Рабии Султан Бегим", en: "Rabia Sultan Begim mausoleum"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 19.0
+replaces: ["osm:w1375037256", "osm:w1375037257"]
+anchor: {lat: 43.2969918, lon: 68.2718823, heading: 0.0}
+dimensions:
+  - {what: "across", metres: 14, source: "OpenStreetMap w1375037256"}
+  - {what: "walls", metres: 8.5, source: "measured on photographs 024 and 007 against the width"}
+  - {what: "top of the dome", metres: 19, source: "measured on photograph 024"}

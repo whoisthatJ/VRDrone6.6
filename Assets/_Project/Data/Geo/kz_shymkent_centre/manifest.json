@@ -2859,18 +2859,18 @@
    -16
   ]
  ],
- "content_hash": "a7a432a2a1fc5dbcb68f73c8259a9c1e8fa6c9664dca76592990dd9ea982b85c",
+ "content_hash": "a23e4a0ab41c1f3555d7ffdbead05dea7237d9ca6052d6e071fca3c69f098b41",
  "counts": {
-  "areas": 322,
-  "buildings": 16860,
-  "buildings_in_core": 402,
+  "areas": 326,
+  "buildings": 16883,
+  "buildings_in_core": 403,
   "graph_edges": 8518,
   "graph_nodes": 6286,
-  "labels": 874,
+  "labels": 885,
   "lines": 163,
   "points": 4415,
   "roads": 3566,
-  "trees": 11737,
+  "trees": 11731,
   "water": 53
  },
  "generator": "grgeo 0.1",
@@ -3039,7 +3039,9 @@
   "rock",
   "snow",
   "sand",
-  "park"
+  "park",
+  "scree",
+  "cliff"
  ],
  "zones": {
   "core": [

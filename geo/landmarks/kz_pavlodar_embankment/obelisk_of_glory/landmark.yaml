@@ -1,0 +1,12 @@
+# Obelisk of Glory. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Даңқ обелискісі", ru: "Обелиск Славы", en: "Obelisk of Glory"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 28.0
+replaces: ["overture:03514da1-86ca-4a61-bc42-419ddb4b79b3"]
+anchor: {lat: 52.2857475, lon: 76.9450722, heading: 264.0}
+dimensions:
+  - {what: "height", metres: 28, source: "an estimate from photograph 009 against the people beside it, about 4 m either way"}
+  - {what: "platform", metres: 14, source: "Overture Maps 03514da1: 14 x 7.5 m"}

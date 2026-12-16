@@ -59,7 +59,9 @@ namespace Ushqyr.Tests.EditMode.Geo
         public void APlaceOfWorshipGetsADomeAndATowerAndStaysInsideItsOutline()
         {
             var flat = Built(School, "flat", 0f, out float top, out _);
-            Assert.AreEqual(top, flat.Max(v => v.y), 0.01f);
+            // the roof itself is at the top of the walls; only a parapet, stair heads and vents stand on it
+            Assert.IsTrue(flat.Any(v => Mathf.Abs(v.y - top) < 0.01f));
+            Assert.LessOrEqual(flat.Max(v => v.y), top + 3.01f);
             var tomb = Built(School, "dome", 0f, out top, out _);
             var dome = Built(School, "dome_tower", 0f, out top, out var school);
             Assert.Greater(tomb.Max(v => v.y), top + 2f, "no dome");

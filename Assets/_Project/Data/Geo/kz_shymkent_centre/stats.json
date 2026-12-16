@@ -1,16 +1,16 @@
 {
  "buildings": {
   "height_source": {
-   "default": 12897,
-   "neighbours": 2865,
+   "default": 12905,
+   "neighbours": 2868,
    "osm_height": 17,
-   "osm_levels": 1081,
+   "osm_levels": 1093,
    "override": 0,
    "overture_floors": 0,
    "overture_height": 0
   },
   "height_source_in_core": {
-   "default": 172,
+   "default": 173,
    "neighbours": 60,
    "osm_height": 0,
    "osm_levels": 170,
@@ -19,21 +19,21 @@
    "overture_height": 0
   },
   "kits": {
-   "generic": 3637,
+   "generic": 3643,
    "historic_south": 2,
-   "industrial": 33,
+   "industrial": 34,
    "office": 7,
-   "panel5": 364,
+   "panel5": 365,
    "panel9": 33,
    "private_house": 12668,
-   "public_soviet": 50,
-   "religious_generic": 8,
-   "shop": 58
+   "public_soviet": 63,
+   "religious_generic": 9,
+   "shop": 59
   },
   "landmarks": [
    "ordabasy_square_and_monument"
   ],
-  "osm": 13366,
+  "osm": 13389,
   "overture_added": 3494,
   "overture_dropped": {
    "in_osm": 18316,
@@ -43,16 +43,16 @@
   }
  },
  "counts": {
-  "areas": 322,
-  "buildings": 16860,
-  "buildings_in_core": 402,
+  "areas": 326,
+  "buildings": 16883,
+  "buildings_in_core": 403,
   "graph_edges": 8518,
   "graph_nodes": 6286,
-  "labels": 874,
+  "labels": 885,
   "lines": 163,
   "points": 4415,
   "roads": 3566,
-  "trees": 11737,
+  "trees": 11731,
   "water": 53
  },
  "landmark_problems": [],
@@ -77,6 +77,10 @@
   }
  },
  "skipped": [
+  {
+   "id": "osm:r1603643.1",
+   "reason": "a hole lies outside the outline; the hole is ignored"
+  },
   {
    "id": "osm:r2658965.1",
    "reason": "a hole crosses the outline; the hole is ignored"
@@ -199,7 +203,7 @@
    {
     "id": "osm:w1451116285",
     "raised_m": 4.73,
-    "ramp_m": 118.2,
+    "ramp_m": 118.3,
     "ways": 2
    },
    {
@@ -269,17 +273,17 @@
     "ways": 1
    }
   ],
-  "built_share": 0.2179,
+  "built_share": 0.2194,
   "fallback_share": 0.0377,
-  "open_share": 0.3333,
-  "relief_share": 0.711,
-  "roads_over_15_pct": 14,
-  "roofs_removed_mean_m": 0.85,
+  "open_share": 0.3301,
+  "relief_share": 0.7106,
+  "roads_over_15_pct": 13,
+  "roofs_removed_mean_m": 0.86,
   "steepest_path_pct": 45.2,
   "steepest_road_pct": 36.6
  },
  "trees": {
-  "canopy": 10909,
+  "canopy": 10903,
   "canopy_share_over_min": 0.1134,
   "look": 0,
   "map": 582,
@@ -288,30 +292,9 @@
  "water_from_landcover": {
   "added": 0,
   "area_m2": 0.0,
+  "bluffs_m2": 0.0,
   "lines_cut": 0,
   "sea": 0
  },
- "water_outlines_not_read": [
-  "osm:r1603645",
-  "osm:r1603646",
-  "osm:r1603647",
-  "osm:r1603648",
-  "osm:r1603649",
-  "osm:r1603650",
-  "osm:r1603651",
-  "osm:r1603652",
-  "osm:r1603654",
-  "osm:r1603655",
-  "osm:r1804637",
-  "osm:r1804641",
-  "osm:r19300127",
-  "osm:r19300131",
-  "osm:r19300132",
-  "osm:r19306988",
-  "osm:r19306989",
-  "osm:r19309564",
-  "osm:r19309719",
-  "osm:r19778706",
-  "osm:r5470570"
- ]
+ "water_outlines_not_read": []
 }

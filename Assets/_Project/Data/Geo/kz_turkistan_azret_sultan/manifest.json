@@ -2967,7 +2967,7 @@
    3
   ]
  ],
- "content_hash": "f9894ddec3ba1d7e3e799d13a3887e21c76e65417d1d8593291f476ef250e655",
+ "content_hash": "6039a093a643fdf695ef2d5ee0bba20394dfe820d2d053ff526ed7ecf5d2cf85",
  "counts": {
   "areas": 385,
   "buildings": 10121,
@@ -3147,7 +3147,9 @@
   "rock",
   "snow",
   "sand",
-  "park"
+  "park",
+  "scree",
+  "cliff"
  ],
  "zones": {
   "core": [

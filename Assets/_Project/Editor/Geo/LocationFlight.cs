@@ -83,24 +83,21 @@ namespace Ushqyr.EditorTools.Geo
             var ctx = new Ushqyr.EditorTools.Art.ArtContext { Scene = parent.gameObject.scene, Env = name, Environment = parent, Dressing = parent, Sun = sun };
             Ushqyr.EditorTools.Art.ArtPass.ApplyLook(ctx, new Ushqyr.EditorTools.Art.SceneLook
             {
-                Hdri = "hilly_terrain_01_puresky",
-                SkyExposure = 0.8f,
-                AmbientIntensity = 1.15f,
-                SunIntensity = 2.3f,
-                SunTint = new Color(1f, 0.97f, 0.93f),
+                Hdri = "geo_summer_day",
+                SkyExposure = 1f,
+                AmbientIntensity = 1.1f,
+                SunIntensity = 1.9f,
+                SunTint = new Color(1f, 0.97f, 0.92f),
                 ShadowStrength = 0.85f,
                 // the Ring's edge, 2.5 km away, keeps most of its colour; the skyline 10 km away is haze. Mountain air is clearer: peaks show at 15 km
                 FogDensity = IsNature(name) ? 0.00007f : 0.00016f,
                 FogBrightness = 0.9f,
                 PostExposure = 0f,
                 Contrast = 12f,
-                Saturation = -8f,
+                Saturation = -4f,
                 BloomIntensity = 0.25f,
                 Vignette = 0f,
             });
-            // that sky's own sun is 11 degrees up, an evening; a city is looked at under a day's sun, from the same side
-            float side = sun.transform.eulerAngles.y;
-            sun.transform.rotation = Quaternion.Euler(46f, side, 0f);
             sun.shadowBias = 0.3f;               // the city is seen from far away: the shadow map's texels are metres wide
             sun.shadowNormalBias = 0.8f;
         }

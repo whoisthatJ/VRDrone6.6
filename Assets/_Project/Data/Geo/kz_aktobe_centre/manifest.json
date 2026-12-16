@@ -2651,14 +2651,14 @@
    3
   ]
  ],
- "content_hash": "aeda808d94007f42fa6cd8ec2ca46692ca5b51d9f4769ca646c76c1190c1dc94",
+ "content_hash": "b3c90fd0316dc7d94856b496e4107ffcb3f10b8ea9ae7dd215b61fddc61d7d8f",
  "counts": {
-  "areas": 1453,
+  "areas": 1456,
   "buildings": 17514,
   "buildings_in_core": 274,
   "graph_edges": 11117,
   "graph_nodes": 7747,
-  "labels": 1143,
+  "labels": 1145,
   "lines": 772,
   "points": 3545,
   "roads": 4445,
@@ -2831,7 +2831,9 @@
   "rock",
   "snow",
   "sand",
-  "park"
+  "park",
+  "scree",
+  "cliff"
  ],
  "zones": {
   "core": [

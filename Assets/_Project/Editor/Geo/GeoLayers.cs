@@ -9,6 +9,7 @@ namespace Ushqyr.EditorTools.Geo
     public sealed class TerrainLayer : ILayerGenerator
     {
         public const float CoreLift = 0.02f;      // the Core mesh lies this much over the data, so nothing coarser shows through
+        public const float PondDepth = 0.5f;      // the ground inside a water outline lies at least this far under the water
         public const float ChunkSkirt = 1.5f;     // the wall under a Ring chunk's edge, where a neighbour of another step may not meet it
         public const float Sunk = 0.75f;          // a coarser zone lies this far under the finer zone that covers it
         public LocationLayers Layer => LocationLayers.Terrain;
@@ -21,12 +22,30 @@ namespace Ushqyr.EditorTools.Geo
             ulong hash = 1469598103934665603UL;
 
             int coarsened = 0, standIns = 0;
+            var ponds = db.Waters.Where(w => w.Outer != null && w.Outer.Length >= 3).Select(w => (water: w, level: db.Y(w.Levels[0]), min: new Vector2(w.Outer.Min(p => p.x), w.Outer.Min(p => p.y)), max: new Vector2(w.Outer.Max(p => p.x), w.Outer.Max(p => p.y)))).ToArray();
+
+            // The elevation data know nothing of a small pond: its bed would lie in the very plane of the water, or above it on a slope.
+            // A coarse mesh would miss the shore by half a step, so there the hollow reaches that much further out.
+            float Hollowed(float x, float z, float y, float at)
+            {
+                foreach (var (water, level, min, max) in ponds)
+                {
+                    float reach = at >= 4f ? at * 0.7f : 0f;
+                    if (y <= level - PondDepth || x < min.x - reach || z < min.y - reach || x > max.x + reach || z > max.y + reach) continue;
+                    bool In(Vector2 p) => GeoPolygon.Contains(water.Outer, p) && !(water.Holes ?? Array.Empty<Vector2[]>()).Any(hole => GeoPolygon.Contains(hole, p));
+                    bool wet = In(new Vector2(x, z));
+                    for (int k = 0; k < 8 && !wet && reach > 0f; k++) wet = In(new Vector2(x + Mathf.Cos(k * Mathf.PI / 4f) * reach, z + Mathf.Sin(k * Mathf.PI / 4f) * reach));
+                    if (wet) y = level - PondDepth;
+                }
+                return y;
+            }
             void Zone(string name, Geodatabase.HeightRaster h, Geodatabase.SurfaceRaster s, float zoneStep, Rect area, Rect? hole, float lift,
                       Geodatabase.HeightRaster finer = null, Rect finerRect = default, float tolerance = 0f, float farBeyond = 0f)
             {
                 float step = zoneStep;
                 if (h == null) return;
-                Material material = s != null ? GeoCityLook.Terrain(SurfaceTexture(db, s, name), SurfaceKinds(db, s, name), "M_Terrain_" + name) : GeoPalette.Material();
+                Material material = s != null ? GeoCityLook.Terrain(GeoGround.From(db, s, ClassColour), name) : GeoPalette.Material();
+                if (s != null && name != "Far") ctx.GroundLooks.Add((s, material));
                 Vector2 flat = GeoPalette.Uv("ground");
                 float chunk = Mathf.Max(ctx.Options.ChunkSize, step * 50f);
                 for (float z0 = area.yMin; z0 < area.yMax - 0.01f; z0 += chunk)
@@ -55,6 +74,7 @@ namespace Ushqyr.EditorTools.Geo
                                     // under a finer zone this mesh follows that zone's own heights, sunk out of sight
                                     bool under = finer != null && x > finerRect.xMin && x < finerRect.xMax && z > finerRect.yMin && z < finerRect.yMax;
                                     float y = under ? db.Y(finer.Sample(x, z)) - Sunk : db.Y(h.Sample(x, z)) + lift;
+                                    if (!under && name != "Far") y = Hollowed(x, z, y, at);
                                     if (i > 0 && i < nx && j > 0 && j < nz) y -= sink;
                                     b.Vertex(new Vector3(x, y, z), Vector3.up, uv);
                                 }
@@ -223,47 +243,7 @@ namespace Ushqyr.EditorTools.Geo
         }
 
         /// <summary>Scree is ground only: it has no swatch in the palette that the meshes share.</summary>
-        private static Color32 ClassColour(string entry) => entry == "scree" ? new Color32(142, 139, 133, 255) : entry == "cliff" ? GeoPalette.Colour("rock_granite") : GeoPalette.Colour(entry);
-
-        /// <summary>The surface classes as colours: one pixel per raster cell, the south row first.</summary>
-        public static Texture2D SurfaceTexture(Geodatabase db, Geodatabase.SurfaceRaster s, string name)
-        {
-            var colours = db.SurfaceClasses.Select(c => ClassColour(db.LookOf(c))).ToArray();
-            var px = new Color32[s.Width * s.Height];
-            for (int row = 0; row < s.Height; row++)
-            {
-                int o = (s.Height - 1 - row) * s.Width, src = row * s.Width;
-                for (int col = 0; col < s.Width; col++)
-                {
-                    byte c = s.Data[src + col];
-                    px[o + col] = c < colours.Length ? colours[c] : colours[0];
-                }
-            }
-            var tex = new Texture2D(s.Width, s.Height, TextureFormat.RGBA32, true) { name = "Surface_" + name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, anisoLevel = 4 };
-            tex.SetPixels32(px);
-            tex.Apply(true);
-            return tex;
-        }
-
-        /// <summary>The kind of surface of every cell of a surface raster, for the city shader: the same cells as <see cref="SurfaceTexture"/>.</summary>
-        public static Texture2D SurfaceKinds(Geodatabase db, Geodatabase.SurfaceRaster s, string name)
-        {
-            var kinds = db.SurfaceClasses.Select(c => (byte)GeoCityLook.LayerOf(db.LookOf(c))).ToArray();
-            var px = new byte[s.Width * s.Height];
-            for (int row = 0; row < s.Height; row++)
-            {
-                int o = (s.Height - 1 - row) * s.Width, src = row * s.Width;
-                for (int col = 0; col < s.Width; col++)
-                {
-                    byte c = s.Data[src + col];
-                    px[o + col] = c < kinds.Length ? kinds[c] : kinds[0];
-                }
-            }
-            var tex = new Texture2D(s.Width, s.Height, TextureFormat.R8, false, true) { name = "SurfaceKinds_" + name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
-            tex.SetPixelData(px, 0);
-            tex.Apply(false);
-            return tex;
-        }
+        internal static Color32 ClassColour(string entry) => entry == "scree" ? new Color32(142, 139, 133, 255) : entry == "cliff" ? GeoPalette.Colour("rock_granite") : GeoPalette.Colour(entry);
     }
 
     /// <summary>Water bodies at their levels: outlines as flat sheets, rivers as ribbons that follow the levels downstream.</summary>
@@ -353,6 +333,7 @@ namespace Ushqyr.EditorTools.Geo
         {
             Vector2 road = GeoPalette.Uv("carriageway"), walk = GeoPalette.Uv("footway"), paved = GeoPalette.Uv("paved"), concrete = GeoPalette.Uv("concrete");
             string onGround = "0";
+            var banks = new List<(Vector3 a, Vector3 b, Vector3 c, Vector3 d)>();
             foreach (bool bridges in new[] { false, true })
             {
             foreach (var r in ctx.Db.Roads.OrderBy(r => r.Id, StringComparer.Ordinal))
@@ -376,7 +357,7 @@ namespace Ushqyr.EditorTools.Geo
                 else
                 {
                     Ribbon(b, centre, r.Width, 0f, uv);
-                    Batter(ctx, b, centre, r.Width, GeoPalette.Uv("ground"));
+                    Batter(ctx, banks, centre, r.Width);
                 }
             }
             // a street lying on the ground throws no shadow; a bridge does
@@ -388,7 +369,7 @@ namespace Ushqyr.EditorTools.Geo
                 ctx.Flush("Bridges", report, GeoPalette.Material(), ctx.Options.Colliders);
                 ctx.Root = root;
             }
-            else { ctx.Flush("Streets", report, GeoPalette.Material(), ctx.Options.Colliders, 0f, false); onGround = report.MeshHash; }
+            else { ctx.Flush("Streets", report, GeoPalette.Material(), ctx.Options.Colliders, 0f, false); onGround = report.MeshHash; onGround = Banks(ctx, report, banks, onGround); }
             }
             string streets = (Convert.ToUInt64(onGround, 16) ^ (Convert.ToUInt64(report.MeshHash, 16) * 131UL)).ToString("x16");
             Detail(ctx, report);
@@ -574,7 +555,7 @@ namespace Ushqyr.EditorTools.Geo
         /// Side slopes where a street stands over the ground beside it (an embankment): the ground mesh is coarser than
         /// a street is wide, so without them the street's edge would hang in the air.
         /// </summary>
-        private static void Batter(BuildContext ctx, GeoMeshBuilder b, Vector3[] centre, float width, Vector2 uv)
+        private static void Batter(BuildContext ctx, List<(Vector3, Vector3, Vector3, Vector3)> banks, Vector3[] centre, float width)
         {
             Edges(centre, width, out var left, out var right);
             int n = centre.Length;
@@ -592,9 +573,57 @@ namespace Ushqyr.EditorTools.Geo
             for (int i = 0; i < n - 1; i++)
             {
                 if (!need[i] && !need[i + 1]) continue;
-                b.Quad(outL[i], outL[i + 1], left[i + 1], left[i], uv);
-                b.Quad(right[i], right[i + 1], outR[i + 1], outR[i], uv);
+                banks.Add((outL[i], outL[i + 1], left[i + 1], left[i]));
+                banks.Add((right[i], right[i + 1], outR[i + 1], outR[i]));
             }
+        }
+
+        /// <summary>
+        /// The side slopes as meshes. They are drawn with the ground's own material, from the same maps: where a slope
+        /// runs into the ground mesh the two look alike, so the jagged line in which their triangles cross is not seen.
+        /// </summary>
+        private static string Banks(BuildContext ctx, LayerReport report, List<(Vector3 a, Vector3 b, Vector3 c, Vector3 d)> banks, string hash)
+        {
+            Transform root = ctx.Root;
+            ctx.Root = root.Find("Streets");
+            if (ctx.GroundLooks.Count == 0)                      // the streets are being built without the terrain
+                foreach (var (s, zone) in new[] { (ctx.Db.SurfaceCore, "Core"), (ctx.Db.SurfaceRing, "Ring") })
+                    if (s != null) ctx.GroundLooks.Add((s, GeoCityLook.Terrain(GeoGround.From(ctx.Db, s, TerrainLayer.ClassColour), zone)));
+            int zones = Mathf.Max(1, ctx.GroundLooks.Count);
+            float piece = ctx.Options.ChunkSize * 10f;           // thin strips, few triangles: large pieces, so that they cost few objects
+            bool Covers(int zone, Vector3 p)
+            {
+                if (ctx.GroundLooks.Count == 0) return true;
+                var s = ctx.GroundLooks[zone].surface;
+                return p.x >= s.West && p.z >= s.South && p.x <= s.West + s.Width * s.Step && p.z <= s.South + s.Height * s.Step;
+            }
+            for (int zone = 0; zone < zones; zone++)
+            {
+                bool any = false;
+                foreach (var (a, b, c, d) in banks)
+                {
+                    Vector3 middle = (a + b + c + d) / 4f;
+                    int mine = 0;
+                    while (mine < zones - 1 && !Covers(mine, middle)) mine++;       // beyond every map: the widest one, at its edge
+                    if (mine != zone) continue;
+                    any = true;
+                    var mesh = ctx.Chunk((Mathf.Floor(middle.x / piece) + 0.05f) * piece, (Mathf.Floor(middle.z / piece) + 0.05f) * piece);
+                    if (ctx.GroundLooks.Count == 0) { mesh.Quad(a, b, c, d, GeoPalette.Uv("ground")); continue; }
+                    var s = ctx.GroundLooks[zone].surface;
+                    Vector2 Uv(Vector3 p) => new(Mathf.Clamp01((p.x - s.West) / (s.Width * s.Step)), Mathf.Clamp01((p.z - s.South) / (s.Height * s.Step)));
+                    // lit mostly like the level ground it runs into
+                    Vector3 face = Vector3.Cross(b - a, c - a).normalized, up = (Vector3.up * 2f + face).normalized;
+                    int i = mesh.Vertex(a, Vector3.up, Uv(a));
+                    mesh.Vertex(b, Vector3.up, Uv(b)); mesh.Vertex(c, up, Uv(c)); mesh.Vertex(d, up, Uv(d));
+                    mesh.Triangles.Add(i); mesh.Triangles.Add(i + 1); mesh.Triangles.Add(i + 2);
+                    mesh.Triangles.Add(i); mesh.Triangles.Add(i + 2); mesh.Triangles.Add(i + 3);
+                }
+                if (!any) continue;
+                ctx.Flush(zones == 1 ? "Banks" : "Banks" + zone, report, ctx.GroundLooks.Count == 0 ? GeoPalette.Material() : ctx.GroundLooks[zone].material, ctx.Options.Colliders, 0f, false);
+                hash = (Convert.ToUInt64(hash, 16) * 1099511628211UL ^ Convert.ToUInt64(report.MeshHash, 16)).ToString("x16");
+            }
+            ctx.Root = root;
+            return hash;
         }
 
         private static Vector3 Foot(BuildContext ctx, Vector3 p, float street, ref bool need)
@@ -630,7 +659,7 @@ namespace Ushqyr.EditorTools.Geo
         public const float PlinthTop = 0.6f;
         public LocationLayers Layer => LocationLayers.Buildings;
 
-        private static readonly string[] HouseRoofs = { "roof_red", "roof_green", "roof_grey", "roof_blue" };
+        private static readonly string[] HouseRoofs = { "roof_red", "roof_green", "roof_grey", "roof_blue", "roof_slate", "roof_slate" };
 
         public static int Pick(string id, int count)
         {
@@ -667,19 +696,19 @@ namespace Ushqyr.EditorTools.Geo
                 Levels(ctx, bd, out float bottom, out float floor, out float top);
                 float wallFrom = floor + (bd.MinHeight > 0 ? bd.MinHeight : PlinthTop);
                 if (wallFrom > top - 0.5f) wallFrom = Mathf.Max(floor, top - 0.5f);
-                var kit = GeoPalette.KitOf(bd.Kit);
-                int variant = Pick(bd.Id, 3);
-                Vector2 wall = GeoPalette.Uv(kit.Family + "_" + "abc"[variant]);
+                var kit = GeoCityStyle.KitOf(ctx.Db.Id, bd.Kit, bd.Height, bd.Id);
+                int variant = GeoCityStyle.VariantOf(ctx.Db.Id, kit, bd.Id);
+                Vector2 wall = GeoPalette.Uv(kit.Wall(variant));
                 Vector2 plinth = GeoPalette.Uv("plinth");
 
                 var outer = new List<Vector2>(bd.Outer);
                 if (GeoPolygon.SignedArea(outer) < 0) outer.Reverse();
-                Walls(mesh, outer, bottom, wallFrom, top, plinth, kit, variant, bd.MinHeight > 0);
+                Walls(ctx, mesh, outer, bottom, floor, wallFrom, top, plinth, kit, variant, bd.MinHeight > 0);
                 foreach (var hole in bd.Holes)
                 {
                     var h = new List<Vector2>(hole);
                     if (GeoPolygon.SignedArea(h) > 0) h.Reverse();
-                    Walls(mesh, h, bottom, wallFrom, top, plinth, kit, variant, bd.MinHeight > 0);
+                    Walls(ctx, mesh, h, bottom, floor, wallFrom, top, plinth, kit, variant, bd.MinHeight > 0);
                 }
                 bool four = outer.Count == 4 && bd.Holes.Length == 0 && bd.RoofHeight > 0.2f;
                 Vector2 sheet = GeoPalette.Uv(HouseRoofs[Pick(bd.Id + "roof", HouseRoofs.Length)]);
@@ -688,11 +717,22 @@ namespace Ushqyr.EditorTools.Geo
                 else
                 {
                     // an outline that is no plain rectangle keeps a flat top; under a pitched roof it is sheet metal, not gravel
-                    Vector2 roof = bd.RoofShape == "hipped" ? sheet : GeoPalette.Uv("roof_flat");
+                    Vector2 roof = bd.RoofShape == "hipped" ? sheet : GeoPalette.Uv(GeoCityStyle.FlatRoof(kit, bd.Id));
                     var tris = GeoPolygon.Triangulate(bd.Outer, bd.Holes, out var pts);
                     for (int i = 0; i < tris.Count; i += 3)
                         mesh.Triangle(At(pts[tris[i]], top), At(pts[tris[i + 2]], top), At(pts[tris[i + 1]], top), roof);
                     if (bd.RoofShape == "dome" || bd.RoofShape == "dome_tower" || bd.RoofShape == "onion") Crown(mesh, bd, outer, floor, top, wall);
+                    else if (bd.RoofShape != "hipped" && top - floor > 4f && ctx.OverCore(bd.Outer[0].x, bd.Outer[0].y))
+                    {
+                        Parapet(mesh, outer, top, wall);
+                        foreach (var hole in bd.Holes)
+                        {
+                            var h = new List<Vector2>(hole);
+                            if (GeoPolygon.SignedArea(h) > 0) h.Reverse();
+                            Parapet(mesh, h, top, wall);
+                        }
+                        if (kit.Name != "religious_generic" && kit.Name != "historic_south") RoofGear(mesh, bd, outer, top, top - floor, kit.Name);
+                    }
                 }
             }
             ctx.Flush("Buildings", report, GeoPalette.Material(), ctx.Options.Colliders);
@@ -702,16 +742,24 @@ namespace Ushqyr.EditorTools.Geo
 
         /// <summary>
         /// Walls around a ring that runs anticlockwise seen from above (clockwise for a courtyard): faces look away from
-        /// the solid. The façade runs on around the corners, and every wall starts on a whole bay.
+        /// the solid. The façade runs on around the corners, and every wall starts on a whole bay. Where the ground falls
+        /// away along a wall by a floor or more, the façade goes down with it and no blank base is left.
         /// </summary>
-        private static void Walls(GeoMeshBuilder mesh, List<Vector2> ring, float bottom, float wallFrom, float top, Vector2 plinth, GeoPalette.Kit kit, int variant, bool raised)
+        private static void Walls(BuildContext ctx, GeoMeshBuilder mesh, List<Vector2> ring, float bottom, float floor, float foot, float top, Vector2 plinth, GeoPalette.Kit kit, int variant, bool raised)
         {
-            float height = top - wallFrom;
             for (int i = 0; i < ring.Count; i++)
             {
                 Vector2 a = ring[i], b = ring[(i + 1) % ring.Count];
                 float length = (a - b).magnitude;
                 if (length < 1e-3f) continue;
+                float wallFrom = foot;
+                if (!raised)
+                {
+                    Vector2 mid = (a + b) * 0.5f;
+                    float ground = Mathf.Max(ctx.GroundY(mid.x, mid.y), Mathf.Max(ctx.GroundY(a.x, a.y), ctx.GroundY(b.x, b.y)));
+                    wallFrom -= Mathf.Max(0, Mathf.FloorToInt((floor - ground) / kit.FloorM)) * kit.FloorM;
+                }
+                float height = top - wallFrom;
                 if (!raised) mesh.Quad(At(a, bottom), At(a, wallFrom), At(b, wallFrom), At(b, bottom), plinth);
                 // a whole number of bays on every wall, so no window is cut by a corner; a wall too short for a bay shows the pier between windows
                 float bays = Mathf.Round(length / kit.BayM), u0 = 0f, u1 = bays * kit.BayM;
@@ -727,6 +775,78 @@ namespace Ushqyr.EditorTools.Geo
                     from = to;
                     bandFrom = kit.FloorM;
                 }
+            }
+        }
+
+        private const float ParapetHigh = 0.55f, ParapetThick = 0.35f;
+
+        /// <summary>A low wall round a flat roof, with a pale coping. Left out where the outline is too fine to set it back.</summary>
+        private static void Parapet(GeoMeshBuilder mesh, List<Vector2> ring, float top, Vector2 wall)
+        {
+            int n = ring.Count;
+            var inner = new Vector2[n];
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 p = ring[i], d0 = (p - ring[(i + n - 1) % n]).normalized, d1 = (ring[(i + 1) % n] - p).normalized;
+                Vector2 n0 = new(-d0.y, d0.x), n1 = new(-d1.y, d1.x), half = n0 + n1;
+                float k = Vector2.Dot(half, n0);
+                if (k < 0.35f) return;                                  // a corner sharper than about 40 degrees
+                inner[i] = p + half * (ParapetThick / k);
+            }
+            for (int i = 0; i < n; i++)
+                if (Vector2.Dot(inner[(i + 1) % n] - inner[i], ring[(i + 1) % n] - ring[i]) <= 0f) return;      // an edge too short
+            Vector2 coping = GeoPalette.Uv("coping");
+            float high = top + ParapetHigh;
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                mesh.Quad(At(ring[i], top), At(ring[i], high), At(ring[j], high), At(ring[j], top), wall);
+                mesh.Quad(At(ring[i], high), At(inner[i], high), At(inner[j], high), At(ring[j], high), coping);
+                mesh.Quad(At(inner[j], top), At(inner[j], high), At(inner[i], high), At(inner[i], top), wall);
+            }
+        }
+
+        /// <summary>What stands on a flat roof: stair and lift heads on housing, plant and ducts on the rest, vents on all.</summary>
+        private static void RoofGear(GeoMeshBuilder mesh, Geodatabase.Building bd, List<Vector2> outer, float top, float height, string kit)
+        {
+            float area = Mathf.Abs(GeoPolygon.SignedArea(outer));
+            if (area < 120f) return;
+            Vector2 along = Vector2.right;
+            float longest = 0f;
+            for (int i = 0; i < outer.Count; i++)
+            {
+                Vector2 e = outer[(i + 1) % outer.Count] - outer[i];
+                if (e.sqrMagnitude > longest) { longest = e.sqrMagnitude; along = e.normalized; }
+            }
+            Vector2 across = new(-along.y, along.x);
+            float x0 = outer.Min(p => p.x), x1 = outer.Max(p => p.x), y0 = outer.Min(p => p.y), y1 = outer.Max(p => p.y);
+            bool housing = kit == "panel5" || kit == "panel9" || kit == "modern_housing" || kit == "band_housing" || kit == "glass_tower" || kit == "generic";
+            int heads = Mathf.Clamp(Mathf.RoundToInt(area / (housing ? 260f : 450f)), 1, 5), vents = Mathf.Clamp(Mathf.RoundToInt(area / 160f), 1, 7);
+            var placed = new List<(Vector2 at, float r)>();
+            Vector2 render = GeoPalette.Uv("wall_generic_a"), metal = GeoPalette.Uv("roof_grey"), coping = GeoPalette.Uv("coping");
+            int made = 0;
+            for (int t = 0; t < 60 && made < heads + vents; t++)
+            {
+                bool head = made < heads;
+                float a = head ? (housing ? (height > 24f ? 3f : 1.9f) : 1.6f + Pick(bd.Id + "a" + t, 10) * 0.18f) : 0.45f;
+                float c = head ? (housing ? (height > 24f ? 2.2f : 1.5f) : 1.2f) : 0.35f, h = head ? (housing ? (height > 24f ? 3f : 2.2f) : 1.4f) : 1.1f;
+                float r = Mathf.Sqrt(a * a + c * c);
+                var at = new Vector2(Mathf.Lerp(x0, x1, Pick(bd.Id + "x" + t, 997) / 997f), Mathf.Lerp(y0, y1, Pick(bd.Id + "y" + t, 991) / 991f));
+                if (!GeoPolygon.Contains(outer, at)) continue;
+                bool clear = true;
+                for (int i = 0; i < outer.Count && clear; i++) clear = GeoPolygon.DistanceToSegment(at, outer[i], outer[(i + 1) % outer.Count]) > r + 0.8f;
+                foreach (var hole in bd.Holes)
+                {
+                    if (GeoPolygon.Contains(hole, at)) clear = false;
+                    for (int i = 0; i < hole.Length && clear; i++) clear = GeoPolygon.DistanceToSegment(at, hole[i], hole[(i + 1) % hole.Length]) > r + 0.8f;
+                }
+                if (!clear || placed.Any(p => (p.at - at).magnitude < p.r + r + 1f)) { if (t == 30) made = Mathf.Max(made, heads); continue; }
+                placed.Add((at, r));
+                made++;
+                Vector2[] q = { at - along * a - across * c, at + along * a - across * c, at + along * a + across * c, at - along * a + across * c };
+                Vector2 side = head && housing ? render : metal;
+                for (int i = 0; i < 4; i++) mesh.Quad(At(q[i], top), At(q[i], top + h), At(q[(i + 1) % 4], top + h), At(q[(i + 1) % 4], top), side);
+                mesh.Quad(At(q[0], top + h), At(q[3], top + h), At(q[2], top + h), At(q[1], top + h), coping);
             }
         }
 

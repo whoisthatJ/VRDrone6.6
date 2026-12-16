@@ -1,0 +1,12 @@
+# Ordabasy Square and monument. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Ордабасы алаңы және монумент", ru: "Площадь Ордабасы и монумент", en: "Ordabasy Square and monument"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 20.0
+replaces: []
+anchor: {lat: 42.3095511, lon: 69.6002592, heading: 0.0}
+dimensions:
+  - {what: "monument with its statue", metres: 24, source: "the rights register: 24 m"}
+  - {what: "column alone", metres: 20, source: "measured on photographs 000 and 002 against the whole"}

@@ -1,0 +1,12 @@
+# Citadel walls. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Цитадель қабырғалары", ru: "Крепостные стены цитадели", en: "Citadel walls"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 6.2
+replaces: ["osm:w1375026033", "osm:w1375037258"]
+anchor: {lat: 43.2982734, lon: 68.2722994, heading: 0.0}
+dimensions:
+  - {what: "outline of the walls", metres: 180, source: "OpenStreetMap w1375026033, w1375037258"}
+  - {what: "height without battlements", metres: 5.2, source: "OpenStreetMap (5 m); photograph 000, measured against the people in the gate"}

@@ -1,0 +1,12 @@
+# Independence Monument, Republic Square. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Тәуелсіздік монументі, Республика алаңы", ru: "Монумент Независимости, площадь Республики", en: "Independence Monument, Republic Square"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 27.0
+replaces: ["osm:w1457552927", "osm:w1457552928", "osm:w1457552929", "osm:w1457552930", "osm:w1457552931"]
+anchor: {lat: 43.2385562, lon: 76.9454177, heading: 355.6}
+dimensions:
+  - {what: "height of the column", metres: 25, source: "OpenStreetMap w1457552930"}
+  - {what: "foot, across", metres: 3.8, source: "OpenStreetMap w1457552927"}

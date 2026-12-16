@@ -1,0 +1,13 @@
+# Northern Lights towers. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "«Солтүстік шұғыласы» ТК", ru: "ЖК «Северное сияние»", en: "Northern Lights towers"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 127.0
+replaces: ["osm:w230358851", "osm:w230358852", "osm:w230358853", "osm:w230358850"]
+anchor: {lat: 51.1282567, lon: 71.4219415, heading: 0.0}
+dimensions:
+  - {what: "tallest tower", metres: 127, source: "OpenStreetMap building:levels of w230358851"}
+  - {what: "second", metres: 112, source: "OpenStreetMap building:levels of w230358853"}
+  - {what: "third", metres: 97, source: "OpenStreetMap building:levels of w230358852"}

@@ -1,7 +1,7 @@
 {
  "buildings": {
   "height_source": {
-   "default": 9219,
+   "default": 9220,
    "neighbours": 724,
    "osm_height": 2,
    "osm_levels": 416,
@@ -24,14 +24,16 @@
    "office": 10,
    "panel5": 119,
    "panel9": 19,
-   "private_house": 6757,
+   "private_house": 6758,
    "public_soviet": 39,
    "religious_generic": 2,
    "shop": 26,
    "stalin": 115
   },
-  "landmarks": [],
-  "osm": 5757,
+  "landmarks": [
+   "miners_palace"
+  ],
+  "osm": 5758,
   "overture_added": 4604,
   "overture_dropped": {
    "in_osm": 9065,
@@ -41,8 +43,8 @@
   }
  },
  "counts": {
-  "areas": 388,
-  "buildings": 10361,
+  "areas": 389,
+  "buildings": 10362,
   "buildings_in_core": 150,
   "graph_edges": 7761,
   "graph_nodes": 5577,
@@ -156,7 +158,6 @@
   "sea": 0
  },
  "water_outlines_not_read": [
-  "osm:r1272414",
-  "osm:r5525141"
+  "osm:r1272414"
  ]
 }

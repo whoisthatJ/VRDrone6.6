@@ -57,6 +57,7 @@ class _Reader(osmium.SimpleHandler):
         self.proj, self.radius = proj, radius
         self.raw = RawMap()
         self.rings = {}          # way id -> closed ring in metres, for multipolygons
+        self.pieces = {}         # way id -> (first node, last node, path in metres): outlines made of several ways
         self.seen = set()
         self.open_near = set()
         self.kx = 111320.0 * math.cos(math.radians(proj.origin_lat))
@@ -114,13 +115,36 @@ class _Reader(osmium.SimpleHandler):
         closed = len(pts) >= 4 and w.nodes[0].ref == w.nodes[-1].ref
         if closed:
             self.rings[w.id] = pts
-        elif not w.tags and any(math.hypot(x, y) <= self.radius for x, y in pts):
-            self.open_near.add(w.id)
+        else:
+            if len(pts) >= 2:
+                self.pieces[w.id] = (w.nodes[0].ref, w.nodes[-1].ref, pts)
+            if not w.tags and any(math.hypot(x, y) <= self.radius for x, y in pts):
+                self.open_near.add(w.id)
         if not tags or not any(math.hypot(x, y) <= self.radius for x, y in pts):
             return
         if not self._first(oid):
             return
         self._feature(oid, tags, pts, [], closed, [nd.ref for nd in w.nodes])
+
+    def _joined(self, refs):
+        """The closed rings that a relation's open member ways make end to end. A chain that does not close is left out."""
+        left, rings = [i for i in refs if i in self.pieces], []
+        while left:
+            first, last, path = self.pieces[left.pop(0)]
+            path = list(path)
+            while last != first:
+                k = next((i for i in left if last in self.pieces[i][:2]), None)
+                if k is None:
+                    break
+                left.remove(k)
+                a, b, more = self.pieces[k]
+                if a != last:
+                    a, b, more = b, a, more[::-1]
+                path += more[1:]
+                last = b
+            if last == first and len(path) >= 4:
+                rings.append(path)
+        return rings
 
     def relation(self, r):
         tags = dict(r.tags)
@@ -128,6 +152,10 @@ class _Reader(osmium.SimpleHandler):
             return
         outers = [self.rings[m.ref] for m in r.members if m.type == 'w' and m.role in ('outer', '') and m.ref in self.rings]
         inners = [self.rings[m.ref] for m in r.members if m.type == 'w' and m.role == 'inner' and m.ref in self.rings]
+        if tags.get('building') or tags.get('building:part') or _area_kind(tags) == 'area':
+            # (open ways round water are big rivers: their water comes from the land cover)
+            outers += self._joined([m.ref for m in r.members if m.type == 'w' and m.role in ('outer', '')])
+            inners += self._joined([m.ref for m in r.members if m.type == 'w' and m.role == 'inner'])
         if not outers:
             if any(m.type == 'w' and m.ref in self.open_near for m in r.members) and (tags.get('natural') == 'water' or tags.get('building')):
                 self.raw.open_outlines.append('osm:r%d' % r.id)

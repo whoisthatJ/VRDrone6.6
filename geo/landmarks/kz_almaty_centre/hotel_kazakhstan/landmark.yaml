@@ -1,0 +1,13 @@
+# Hotel Kazakhstan. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "«Қазақстан» қонақүйі", ru: "Гостиница «Казахстан»", en: "Hotel Kazakhstan"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 102.0
+replaces: ["osm:r19439823", "osm:r19440397", "osm:w1420996586", "osm:w1420996587", "osm:w1420996589", "osm:w1420996590", "osm:w1420996591", "osm:w1420996592", "osm:w1420996593", "osm:w1420996594", "osm:w1420996595", "osm:w1420996596", "osm:w1420996597", "osm:w1420996598", "osm:w1420996599", "osm:w1420996600", "osm:w1420996601", "osm:w1420996602", "osm:w1420996603", "osm:w1420996604", "osm:w1420996605", "osm:w1420996606", "osm:w1420996619", "osm:w1420996629", "osm:w1420996630", "osm:w1420996631", "osm:w1420996632", "osm:w1420996633", "osm:w1420996634", "osm:w1420996635", "osm:w1420996636", "osm:w1420996637", "osm:w1453073669", "osm:w1453073670", "osm:w1453073671", "osm:w1453073672", "osm:w1453073693", "osm:w1453073694", "osm:w1453073695", "osm:w1453073696", "osm:w1453073697", "osm:w1453073698", "osm:w1453073699", "osm:w1453073700", "osm:w1453073701", "osm:w1453073702", "osm:w1453073703", "osm:w1453073704", "osm:w1453073705", "osm:w1453073706", "osm:w1453073707", "osm:w1453073708", "osm:w1453073709", "osm:w1453073710", "osm:w1453073715", "osm:w1453073716", "osm:w1453073717", "osm:w1453073718", "osm:w1453073719", "osm:w1453073720", "osm:w1453073721", "osm:w1453073722", "osm:w1453073723", "osm:w1453073724", "osm:w1453073725", "osm:w1453073726", "osm:w1453073727", "osm:w1453073728", "osm:w1453073729", "osm:w1453073730", "osm:w1453073731", "osm:w1453073732", "osm:w1453073733", "osm:w1453073734", "osm:w1453073735", "osm:w1453073736", "osm:w1453906179", "osm:w1453906180", "osm:w1453906181"]
+anchor: {lat: 43.2449036, lon: 76.9576974, heading: 355.0}
+dimensions:
+  - {what: "tower, across", metres: 28, source: "OpenStreetMap r19440397"}
+  - {what: "height of the crown", metres: 102, source: "OpenStreetMap r19440397 (height)"}
+  - {what: "balcony bays on a broad side", metres: 9, source: "counted on photograph 086"}

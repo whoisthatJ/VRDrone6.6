@@ -1,0 +1,13 @@
+# Khan Shatyr. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Хан Шатыр", ru: "Хан Шатыр", en: "Khan Shatyr"}
+tier: A
+route: scripted
+mode: faithful
+height_m: 150.0
+replaces: ["osm:w460703779", "osm:w108292453", "osm:w507953465", "osm:w507953468", "osm:w507953472", "osm:w460703777", "osm:w460703778"]
+anchor: {lat: 51.1325792, lon: 71.4037871, heading: 0.0}
+dimensions:
+  - {what: "height with the mast", metres: 150, source: "ru.wikipedia: Хан Шатыр; OpenStreetMap height of the mast"}
+  - {what: "foot, long and short axis", metres: 184, source: "OpenStreetMap w460703779"}
+  - {what: "top of the cap", metres: 108, source: "measured on photograph 001 against the mast"}

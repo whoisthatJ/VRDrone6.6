@@ -1,0 +1,14 @@
+# Kazakhstan Central Concert Hall. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "«Қазақстан» орталық концерт залы", ru: "Концертный зал «Казахстан»", en: "Kazakhstan Central Concert Hall"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 42.0
+replaces: ["osm:w1487311229", "osm:w1487311224", "osm:w1487311228", "osm:w1487311226", "osm:w1487311221", "osm:w1487311225", "osm:w1460537088", "osm:w1487311220", "osm:w1487311222", "osm:w1487311223", "osm:w1487311227"]
+anchor: {lat: 51.1227575, lon: 71.4416546, heading: 0.0}
+dimensions:
+  - {what: "body", metres: 30, source: "OpenStreetMap w1487311229"}
+  - {what: "long petals", metres: 31, source: "OpenStreetMap w1487311224, w1487311225"}
+  - {what: "south-west petal", metres: 19, source: "OpenStreetMap w1487311221"}
+  - {what: "tip of the tall petal", metres: 42, source: "measured on photograph 020 against the body"}

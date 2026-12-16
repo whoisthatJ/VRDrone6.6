@@ -1,0 +1,13 @@
+# Miners' Palace of Culture. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Кеншілер мәдениет сарайы", ru: "Дворец культуры горняков", en: "Miners' Palace of Culture"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 17.4
+replaces: ["osm:w53366971"]
+anchor: {lat: 49.8094940, lon: 73.0842560, heading: 246.0}
+dimensions:
+  - {what: "front", metres: 87, source: "OpenStreetMap w53366971"}
+  - {what: "cornice of the wings", metres: 12.6, source: "measured on photograph 047 against the front"}
+  - {what: "middle part", metres: 17.2, source: "measured on photograph 047"}

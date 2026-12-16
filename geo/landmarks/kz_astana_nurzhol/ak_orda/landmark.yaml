@@ -1,0 +1,13 @@
+# Ak Orda. A faithful model after photographs (owner's decision, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "Ақорда", ru: "Акорда", en: "Ak Orda"}
+tier: B
+route: scripted
+mode: faithful
+height_m: 80.0
+replaces: ["osm:r19117252", "osm:r19117253", "osm:w166198046", "osm:w1385550966", "osm:w1458078029", "osm:w1458078028"]
+anchor: {lat: 51.1258061, lon: 71.4462471, heading: 285.0}
+dimensions:
+  - {what: "top of the spire", metres: 80, source: "OpenStreetMap w1385550966"}
+  - {what: "middle building", metres: 30, source: "OpenStreetMap r19117252"}
+  - {what: "wings", metres: 27, source: "OpenStreetMap w1458078029"}

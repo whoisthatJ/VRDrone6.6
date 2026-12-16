@@ -41,7 +41,7 @@ namespace Ushqyr.EditorTools.Art
         [MenuItem("Tools/Art/Download Material...")]
         private static void MenuOne() => DownloadMaterialWindow.Open();
 
-        public static string FetchAllDeferred() => FetchDeferred(ArtCatalog.All().ToList());
+        public static string FetchAllDeferred() => FetchDeferred(ArtCatalog.All().Where(s => s.Provider != ArtProvider.Own).ToList());
 
         /// <summary>Comma-separated catalog names or ids.</summary>
         public static string FetchDeferred(string names) =>

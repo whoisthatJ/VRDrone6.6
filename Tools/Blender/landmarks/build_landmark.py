@@ -147,6 +147,187 @@ class Kit:
         for suffix, sides, rings in (('_LOD0', 30, 26), ('_LOD1', 14, 11), ('_LOD2', 7, 4), ('_COL', 12, 9)):
             self.join(n + suffix, [self.crag('%s%d' % (suffix, k), sides=sides, rings=rings, material=material, **m) for k, m in enumerate(masses)])
 
+    # ---------- the shapes famous buildings are made of ----------
+
+    def faces(self, name, verts, faces, material, smooth=False):
+        """A mesh from points and faces (tuples of indices)."""
+        bm = bmesh.new()
+        v = [bm.verts.new(p) for p in verts]
+        for f in faces:
+            if len(set(f)) >= 3:
+                try:
+                    bm.faces.new([v[i] for i in f])
+                except ValueError:
+                    pass                                     # the same face twice
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        ob = self._object(name, bm, material)
+        for p in ob.data.polygons:
+            p.use_smooth = smooth
+        return ob
+
+    def loft(self, name, rings, material, smooth=False, closed=True, cap0=True, cap1=True):
+        """A skin over rings of points [(x, y, z), ...], all rings with the same number of points, from the lowest up."""
+        n, verts, faces = len(rings[0]), [p for r in rings for p in r], []
+        for j in range(len(rings) - 1):
+            for i in range(n if closed else n - 1):
+                a, b = j * n + i, j * n + (i + 1) % n
+                faces.append((a, b, b + n, a + n))
+        if closed and cap0:
+            faces.append(tuple(range(n))[::-1])
+        if closed and cap1:
+            faces.append(tuple(range((len(rings) - 1) * n, len(rings) * n)))
+        return self.faces(name, verts, faces, material, smooth)
+
+    def lathe(self, name, x, y, profile, sides=24, material='geo_lm_white', smooth=True, ribs=0, rib=0.04, turn=0.0):
+        """A round body turned from [(radius, z), ...], lowest point first. ribs > 0: that many ribs round it, each
+        standing out by the share `rib` of the radius (a melon dome)."""
+        rings = []
+        for r, z in profile:
+            ring = []
+            for i in range(sides):
+                a = turn + 2.0 * math.pi * i / sides
+                k = max(r, 1e-3) * (1.0 + (rib * (abs(math.cos(a * ribs / 2.0)) - 0.6) if ribs else 0.0))
+                ring.append((x + k * math.cos(a), y + k * math.sin(a), z))
+            rings.append(ring)
+        return self.loft(name, rings, material, smooth)
+
+    def pointed_dome(self, name, x, y, radius, z0, height, bulge=1.06, sides=32, rings=12, material='geo_lm_turquoise', ribs=0, rib=0.05, fall=0.64):
+        """The dome of Central Asia: it swells a little over its drum and closes in a point. bulge 1.0: no swelling;
+        about 1.3: an onion."""
+        profile = []
+        for j in range(rings + 1):
+            t = j / rings
+            swell = 1.0 + (bulge - 1.0) * math.sin(min(1.0, t / 0.5) * math.pi) if t < 0.5 else 1.0
+            down = math.cos(max(0.0, (t - 0.12) / 0.88) * math.pi / 2.0) ** fall
+            profile.append((max(0.02, radius * swell * down), z0 + height * t))
+        return self.lathe(name, x, y, profile, sides, material, True, ribs, rib)
+
+    def tube(self, name, a, b, radius, sides=6, material='geo_lm_steel', radius1=None):
+        """A round bar from point a to point b."""
+        from mathutils import Vector
+        a, b = Vector(a), Vector(b)
+        d = (b - a).normalized()
+        u = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.95 else Vector((1, 0, 0))).normalized()
+        w = d.cross(u)
+        r1 = radius if radius1 is None else radius1
+        rings = [[tuple(p + (u * math.cos(t) + w * math.sin(t)) * r) for t in (2.0 * math.pi * i / sides for i in range(sides))] for p, r in ((a, radius), (b, r1))]
+        return self.loft(name, rings, material, sides > 5)
+
+    def path(self, name, points, radius, sides=5, material='geo_lm_steel'):
+        """A bent bar through many points."""
+        return self.join(name, [self.tube(name + str(i), points[i], points[i + 1], radius, sides, material) for i in range(len(points) - 1)])
+
+    @staticmethod
+    def arch_outline(width, height, pointed=True, steps=7, spring=None):
+        """The outline of an arched opening standing on z 0, middle at x 0: [(x, z), ...] anticlockwise from the left foot.
+        spring: the height at which the curve starts (default: so that the arch is as high as half its width, or 0.62 pointed)."""
+        half = width / 2.0
+        rise = half * (1.24 if pointed else 1.0)
+        s = height - rise if spring is None else spring
+        rise = height - s
+        right = []
+        for i in range(steps + 1):
+            t = i / steps
+            a = t * math.pi / 2.0
+            x = half * (math.cos(a) ** 0.8 if pointed else math.cos(a))
+            z = s + rise * (t ** 0.92 * 0.35 + math.sin(a) * 0.65 if pointed else math.sin(a))
+            right.append((max(x, 0.0), z))
+        return [(-half, 0.0), (half, 0.0)] + right + [(-x, z) for x, z in reversed(right[:-1])]
+
+    def panel(self, name, outline, at, heading, depth, material, back=False):
+        """A flat outline [(x, z), ...] stood upright as a slab. `at`: the point (x, y, z) of its own (0, 0); heading: the
+        way its face looks, degrees clockwise from +y (the front is 0, the right side 90); depth: how far it stands out. back: also close
+        it behind (a slab that is seen from both sides)."""
+        a = math.radians(heading)
+        out, along = (math.sin(a), math.cos(a)), (math.cos(a), -math.sin(a))
+        rings = [[(at[0] + along[0] * x + out[0] * d, at[1] + along[1] * x + out[1] * d, at[2] + z) for x, z in outline] for d in (0.0, depth)]
+        bm = bmesh.new()
+        low, high = [bm.verts.new(p) for p in rings[0]], [bm.verts.new(p) for p in rings[1]]
+        n = len(low)
+        front = [bm.faces.new(high)] + ([bm.faces.new(low[::-1])] if back else [])
+        for i in range(n):
+            bm.faces.new((low[i], low[(i + 1) % n], high[(i + 1) % n], high[i]))
+        bmesh.ops.triangulate(bm, faces=front, ngon_method='EAR_CLIP')
+        return self._object(name, bm, material)
+
+    def arch(self, name, at, heading, width, height, depth, material, pointed=True, steps=7, spring=None):
+        """An arched slab on a wall: a window, a niche's dark inside, a portal's frame."""
+        return self.panel(name, self.arch_outline(width, height, pointed, steps, spring), at, heading, depth, material)
+
+    def wall_grid(self, name, a, b, z0, z1, columns, rows, fill=(0.6, 0.6), depth=0.08, material='geo_glass_clear', arched=False):
+        """Windows in a regular grid on the wall that runs from a to b; they look to the right hand of that way (an outline's
+        walls taken anticlockwise look outwards). fill: the share of each cell that is window, along and up."""
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        length = math.hypot(dx, dy)
+        ux, uy = dx / length, dy / length
+        heading = math.degrees(math.atan2(-uy, ux))
+        cw, ch, parts = length / columns, (z1 - z0) / rows, []
+        for c in range(columns):
+            for r in range(rows):
+                s, w, h = (c + 0.5) * cw, cw * fill[0], ch * fill[1]
+                at = (a[0] + ux * s, a[1] + uy * s, z0 + r * ch + (ch - h) / 2.0)
+                # panel runs the other way along the wall for a face seen from outside; a window is symmetrical
+                if arched:
+                    parts.append(self.arch(name, at, heading + 180.0, w, h, depth, material, pointed=arched == 'pointed', steps=4))
+                else:
+                    parts.append(self.panel(name, [(-w / 2, 0), (w / 2, 0), (w / 2, h), (-w / 2, h)], at, heading + 180.0, depth, material))
+        return self.join(name, parts)
+
+    def band(self, name, outline, z0, z1, out, material):
+        """A belt round an outline, standing out by `out` (a cornice, a floor slab)."""
+        return self.prism(name, outline, z0, z1, -out, material)
+
+    @staticmethod
+    def circle(x, y, r, sides=24, z=None, ry=None, turn=0.0):
+        """Points on a circle or an ellipse, anticlockwise."""
+        pts = [(x + r * math.cos(turn + 2 * math.pi * i / sides), y + (ry or r) * math.sin(turn + 2 * math.pi * i / sides)) for i in range(sides)]
+        return pts if z is None else [(px, py, z) for px, py in pts]
+
+    def floors(self, name, ring_at, z0, z1, step, thick, out, material):
+        """Belts round a tower at every floor. ring_at(z) gives its outline [(x, y), ...] at that height."""
+        parts, z = [], z0
+        while not parts or z + thick <= z1 + 1e-6:
+            rings = []
+            for zz, o in ((z, 0.0), (z, out), (z + thick, out), (z + thick, 0.0)):
+                r = ring_at(zz)
+                cx, cy = sum(q[0] for q in r) / len(r), sum(q[1] for q in r) / len(r)
+                ring = []
+                for x, y in r:
+                    d = max(1e-6, math.hypot(x - cx, y - cy))
+                    ring.append((x + (x - cx) / d * o, y + (y - cy) / d * o, zz))
+                rings.append(ring)
+            parts.append(self.loft(name, rings, material, cap0=False, cap1=False))
+            z += step
+        return self.join(name, parts)
+
+    def wall_windows(self, name, outline, z0, z1, bay, floor, fill=(0.55, 0.55), material='geo_glass_clear', arched=False, shortest=3.0, depth=0.07):
+        """A regular grid of windows on every wall of an outline (anticlockwise or not) that is at least `shortest` long."""
+        pts = [tuple(p[:2]) for p in outline]
+        if pts[0] == pts[-1]:
+            pts = pts[:-1]
+        area = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+        if area < 0:
+            pts = pts[::-1]
+        parts, rows = [], max(1, int(round((z1 - z0) / floor)))
+        for i in range(len(pts)):
+            a, b = pts[i], pts[(i + 1) % len(pts)]
+            length = math.hypot(b[0] - a[0], b[1] - a[1])
+            if length >= shortest:
+                parts.append(self.wall_grid(name, a, b, z0, z1, max(1, int(round(length / bay))), rows, fill, depth, material, arched))
+        return self.join(name, parts)
+
+    def copy_lods(self, n, low, box=None, collider=None):
+        """For a small model: LOD1 from `low` (a list of parts), LOD2 its box, COL as LOD1 unless given."""
+        self.join(n + '_LOD1', low)
+        ob = bpy.data.objects[n + '_LOD1']
+        self.bounds_box(n + '_LOD2', ob, box or 'geo_lm_white')
+        if collider:
+            self.join(n + '_COL', collider)
+        else:
+            me = ob.data.copy()
+            c = bpy.data.objects.new(n + '_COL', me)
+            bpy.context.scene.collection.objects.link(c)
+
     def join(self, name, parts):
         parts = [p for p in parts if p is not None]
         bpy.ops.object.select_all(action='DESELECT')
@@ -177,6 +358,64 @@ def mass(spec, kit):
     xs, ys = [p[0] for p in outline], [p[1] for p in outline]
     kit.box(n + '_LOD2', min(xs), min(ys), max(xs), max(ys), -3.0, height + 0.9, 'geo_wall_public_a')
     kit.prism(n + '_COL', outline, -3.0, height + 0.9, 0.0, None)
+
+
+def preview(n, path, views):
+    """Draws the model in its palette colours, to be compared with photographs: <path>_<k>.png for each view
+    'heading,distance,height,look height[,LOD]' (heading: where the camera stands, degrees clockwise from the front)."""
+    import os
+    import re
+    from mathutils import Vector
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    with open(os.path.join(root, 'Assets', '_Project', 'Editor', 'Geo', 'GeoMesh.cs'), encoding='utf-8') as f:
+        colours = {m[0]: [int(v) / 255.0 for v in m[1:]] for m in re.findall(r'\("(\w+)", new Color32\((\d+), (\d+), (\d+), 255\)\)', f.read())}
+    for m in bpy.data.materials:
+        name = m.name[4:] if m.name.startswith('geo_') else m.name
+        if m.name.startswith('geo_') and name not in colours:
+            raise SystemExit('no palette colour ' + name)
+        c = [v ** 2.2 for v in colours.get(name, (0.5, 0.5, 0.5))]
+        m.use_nodes = True
+        b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
+        b.inputs['Base Color'].default_value = (*c, 1)
+        b.inputs['Roughness'].default_value = 0.12 if name.startswith('glass') else 0.35 if 'gold' in name or 'steel' in name else 0.8
+        b.inputs['Metallic'].default_value = 0.6 if 'gold' in name or 'steel' in name else 0.0
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.samples, sc.cycles.use_denoising = 24, True
+    sc.render.resolution_x, sc.render.resolution_y = 960, 640
+    sc.view_settings.view_transform = 'Standard'
+    world = bpy.data.worlds.new('w')
+    sc.world = world
+    world.use_nodes = True
+    world.node_tree.nodes['Background'].inputs[0].default_value = (0.42, 0.6, 0.9, 1)
+    world.node_tree.nodes['Background'].inputs[1].default_value = 0.75
+    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
+    sun.data.energy, sun.rotation_euler = 3.2, (math.radians(42), 0, math.radians(215))
+    sc.collection.objects.link(sun)
+    bpy.ops.mesh.primitive_plane_add(size=3000)
+    ground = bpy.context.object
+    gm = bpy.data.materials.new('ground_preview')
+    gm.use_nodes = True
+    next(x for x in gm.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = (0.25, 0.23, 0.19, 1)
+    ground.data.materials.append(gm)
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+    cam.data.clip_end = 5000
+    cam.data.angle = math.radians(50)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    for k, v in enumerate(views):
+        part = v.split(',')
+        h, dist, z, look = [float(t) for t in part[:4]]
+        lod = part[4] if len(part) > 4 else 'LOD0'
+        for s in ('LOD0', 'LOD1', 'LOD2', 'COL'):
+            bpy.data.objects[n + '_' + s].hide_render = s != lod
+        a = math.radians(h)                                 # the meshes have been turned half round: the front is -y now
+        cam.location = (-math.sin(a) * dist, -math.cos(a) * dist, z)
+        cam.rotation_euler = (Vector((0, 0, look)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = '%s_%d.png' % (path, k)
+        bpy.ops.render.render(write_still=True)
+    for ob in (sun, ground, cam):
+        bpy.data.objects.remove(ob, do_unlink=True)
 
 
 def main():
@@ -212,7 +451,11 @@ def main():
     for w in wanted:
         for v in bpy.data.objects[w].data.vertices:
             v.co.x, v.co.y = -v.co.x, -v.co.y
-    bpy.ops.object.select_all(action='SELECT')
+    if len(args) > 2:
+        preview(n, args[2], args[3:])
+    bpy.ops.object.select_all(action='DESELECT')
+    for w in wanted:
+        bpy.data.objects[w].select_set(True)
     bpy.ops.export_scene.fbx(filepath=args[1], use_selection=True, apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y',
                              bake_space_transform=True, mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False)
     print('LANDMARK ' + json.dumps(stats, sort_keys=True))

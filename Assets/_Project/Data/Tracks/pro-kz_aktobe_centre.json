@@ -1030,7 +1030,7 @@
             {
                 "Position": {
                     "x": 117.62999725341797,
-                    "y": 13.0,
+                    "y": 14.399999618530273,
                     "z": 418.1300048828125
                 },
                 "TangentIn": {
@@ -1066,7 +1066,7 @@
             {
                 "Position": {
                     "x": 135.99600219726563,
-                    "y": 14.0,
+                    "y": 14.600000381469727,
                     "z": 481.9418640136719
                 },
                 "TangentIn": {
@@ -1415,7 +1415,7 @@
         "Obstacles": [
             {
                 "Type": "HoloRing",
-                "Distance": 41.990234375,
+                "Distance": 41.944091796875,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1426,7 +1426,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 155.3701171875,
+                "Distance": 155.34716796875,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1448,7 +1448,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 382.1299133300781,
+                "Distance": 382.1529235839844,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1459,7 +1459,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 495.50982666015625,
+                "Distance": 495.55584716796875,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1470,7 +1470,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 608.8897094726563,
+                "Distance": 608.9588012695313,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1481,7 +1481,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 722.2696533203125,
+                "Distance": 722.3616943359375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1492,7 +1492,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 835.6495361328125,
+                "Distance": 835.7646484375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1503,7 +1503,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 949.0294799804688,
+                "Distance": 949.1675415039063,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1514,7 +1514,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 1062.409423828125,
+                "Distance": 1062.5704345703125,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1525,7 +1525,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 1175.789306640625,
+                "Distance": 1175.973388671875,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1536,7 +1536,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 1289.169189453125,
+                "Distance": 1289.3763427734375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1547,7 +1547,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 1402.549072265625,
+                "Distance": 1402.779296875,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1558,7 +1558,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 1515.9290771484375,
+                "Distance": 1516.18212890625,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1569,7 +1569,7 @@
             },
             {
                 "Type": "Double",
-                "Distance": 1629.3089599609375,
+                "Distance": 1629.5850830078125,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1580,7 +1580,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 1742.6888427734375,
+                "Distance": 1742.988037109375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1591,7 +1591,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 1856.0687255859375,
+                "Distance": 1856.3909912109375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1602,7 +1602,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 1969.4486083984375,
+                "Distance": 1969.7939453125,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1613,7 +1613,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 2082.82861328125,
+                "Distance": 2083.19677734375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1624,7 +1624,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 2196.20849609375,
+                "Distance": 2196.599853515625,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1635,7 +1635,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 2309.58837890625,
+                "Distance": 2310.002685546875,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1646,7 +1646,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 2422.96826171875,
+                "Distance": 2423.405517578125,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1657,7 +1657,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 2536.34814453125,
+                "Distance": 2536.80859375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1668,7 +1668,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 2649.72802734375,
+                "Distance": 2650.21142578125,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1679,7 +1679,7 @@
             },
             {
                 "Type": "Single",
-                "Distance": 2763.108154296875,
+                "Distance": 2763.6142578125,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
@@ -1690,7 +1690,7 @@
             },
             {
                 "Type": "HoloRing",
-                "Distance": 2876.488037109375,
+                "Distance": 2877.017333984375,
                 "Lateral": 0.0,
                 "Height": 0.0,
                 "Yaw": 0.0,
