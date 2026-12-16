@@ -316,6 +316,82 @@ class Kit:
                 parts.append(self.wall_grid(name, a, b, z0, z1, max(1, int(round(length / bay))), rows, fill, depth, material, arched))
         return self.join(name, parts)
 
+    # ---------- statues ----------
+
+    def hulls(self, name, bodies, material, sides=8):
+        """Rounded bodies, each the skin stretched over a few balls [(x, y, z, radius), ...]: two balls make a limb,
+        four a chest, a ring of them a skirt. They are left as they are, one inside the other: a far detail level."""
+        bm = bmesh.new()
+        for balls in bodies:
+            verts = []
+            for x, y, z, r in balls:
+                got = bmesh.ops.create_uvsphere(bm, u_segments=sides, v_segments=max(3, sides // 2), radius=r)['verts']
+                bmesh.ops.translate(bm, verts=got, vec=(x, y, z))
+                verts += got
+            ret = bmesh.ops.convex_hull(bm, input=verts)
+            drop = {g for k in ('geom_interior', 'geom_unused') for g in ret[k] if isinstance(g, bmesh.types.BMVert)}
+            bmesh.ops.delete(bm, geom=list(drop), context='VERTS')
+        ob = self._object(name, bm, material)
+        for p in ob.data.polygons:
+            p.use_smooth = True
+        return ob
+
+    def statue(self, name, bodies, material, grain, triangles, soften=4):
+        """The same bodies melted into one skin, as if cast: `grain` is the finest detail kept, in metres."""
+        ob = self.hulls(name, bodies, material, 14)
+        bpy.ops.object.select_all(action='DESELECT')
+        ob.select_set(True)
+        bpy.context.view_layer.objects.active = ob
+
+        def change(kind, **values):
+            m = ob.modifiers.new(kind, kind)
+            for k, v in values.items():
+                setattr(m, k, v)
+            bpy.ops.object.modifier_apply(modifier=m.name)
+        change('REMESH', mode='VOXEL', voxel_size=grain, use_smooth_shade=True)
+        change('SMOOTH', factor=0.5, iterations=soften)
+        ob.data.calc_loop_triangles()
+        change('DECIMATE', ratio=min(1.0, triangles / max(1, len(ob.data.loop_triangles))))
+        ob.data.materials.clear()
+        ob.data.materials.append(self.material(material))
+        for p in ob.data.polygons:
+            p.use_smooth, p.material_index = True, 0
+        return ob
+
+    @staticmethod
+    def placed(bodies, at=(0.0, 0.0, 0.0), scale=1.0, heading=0.0):
+        """Bodies made round the origin, facing +y, moved to their place; heading turns them clockwise from above."""
+        a = math.radians(heading)
+        c, s = math.cos(a), math.sin(a)
+        return [[(at[0] + (x * c + y * s) * scale, at[1] + (y * c - x * s) * scale, at[2] + z * scale, r * scale) for x, y, z, r in b] for b in bodies]
+
+    @staticmethod
+    def person(right=None, left=None, feet=None, skirt=None, coat=None, cap=False, hair=False, slim=1.0):
+        """A standing figure one unit tall, facing +y, its own right hand at +x. right, left: (elbow, hand); feet:
+        (right knee, right foot, left knee, left foot); skirt: (z of the hem, its radius); coat: the same, worn open
+        below the waist over the legs. No face is modelled, only the shape of a head."""
+        w = slim
+        re, rh = right or ((0.185, -0.01, 0.65), (0.19, 0.06, 0.50))
+        le, lh = left or ((-0.185, -0.01, 0.65), (-0.19, 0.06, 0.50))
+        rk, rf, lk, lf = feet or ((0.06, 0.02, 0.27), (0.065, 0.0, 0.04), (-0.06, 0.02, 0.27), (-0.065, 0.0, 0.04))
+        b = [[(0, 0.005, 0.945, 0.054), (0, 0.022, 0.90, 0.043), (0, -0.015, 0.935, 0.05)], [(0, 0, 0.88, 0.034), (0, 0, 0.82, 0.042)], [(0, 0.06, 0.918, 0.012), (0, 0.045, 0.94, 0.012)],
+             [(0.105 * w, 0, 0.795, 0.048), (-0.105 * w, 0, 0.795, 0.048), (0.06 * w, 0.02, 0.71, 0.068), (-0.06 * w, 0.02, 0.71, 0.068)],
+             [(0.06 * w, 0.015, 0.71, 0.066), (-0.06 * w, 0.015, 0.71, 0.066), (0.045 * w, 0, 0.60, 0.06), (-0.045 * w, 0, 0.60, 0.06)],
+             [(0.045 * w, 0, 0.60, 0.06), (-0.045 * w, 0, 0.60, 0.06), (0.06 * w, -0.005, 0.51, 0.066), (-0.06 * w, -0.005, 0.51, 0.066)]]
+        for s, e, h in (((0.14 * w, 0, 0.79), re, rh), ((-0.14 * w, 0, 0.79), le, lh)):
+            b += [[(*s, 0.044), (*e, 0.034)], [(*e, 0.034), (*h, 0.024)], [(*h, 0.026), tuple(h[i] + (h[i] - e[i]) * 0.22 for i in range(3)) + (0.017,)]]
+        for s, k, f in (((0.058, 0, 0.50), rk, rf), ((-0.058, 0, 0.50), lk, lf)):
+            b += [[(*s, 0.066), (*k, 0.046)], [(*k, 0.046), (*f, 0.032)], [(f[0], f[1] - 0.015, f[2] - 0.01, 0.028), (f[0] * 1.15, f[1] + 0.09, f[2] - 0.018, 0.02)]]
+        for hem in (skirt, coat):
+            if hem:
+                z, r = hem
+                b.append([(0.04 * w, 0, 0.60, 0.065), (-0.04 * w, 0, 0.60, 0.065)] + [(math.cos(t * math.pi / 4) * r, math.sin(t * math.pi / 4) * r * 0.8, z, 0.018) for t in range(8)])
+        if cap:
+            b += [[(0.02, -0.005, 0.985, 0.048), (-0.02, -0.005, 0.985, 0.048)], [(0.025, 0.055, 0.968, 0.012), (-0.025, 0.055, 0.968, 0.012), (0, 0.085, 0.962, 0.008)]]
+        if hair:
+            b += [[(0, -0.015, 0.95, 0.062), (0.045, -0.02, 0.885, 0.026), (-0.045, -0.02, 0.885, 0.026)]]
+        return b
+
     def copy_lods(self, n, low, box=None, collider=None):
         """For a small model: LOD1 from `low` (a list of parts), LOD2 its box, COL as LOD1 unless given."""
         self.join(n + '_LOD1', low)

@@ -4,9 +4,10 @@ name: {kk: "Тәуелсіздік монументі, Республика ал
 tier: B
 route: scripted
 mode: faithful
-height_m: 27.0
+height_m: 29.2
 replaces: ["osm:w1457552927", "osm:w1457552928", "osm:w1457552929", "osm:w1457552930", "osm:w1457552931"]
 anchor: {lat: 43.2385562, lon: 76.9454177, heading: 355.6}
 dimensions:
   - {what: "height of the column", metres: 25, source: "OpenStreetMap w1457552930"}
+  - {what: "with the statue", metres: 29, source: "OpenStreetMap w1457552931; agrees with photograph 015"}
   - {what: "foot, across", metres: 3.8, source: "OpenStreetMap w1457552927"}

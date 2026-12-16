@@ -4,7 +4,7 @@ name: {kk: "Кеншілер мәдениет сарайы", ru: "Дворец �
 tier: B
 route: scripted
 mode: faithful
-height_m: 17.4
+height_m: 19.7
 replaces: ["osm:w53366971"]
 anchor: {lat: 49.8094940, lon: 73.0842560, heading: 246.0}
 dimensions:

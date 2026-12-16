@@ -1,0 +1,13 @@
+# Miner's Glory monument. A faithful model after a photograph (owner's decisions, 16 Dec 2026, Docs/locations/RIGHTS_REGISTER.md);
+# a permission of the rights holder is still needed before release.
+name: {kk: "«Кеншілер даңқы» монументі", ru: "Монумент «Шахтёрская слава»", en: "Miner's Glory monument"}
+tier: A
+route: scripted
+mode: faithful
+height_m: 10.9
+replaces: []
+anchor: {lat: 49.8090342, lon: 73.0826905, heading: 67.4}
+dimensions:
+  - {what: "flower bed", metres: 11.7, source: "OpenStreetMap w490481907, 11.7 by 10.0 m"}
+  - {what: "plinth, across", metres: 7.2, source: "ESTIMATE: photograph 046 against the flower bed"}
+  - {what: "whole height", metres: 10.9, source: "ESTIMATE: photograph 046 against the plinth"}

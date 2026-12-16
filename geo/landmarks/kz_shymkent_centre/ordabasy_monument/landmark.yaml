@@ -4,9 +4,9 @@ name: {kk: "Ордабасы алаңы және монумент", ru: "Пло�
 tier: B
 route: scripted
 mode: faithful
-height_m: 20.0
+height_m: 24.0
 replaces: []
-anchor: {lat: 42.3095511, lon: 69.6002592, heading: 0.0}
+anchor: {lat: 42.3095511, lon: 69.6002592, heading: 196.0}
 dimensions:
   - {what: "monument with its statue", metres: 24, source: "the rights register: 24 m"}
-  - {what: "column alone", metres: 20, source: "measured on photographs 000 and 002 against the whole"}
+  - {what: "column alone", metres: 18.1, source: "measured on the level photographs 002 and 099 against the whole"}

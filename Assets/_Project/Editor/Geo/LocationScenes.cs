@@ -27,6 +27,7 @@ namespace Ushqyr.EditorTools.Geo
         /// <summary>Builds the location and saves it as its scene. The scenes open in the editor stay as they are.</summary>
         public static BuildReport Save(string locationId, BuildOptions options = null)
         {
+            AssetDatabase.Refresh();                                  // a landmark just exported by Blender is read again, not built from its old mesh
             Scene before = SceneManager.GetActiveScene();
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             try

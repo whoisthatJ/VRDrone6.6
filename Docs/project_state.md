@@ -271,11 +271,12 @@ Unity tests: 669 pass. Python tests: 106 pass.
 The customer called the visuals poor: buildings not after photographs, terrain with sharp edges and rough detail.
 - **Photographs**: `python -m grgeo.photos` collects freely licensed pictures from Wikimedia Commons into the ignored `geo/cache/photos`; the lists with author and licence are `Docs/locations/<id>/photos.md`. No picture is in the product.
 - **Ordinary buildings (D-L72)**: `GeoFacades.cs` draws the façade kits, `GeoCityStyle.cs` holds each city's share of colours and its dry ground (D-L78). A likeness of the streets, not of each house.
-- **Landmarks (D-L75, D-L76)**: 27 faithful models in Astana (9), Almaty (6), Aktobe, Pavlodar and Turkistan (3 each), Karaganda (2), Shymkent (1): `geo/landmarks/<id>/<name>/model.py`. The palette is full: all 128 colours are taken, so a new one must replace one. `build` reports a part of a replaced building that was forgotten.
+- **Landmarks (D-L75, D-L76)**: 28 faithful models in Astana (9), Almaty (6), Aktobe, Karaganda, Pavlodar and Turkistan (3 each), Shymkent (1): `geo/landmarks/<id>/<name>/model.py`. The palette is full: all 128 colours are taken, so a new one must replace one. `build` reports a part of a replaced building that was forgotten.
 - **Ground (D-L71, D-L77)**: `GeoGround.cs` mixes the kinds of ground; road side slopes (`Streets/Banks*`) use the ground's material; ponds lie in hollows.
 - **Sky (D-L73)**: `Tools/Art/make_day_sky.py`.
 - **Estimates**: heights of the Obelisk of Glory (28 m), Karaganda's stele (35 m) and Pavlodar's cathedral (46 m); position and plan of the Nur-Astana mosque; the museum's roof dome; Aktobe's mosque was seen only from afar.
-- **Left out**: statues of people, state symbols, brand signs. Not modelled for want of a photograph, a place on the map or a decision: see D-L75.
+- **Statues (D-L79)**: the figures on Almaty's column and before it, on Shymkent's column, on Karaganda's Miners' Palace, and Miner's Glory; made with `Kit.person` and `Kit.statue`, without faces. Sizes and headings partly estimated: see each `refs.md`.
+- **Left out**: the other statues of the Almaty group (no photograph), monuments to named persons, state symbols, brand signs. Not modelled for want of a photograph, a place on the map or a decision: see D-L75.
 - **Not done**: no local person has looked; no permission of a rights holder; no build.
 
 Unity tests: 674 pass. Python tests: 112 pass.
