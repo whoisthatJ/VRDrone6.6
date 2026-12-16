@@ -1614,3 +1614,12 @@ Python for students' programs and ffmpeg (neither is packed for macOS), the clas
 How to make them again: `Tools/Blender/training/` (`simulate_fire.py`, `render_smoke.py`, `pack_flipbooks.py`,
 `build_props.py`), then the menu Ushqyr > Art > Training Props. Cost: three fires seen from 8 m take 0.1 to 0.3 ms a frame
 (High, 1920 x 1080, this PC). **Not measured on a Quest or on a school PC.**
+
+**Version 1.7: the school build with the real places, and its installer (17 December 2026, asked for by the customer).**
+`Builds/School/Windows` (742 MB, the school check passed), `Builds/School/Packs` (13 places and the shared pack, 918 MB) and
+`Builds/Installer/Ushqyr_Edu_Setup_1.7.exe` (1.42 GB, SHA-256
+`29FD7C0B49503D0BABE904CBF6E8AA86BFBD41235C022CFFA16C33511879A5FA`). Tried with a copy of the build as a seat of a class
+opened in the editor on this PC: it opened Astana from its pack, the fire scenario looked as in the editor, the reference
+flight scored 100, and it held loopback connections only. **Not done:** the installer was compiled, not run; the other
+twelve packs were not opened in the built program; the ordinary (internet) Windows build and the macOS build were not
+rebuilt and stay at 1.5 and 1.6.
