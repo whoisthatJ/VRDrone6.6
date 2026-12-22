@@ -104,32 +104,723 @@ MonoBehaviour:
     Environment: expo_v1
     Variation: Classic Free Flight
     Preview: {fileID: 2800000, guid: 01e2e97603d36dc4aa47f29fe46d472e, type: 3}
+  - Id: free-kz_kyzylorda_centre
+    DisplayName: Kyzylorda
+    Description: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: a831b89d8a89f8f48b3aec71dc23ba38, type: 3}
+    Environment: kz_kyzylorda_centre
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: d9b989dde981cb24cbb88e367a8fa10c, type: 3}
+  - Id: sprint-kz_kyzylorda_centre
+    DisplayName: Kyzylorda Sprint
+    Description: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    Json: {fileID: 4900000, guid: e6cd110e28b584e4a972006019a3a1e0, type: 3}
+    Environment: kz_kyzylorda_centre
+    Variation: Sprint
+    Preview: {fileID: 2800000, guid: d9b989dde981cb24cbb88e367a8fa10c, type: 3}
+  - Id: pro-kz_kyzylorda_centre
+    DisplayName: Kyzylorda Pro
+    Description: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    Json: {fileID: 4900000, guid: e30071d35041b5349b14da8eb2421720, type: 3}
+    Environment: kz_kyzylorda_centre
+    Variation: Pro
+    Preview: {fileID: 2800000, guid: d9b989dde981cb24cbb88e367a8fa10c, type: 3}
+  - Id: free-kz_almaty_centre
+    DisplayName: Almaty
+    Description: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: 8382550d90797b04e9f348f102be5592, type: 3}
+    Environment: kz_almaty_centre
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: 0b561a37cd8aaa74fbcf1a3be724d396, type: 3}
+  - Id: sprint-kz_almaty_centre
+    DisplayName: Almaty Sprint
+    Description: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    Json: {fileID: 4900000, guid: 179347382350ecc4a8101e94b5eeba1b, type: 3}
+    Environment: kz_almaty_centre
+    Variation: Sprint
+    Preview: {fileID: 2800000, guid: 0b561a37cd8aaa74fbcf1a3be724d396, type: 3}
+  - Id: pro-kz_almaty_centre
+    DisplayName: Almaty Pro
+    Description: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    Json: {fileID: 4900000, guid: 8d891f67a8fe1ca4c862fa92e97f2098, type: 3}
+    Environment: kz_almaty_centre
+    Variation: Pro
+    Preview: {fileID: 2800000, guid: 0b561a37cd8aaa74fbcf1a3be724d396, type: 3}
+  - Id: free-kz_astana_nurzhol
+    DisplayName: Astana
+    Description: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: 75620a193f27b4d449b8d2580c645d3b, type: 3}
+    Environment: kz_astana_nurzhol
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: 8553902755a94234d91b0772ee796a56, type: 3}
+  - Id: sprint-kz_astana_nurzhol
+    DisplayName: Astana Sprint
+    Description: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    Json: {fileID: 4900000, guid: 27d839e8cc67ea640804993b9b0f386c, type: 3}
+    Environment: kz_astana_nurzhol
+    Variation: Sprint
+    Preview: {fileID: 2800000, guid: 8553902755a94234d91b0772ee796a56, type: 3}
+  - Id: pro-kz_astana_nurzhol
+    DisplayName: Astana Pro
+    Description: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    Json: {fileID: 4900000, guid: ea8b16abc2cb9274daeed2e8a17e7f2f, type: 3}
+    Environment: kz_astana_nurzhol
+    Variation: Pro
+    Preview: {fileID: 2800000, guid: 8553902755a94234d91b0772ee796a56, type: 3}
+  - Id: free-kz_shymkent_centre
+    DisplayName: Shymkent
+    Description: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: b15d2b45825b5dd4e9233d313cc9ee65, type: 3}
+    Environment: kz_shymkent_centre
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: 9247508bc80bef340a906f92af431cf5, type: 3}
+  - Id: sprint-kz_shymkent_centre
+    DisplayName: Shymkent Sprint
+    Description: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    Json: {fileID: 4900000, guid: 1ee662e9e4845414f8b2d3c28b250465, type: 3}
+    Environment: kz_shymkent_centre
+    Variation: Sprint
+    Preview: {fileID: 2800000, guid: 9247508bc80bef340a906f92af431cf5, type: 3}
+  - Id: pro-kz_shymkent_centre
+    DisplayName: Shymkent Pro
+    Description: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    Json: {fileID: 4900000, guid: ccaa4daccf988a547a51ae3ed41853f9, type: 3}
+    Environment: kz_shymkent_centre
+    Variation: Pro
+    Preview: {fileID: 2800000, guid: 9247508bc80bef340a906f92af431cf5, type: 3}
+  - Id: free-kz_karaganda_centre
+    DisplayName: Karaganda
+    Description: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: 92fa6fa8945e00e4d8fa15b7982cb367, type: 3}
+    Environment: kz_karaganda_centre
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: a34eb8d6db68f054884389081b791923, type: 3}
+  - Id: sprint-kz_karaganda_centre
+    DisplayName: Karaganda Sprint
+    Description: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    Json: {fileID: 4900000, guid: b51f443238c867642b83658cbabb20e2, type: 3}
+    Environment: kz_karaganda_centre
+    Variation: Sprint
+    Preview: {fileID: 2800000, guid: a34eb8d6db68f054884389081b791923, type: 3}
+  - Id: pro-kz_karaganda_centre
+    DisplayName: Karaganda Pro
+    Description: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    Json: {fileID: 4900000, guid: 3405d497933278f4fb0726f9000cac00, type: 3}
+    Environment: kz_karaganda_centre
+    Variation: Pro
+    Preview: {fileID: 2800000, guid: a34eb8d6db68f054884389081b791923, type: 3}
+  - Id: free-kz_aktobe_centre
+    DisplayName: Aktobe
+    Description: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: bd133c8f0b89a1f429f554f94fc63d31, type: 3}
+    Environment: kz_aktobe_centre
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: 7de1c9525ab501345ab85132b5884d15, type: 3}
+  - Id: sprint-kz_aktobe_centre
+    DisplayName: Aktobe Sprint
+    Description: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    Json: {fileID: 4900000, guid: cb42fdb035380a744a24039ecf2e7aba, type: 3}
+    Environment: kz_aktobe_centre
+    Variation: Sprint
+    Preview: {fileID: 2800000, guid: 7de1c9525ab501345ab85132b5884d15, type: 3}
+  - Id: pro-kz_aktobe_centre
+    DisplayName: Aktobe Pro
+    Description: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    Json: {fileID: 4900000, guid: bac506490d7ed9e4bbaa015f8f6a4603, type: 3}
+    Environment: kz_aktobe_centre
+    Variation: Pro
+    Preview: {fileID: 2800000, guid: 7de1c9525ab501345ab85132b5884d15, type: 3}
+  - Id: free-kz_aktau_seafront
+    DisplayName: Aktau
+    Description: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: 588c43f48f9146b41a95a48207c99991, type: 3}
+    Environment: kz_aktau_seafront
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: b3814a4695d549b4192548b2773a7b7e, type: 3}
+  - Id: sprint-kz_aktau_seafront
+    DisplayName: Aktau Sprint
+    Description: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    Json: {fileID: 4900000, guid: d63f03494b491944b8cf074589d3a916, type: 3}
+    Environment: kz_aktau_seafront
+    Variation: Sprint
+    Preview: {fileID: 2800000, guid: b3814a4695d549b4192548b2773a7b7e, type: 3}
+  - Id: pro-kz_aktau_seafront
+    DisplayName: Aktau Pro
+    Description: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    Json: {fileID: 4900000, guid: fd1aeb5b804c42b41a682aabb7ea31d2, type: 3}
+    Environment: kz_aktau_seafront
+    Variation: Pro
+    Preview: {fileID: 2800000, guid: b3814a4695d549b4192548b2773a7b7e, type: 3}
+  - Id: free-kz_oskemen_strelka
+    DisplayName: Oskemen (Ust-Kamenogorsk)
+    Description: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: 24e3066b9618fb54b8081eb53d778ba7, type: 3}
+    Environment: kz_oskemen_strelka
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: ed9a6ed3db3a9704992e68cb6f562519, type: 3}
+  - Id: sprint-kz_oskemen_strelka
+    DisplayName: Oskemen (Ust-Kamenogorsk) Sprint
+    Description: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    Json: {fileID: 4900000, guid: f1fde5c772f6ed24d8fd7fc928be587e, type: 3}
+    Environment: kz_oskemen_strelka
+    Variation: Sprint
+    Preview: {fileID: 2800000, guid: ed9a6ed3db3a9704992e68cb6f562519, type: 3}
+  - Id: pro-kz_oskemen_strelka
+    DisplayName: Oskemen (Ust-Kamenogorsk) Pro
+    Description: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    Json: {fileID: 4900000, guid: 3a25c47edc4c5b34f80a1b65da9b5c4f, type: 3}
+    Environment: kz_oskemen_strelka
+    Variation: Pro
+    Preview: {fileID: 2800000, guid: ed9a6ed3db3a9704992e68cb6f562519, type: 3}
+  - Id: free-kz_pavlodar_embankment
+    DisplayName: Pavlodar
+    Description: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: ab4f0adef3aa25747845379b579d7145, type: 3}
+    Environment: kz_pavlodar_embankment
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: a3b6cfe4727776041a931521cdacb739, type: 3}
+  - Id: sprint-kz_pavlodar_embankment
+    DisplayName: Pavlodar Sprint
+    Description: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    Json: {fileID: 4900000, guid: 198df9e2d3248394980854e98844bea3, type: 3}
+    Environment: kz_pavlodar_embankment
+    Variation: Sprint
+    Preview: {fileID: 2800000, guid: a3b6cfe4727776041a931521cdacb739, type: 3}
+  - Id: pro-kz_pavlodar_embankment
+    DisplayName: Pavlodar Pro
+    Description: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    Json: {fileID: 4900000, guid: 83f1ca6c0ef6fc54a97a58d181e589b9, type: 3}
+    Environment: kz_pavlodar_embankment
+    Variation: Pro
+    Preview: {fileID: 2800000, guid: a3b6cfe4727776041a931521cdacb739, type: 3}
+  - Id: free-kz_turkistan_azret_sultan
+    DisplayName: Turkistan
+    Description: 'No gates: fly anywhere over the city. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: 30815a819cdbd044c9551e16f1f79dd3, type: 3}
+    Environment: kz_turkistan_azret_sultan
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: 2e7a332f46d61cc4fb9bccec9b255587, type: 3}
+  - Id: sprint-kz_turkistan_azret_sultan
+    DisplayName: Turkistan Sprint
+    Description: A gate course along the city's real streets, low where the street is free and over the wires and trees where it is not. Trainer guidance recommended.
+    Json: {fileID: 4900000, guid: 4260f778ce71ecf48a7d523dd1f739ae, type: 3}
+    Environment: kz_turkistan_azret_sultan
+    Variation: Sprint
+    Preview: {fileID: 2800000, guid: 2e7a332f46d61cc4fb9bccec9b255587, type: 3}
+  - Id: pro-kz_turkistan_azret_sultan
+    DisplayName: Turkistan Pro
+    Description: 'The long gate course: streets, hops over wires and trees, and two stretches flown over the roofs.'
+    Json: {fileID: 4900000, guid: 727a83806e1ac4a458c8f15baad16f38, type: 3}
+    Environment: kz_turkistan_azret_sultan
+    Variation: Pro
+    Preview: {fileID: 2800000, guid: 2e7a332f46d61cc4fb9bccec9b255587, type: 3}
+  - Id: free-kz_nature_ile_alatau
+    DisplayName: Ile-Alatau
+    Description: 'No gates: fly anywhere over the valley. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: eada115c350a45d43817b7ee3a207720, type: 3}
+    Environment: kz_nature_ile_alatau
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: 16ce1d20b24c34e429a239f9c2389372, type: 3}
+  - Id: free-kz_nature_burabay
+    DisplayName: Burabay
+    Description: 'No gates: fly anywhere over the valley. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: a8f564a882e08e145bed4c18674c401c, type: 3}
+    Environment: kz_nature_burabay
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: 93b8e022777c4434db3e10931da672a5, type: 3}
+  - Id: free-kz_nature_charyn
+    DisplayName: Charyn Canyon
+    Description: 'No gates: fly anywhere over the valley. F / D-pad up switches between the start points, T resets.'
+    Json: {fileID: 4900000, guid: 0e17c61d3bc5e0d428cb96719203b98e, type: 3}
+    Environment: kz_nature_charyn
+    Variation: Free flight
+    Preview: {fileID: 2800000, guid: 739866e0ea005854ab62525edb2c69d9, type: 3}
   Environments:
   - Environment: field
     SceneName: Track_Field
     DisplayName: Open Field
     Description: 'A big outdoor field: a floating gate, a hurdle and a figure-eight lane track.'
+    Card:
+      Has: 0
+      StandIns: 0
+      NameKk: 
+      NameRu: 
+      NameEn: 
+      Lat: 0
+      Lon: 0
+      HeightM: 0
+      CoreKm2: 0
+      SizeMb: 0
+      DataDate: 
+      LandmarksKk: []
+      LandmarksRu: []
+      LandmarksEn: []
   - Environment: hangar
     SceneName: Track_Hangar
     DisplayName: Hangar 7
     Description: Indoor hall with crates, columns and walls.
+    Card:
+      Has: 0
+      StandIns: 0
+      NameKk: 
+      NameRu: 
+      NameEn: 
+      Lat: 0
+      Lon: 0
+      HeightM: 0
+      CoreKm2: 0
+      SizeMb: 0
+      DataDate: 
+      LandmarksKk: []
+      LandmarksRu: []
+      LandmarksEn: []
   - Environment: industrial
     SceneName: Track_Industrial
     DisplayName: Dockyard
     Description: Container corridors at the port.
+    Card:
+      Has: 0
+      StandIns: 0
+      NameKk: 
+      NameRu: 
+      NameEn: 
+      Lat: 0
+      Lon: 0
+      HeightM: 0
+      CoreKm2: 0
+      SizeMb: 0
+      DataDate: 
+      LandmarksKk: []
+      LandmarksRu: []
+      LandmarksEn: []
   - Environment: stadium
     SceneName: Track_Stadium
     DisplayName: Stadium
     Description: Floodlit football stadium with lane tracks round the pitch.
+    Card:
+      Has: 0
+      StandIns: 0
+      NameKk: 
+      NameRu: 
+      NameEn: 
+      Lat: 0
+      Lon: 0
+      HeightM: 0
+      CoreKm2: 0
+      SizeMb: 0
+      DataDate: 
+      LandmarksKk: []
+      LandmarksRu: []
+      LandmarksEn: []
   - Environment: expo
     SceneName: Track_Expo
     DisplayName: Expo Astana
     Description: 'The Expo district in Astana: the sphere, the pavilions, holo rings and vertical routes.'
+    Card:
+      Has: 0
+      StandIns: 0
+      NameKk: 
+      NameRu: 
+      NameEn: 
+      Lat: 0
+      Lon: 0
+      HeightM: 0
+      CoreKm2: 0
+      SizeMb: 0
+      DataDate: 
+      LandmarksKk: []
+      LandmarksRu: []
+      LandmarksEn: []
   - Environment: steppe
     SceneName: Range_Steppe
     DisplayName: Strike Range
     Description: 'Steppe range with roads, berms and revetments: FPV strike training against static, moving and evasive targets.'
+    Card:
+      Has: 0
+      StandIns: 0
+      NameKk: 
+      NameRu: 
+      NameEn: 
+      Lat: 0
+      Lon: 0
+      HeightM: 0
+      CoreKm2: 0
+      SizeMb: 0
+      DataDate: 
+      LandmarksKk: []
+      LandmarksRu: []
+      LandmarksEn: []
   - Environment: expo_v1
     SceneName: Track_Expo_v1
     DisplayName: Expo Astana Classic
     Description: The first version of the Expo district, with its original routes and records.
+    Card:
+      Has: 0
+      StandIns: 0
+      NameKk: 
+      NameRu: 
+      NameEn: 
+      Lat: 0
+      Lon: 0
+      HeightM: 0
+      CoreKm2: 0
+      SizeMb: 0
+      DataDate: 
+      LandmarksKk: []
+      LandmarksRu: []
+      LandmarksEn: []
+  - Environment: kz_kyzylorda_centre
+    SceneName: Flight_kz_kyzylorda_centre
+    DisplayName: Kyzylorda
+    Description: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 1
+      NameKk: "\u049A\u044B\u0437\u044B\u043B\u043E\u0440\u0434\u0430"
+      NameRu: "\u041A\u044B\u0437\u044B\u043B\u043E\u0440\u0434\u0430"
+      NameEn: Kyzylorda
+      Lat: 44.84145
+      Lon: 65.49114
+      HeightM: 131
+      CoreKm2: 1.1
+      SizeMb: 5.48
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\u041D. \u0411\u0435\u043A\u0435\u0436\u0430\u043D\u043E\u0432 \u0430\u0442\u044B\u043D\u0434\u0430\u0493\u044B \u0434\u0440\u0430\u043C\u0430 \u0442\u0435\u0430\u0442\u0440\u044B"
+      - "\u049A\u044B\u0437\u044B\u043B\u043E\u0440\u0434\u0430 \u0442\u0435\u043C\u0456\u0440\u0436\u043E\u043B \u0432\u043E\u043A\u0437\u0430\u043B\u044B"
+      LandmarksRu:
+      - "\u0414\u0440\u0430\u043C\u0442\u0435\u0430\u0442\u0440 \u0438\u043C. \u041D. \u0411\u0435\u043A\u0435\u0436\u0430\u043D\u043E\u0432\u0430"
+      - "\u0416\u0435\u043B\u0435\u0437\u043D\u043E\u0434\u043E\u0440\u043E\u0436\u043D\u044B\u0439 \u0432\u043E\u043A\u0437\u0430\u043B"
+      LandmarksEn:
+      - Bekezhanov drama theatre
+      - Railway station
+  - Environment: kz_almaty_centre
+    SceneName: Flight_kz_almaty_centre
+    DisplayName: Almaty
+    Description: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 0
+      NameKk: "\u0410\u043B\u043C\u0430\u0442\u044B"
+      NameRu: "\u0410\u043B\u043C\u0430\u0442\u044B"
+      NameEn: Almaty
+      Lat: 43.24335
+      Lon: 76.958115
+      HeightM: 870
+      CoreKm2: 1.1
+      SizeMb: 13.64
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\u041E\u0440\u0442\u0430\u043B\u044B\u049B \u043C\u0435\u043C\u043B\u0435\u043A\u0435\u0442\u0442\u0456\u043A \u043C\u0443\u0437\u0435\u0439"
+      - "\xAB\u049A\u0430\u0437\u0430\u049B\u0441\u0442\u0430\u043D\xBB \u049B\u043E\u043D\u0430\u049B\u04AF\u0439\u0456"
+      - "\u0422\u04D9\u0443\u0435\u043B\u0441\u0456\u0437\u0434\u0456\u043A \u043C\u043E\u043D\u0443\u043C\u0435\u043D\u0442\u0456, \u0420\u0435\u0441\u043F\u0443\u0431\u043B\u0438\u043A\u0430 \u0430\u043B\u0430\u04A3\u044B"
+      - "\u041A\u04E9\u043A\u0442\u04E9\u0431\u0435 \u0430\u0441\u043F\u0430\u043B\u044B \u0436\u043E\u043B\u044B"
+      - "\u041A\u04E9\u043A\u0442\u04E9\u0431\u0435 \u0442\u0435\u043B\u0435\u043C\u04B1\u043D\u0430\u0440\u0430\u0441\u044B"
+      - "\u0420\u0435\u0441\u043F\u0443\u0431\u043B\u0438\u043A\u0430 \u0441\u0430\u0440\u0430\u0439\u044B"
+      LandmarksRu:
+      - "\u0426\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u0433\u043E\u0441\u0443\u0434\u0430\u0440\u0441\u0442\u0432\u0435\u043D\u043D\u044B\u0439 \u043C\u0443\u0437\u0435\u0439"
+      - "\u0413\u043E\u0441\u0442\u0438\u043D\u0438\u0446\u0430 \xAB\u041A\u0430\u0437\u0430\u0445\u0441\u0442\u0430\u043D\xBB"
+      - "\u041C\u043E\u043D\u0443\u043C\u0435\u043D\u0442 \u041D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C\u043E\u0441\u0442\u0438, \u043F\u043B\u043E\u0449\u0430\u0434\u044C \u0420\u0435\u0441\u043F\u0443\u0431\u043B\u0438\u043A\u0438"
+      - "\u041A\u0430\u043D\u0430\u0442\u043D\u0430\u044F \u0434\u043E\u0440\u043E\u0433\u0430 \u043D\u0430 \u041A\u043E\u043A-\u0422\u043E\u0431\u0435"
+      - "\u0422\u0435\u043B\u0435\u0431\u0430\u0448\u043D\u044F \u041A\u043E\u043A-\u0422\u043E\u0431\u0435"
+      - "\u0414\u0432\u043E\u0440\u0435\u0446 \u0420\u0435\u0441\u043F\u0443\u0431\u043B\u0438\u043A\u0438"
+      LandmarksEn:
+      - Central State Museum
+      - Hotel Kazakhstan
+      - Independence Monument, Republic Square
+      - Kok-Tobe cable car
+      - Kok-Tobe TV tower
+      - Palace of the Republic
+  - Environment: kz_astana_nurzhol
+    SceneName: Flight_kz_astana_nurzhol
+    DisplayName: Astana
+    Description: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 0
+      NameKk: "\u0410\u0441\u0442\u0430\u043D\u0430"
+      NameRu: "\u0410\u0441\u0442\u0430\u043D\u0430"
+      NameEn: Astana
+      Lat: 51.129196
+      Lon: 71.42502
+      HeightM: 348
+      CoreKm2: 1.59
+      SizeMb: 11.42
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\u0410\u049B\u043E\u0440\u0434\u0430"
+      - "\xAB\u0411\u04D9\u0439\u0442\u0435\u0440\u0435\u043A\xBB \u043C\u043E\u043D\u0443\u043C\u0435\u043D\u0442\u0456"
+      - "\xAB\u049A\u0430\u0437\u0430\u049B\u0441\u0442\u0430\u043D\xBB \u043E\u0440\u0442\u0430\u043B\u044B\u049B \u043A\u043E\u043D\u0446\u0435\u0440\u0442 \u0437\u0430\u043B\u044B"
+      - "\u0410\u049B\u043E\u0440\u0434\u0430 \u0430\u043B\u0434\u044B\u043D\u0434\u0430\u0493\u044B \u0435\u043A\u0456 \u0430\u043B\u0442\u044B\u043D \u043C\u04B1\u043D\u0430\u0440\u0430"
+      - "\u0410\u049B\u043E\u0440\u0434\u0430 \u0430\u043B\u0434\u044B\u043D\u0434\u0430\u0493\u044B \u0435\u043A\u0456 \u0430\u043B\u0442\u044B\u043D \u043C\u04B1\u043D\u0430\u0440\u0430"
+      - "\xAB\u049A\u0430\u0437\u041C\u04B1\u043D\u0430\u0439\u0413\u0430\u0437\xBB \u0493\u0438\u043C\u0430\u0440\u0430\u0442\u044B \u0436\u04D9\u043D\u0435 \u0430\u0440\u043A\u0430"
+      - "\u0425\u0430\u043D \u0428\u0430\u0442\u044B\u0440"
+      - "\xAB\u0421\u043E\u043B\u0442\u04AF\u0441\u0442\u0456\u043A \u0448\u04B1\u0493\u044B\u043B\u0430\u0441\u044B\xBB \u0422\u041A"
+      - "\u041D\u04B1\u0440-\u0410\u0441\u0442\u0430\u043D\u0430 \u043C\u0435\u0448\u0456\u0442\u0456"
+      LandmarksRu:
+      - "\u0410\u043A\u043E\u0440\u0434\u0430"
+      - "\u041C\u043E\u043D\u0443\u043C\u0435\u043D\u0442 \xAB\u0411\u0430\u0439\u0442\u0435\u0440\u0435\u043A\xBB"
+      - "\u041A\u043E\u043D\u0446\u0435\u0440\u0442\u043D\u044B\u0439 \u0437\u0430\u043B \xAB\u041A\u0430\u0437\u0430\u0445\u0441\u0442\u0430\u043D\xBB"
+      - "\u0414\u0432\u0435 \u0437\u043E\u043B\u043E\u0442\u044B\u0435 \u0431\u0430\u0448\u043D\u0438 \u0443 \u0410\u043A\u043E\u0440\u0434\u044B"
+      - "\u0414\u0432\u0435 \u0437\u043E\u043B\u043E\u0442\u044B\u0435 \u0431\u0430\u0448\u043D\u0438 \u0443 \u0410\u043A\u043E\u0440\u0434\u044B"
+      - "\u0417\u0434\u0430\u043D\u0438\u0435 \xAB\u041A\u0430\u0437\u041C\u0443\u043D\u0430\u0439\u0413\u0430\u0437\xBB \u0441 \u0430\u0440\u043A\u043E\u0439"
+      - "\u0425\u0430\u043D \u0428\u0430\u0442\u044B\u0440"
+      - "\u0416\u041A \xAB\u0421\u0435\u0432\u0435\u0440\u043D\u043E\u0435 \u0441\u0438\u044F\u043D\u0438\u0435\xBB"
+      - "\u041C\u0435\u0447\u0435\u0442\u044C \u041D\u0443\u0440-\u0410\u0441\u0442\u0430\u043D\u0430"
+      LandmarksEn:
+      - Ak Orda
+      - Baiterek tower
+      - Kazakhstan Central Concert Hall
+      - Two golden towers framing Ak Orda
+      - Two golden towers framing Ak Orda
+      - KazMunayGas building with the arch
+      - Khan Shatyr
+      - Northern Lights towers
+      - Nur-Astana mosque
+  - Environment: kz_shymkent_centre
+    SceneName: Flight_kz_shymkent_centre
+    DisplayName: Shymkent
+    Description: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 0
+      NameKk: "\u0428\u044B\u043C\u043A\u0435\u043D\u0442"
+      NameRu: "\u0428\u044B\u043C\u043A\u0435\u043D\u0442"
+      NameEn: Shymkent
+      Lat: 42.308
+      Lon: 69.59849
+      HeightM: 523
+      CoreKm2: 1.1
+      SizeMb: 9.01
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\u041E\u0440\u0434\u0430\u0431\u0430\u0441\u044B \u0430\u043B\u0430\u04A3\u044B \u0436\u04D9\u043D\u0435 \u043C\u043E\u043D\u0443\u043C\u0435\u043D\u0442"
+      LandmarksRu:
+      - "\u041F\u043B\u043E\u0449\u0430\u0434\u044C \u041E\u0440\u0434\u0430\u0431\u0430\u0441\u044B \u0438 \u043C\u043E\u043D\u0443\u043C\u0435\u043D\u0442"
+      LandmarksEn:
+      - Ordabasy Square and monument
+  - Environment: kz_karaganda_centre
+    SceneName: Flight_kz_karaganda_centre
+    DisplayName: Karaganda
+    Description: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 0
+      NameKk: "\u049A\u0430\u0440\u0430\u0493\u0430\u043D\u0434\u044B"
+      NameRu: "\u041A\u0430\u0440\u0430\u0433\u0430\u043D\u0434\u0430"
+      NameEn: Karaganda
+      Lat: 49.805393
+      Lon: 73.081245
+      HeightM: 532
+      CoreKm2: 1.1
+      SizeMb: 7.96
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\u0422\u04D9\u0443\u0435\u043B\u0441\u0456\u0437\u0434\u0456\u043A \u0441\u0442\u0435\u043B\u0430\u0441\u044B"
+      - "\xAB\u041A\u0435\u043D\u0448\u0456\u043B\u0435\u0440 \u0434\u0430\u04A3\u049B\u044B\xBB \u043C\u043E\u043D\u0443\u043C\u0435\u043D\u0442\u0456"
+      - "\u041A\u0435\u043D\u0448\u0456\u043B\u0435\u0440 \u043C\u04D9\u0434\u0435\u043D\u0438\u0435\u0442 \u0441\u0430\u0440\u0430\u0439\u044B"
+      LandmarksRu:
+      - "\u0421\u0442\u0435\u043B\u0430 \u041D\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043C\u043E\u0441\u0442\u0438"
+      - "\u041C\u043E\u043D\u0443\u043C\u0435\u043D\u0442 \xAB\u0428\u0430\u0445\u0442\u0451\u0440\u0441\u043A\u0430\u044F \u0441\u043B\u0430\u0432\u0430\xBB"
+      - "\u0414\u0432\u043E\u0440\u0435\u0446 \u043A\u0443\u043B\u044C\u0442\u0443\u0440\u044B \u0433\u043E\u0440\u043D\u044F\u043A\u043E\u0432"
+      LandmarksEn:
+      - Independence Stele
+      - Miner's Glory monument
+      - Miners' Palace of Culture
+  - Environment: kz_aktobe_centre
+    SceneName: Flight_kz_aktobe_centre
+    DisplayName: Aktobe
+    Description: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 0
+      NameKk: "\u0410\u049B\u0442\u04E9\u0431\u0435"
+      NameRu: "\u0410\u043A\u0442\u043E\u0431\u0435"
+      NameEn: Aktobe
+      Lat: 50.284943
+      Lon: 57.189644
+      HeightM: 211
+      CoreKm2: 1.1
+      SizeMb: 8.08
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\xAB\u041D\u04B1\u0440 \u0492\u0430\u0441\u044B\u0440\xBB \u043C\u0435\u0448\u0456\u0442\u0456"
+      - "\xAB\u0428\u0430\u04A3\u044B\u0440\u0430\u049B\xBB \u0430\u043D\u0441\u0430\u043C\u0431\u043B\u0456, \u0411\u0456\u0440\u043B\u0456\u043A \u0436\u04D9\u043D\u0435 \u043A\u0435\u043B\u0456\u0441\u0456\u043C \u0431\u0443\u043B\u044C\u0432\u0430\u0440\u044B"
+      - "\u049A\u0430\u0441\u0438\u0435\u0442\u0442\u0456 \u041D\u0438\u043A\u043E\u043B\u0430\u0439 \u0448\u0456\u0440\u043A\u0435\u0443\u0456"
+      LandmarksRu:
+      - "\u041C\u0435\u0447\u0435\u0442\u044C \xAB\u041D\u0443\u0440 \u0413\u0430\u0441\u044B\u0440\xBB"
+      - "\u0410\u043D\u0441\u0430\u043C\u0431\u043B\u044C \xAB\u0428\u0430\u043D\u044B\u0440\u0430\u043A\xBB, \u0431\u0443\u043B\u044C\u0432\u0430\u0440 \u0415\u0434\u0438\u043D\u0441\u0442\u0432\u0430 \u0438 \u0441\u043E\u0433\u043B\u0430\u0441\u0438\u044F"
+      - "\u0421\u0432\u044F\u0442\u043E-\u041D\u0438\u043A\u043E\u043B\u044C\u0441\u043A\u0438\u0439 \u0441\u043E\u0431\u043E\u0440"
+      LandmarksEn:
+      - Nur Gasyr mosque
+      - Shanyrak ensemble, Unity and Accord boulevard
+      - St Nicholas Cathedral
+  - Environment: kz_aktau_seafront
+    SceneName: Flight_kz_aktau_seafront
+    DisplayName: Aktau
+    Description: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 0
+      NameKk: "\u0410\u049B\u0442\u0430\u0443"
+      NameRu: "\u0410\u043A\u0442\u0430\u0443"
+      NameEn: Aktau
+      Lat: 43.6509
+      Lon: 51.153183
+      HeightM: 11
+      CoreKm2: 1.1
+      SizeMb: 5.47
+      DataDate: 2026-12-08
+      LandmarksKk: []
+      LandmarksRu: []
+      LandmarksEn: []
+  - Environment: kz_oskemen_strelka
+    SceneName: Flight_kz_oskemen_strelka
+    DisplayName: Oskemen (Ust-Kamenogorsk)
+    Description: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 0
+      NameKk: "\u04E8\u0441\u043A\u0435\u043C\u0435\u043D"
+      NameRu: "\u0423\u0441\u0442\u044C-\u041A\u0430\u043C\u0435\u043D\u043E\u0433\u043E\u0440\u0441\u043A"
+      NameEn: Oskemen (Ust-Kamenogorsk)
+      Lat: 49.946404
+      Lon: 82.59816
+      HeightM: 287
+      CoreKm2: 1.1
+      SizeMb: 7.01
+      DataDate: 2026-12-08
+      LandmarksKk: []
+      LandmarksRu: []
+      LandmarksEn: []
+  - Environment: kz_pavlodar_embankment
+    SceneName: Flight_kz_pavlodar_embankment
+    DisplayName: Pavlodar
+    Description: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 0
+      NameKk: "\u041F\u0430\u0432\u043B\u043E\u0434\u0430\u0440"
+      NameRu: "\u041F\u0430\u0432\u043B\u043E\u0434\u0430\u0440"
+      NameEn: Pavlodar
+      Lat: 52.2865
+      Lon: 76.9622
+      HeightM: 139
+      CoreKm2: 1.1
+      SizeMb: 7.2
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\u0411\u043B\u0430\u0433\u043E\u0432\u0435\u0449\u0435\u043D \u0448\u0456\u0440\u043A\u0435\u0443\u0456"
+      - "\u041C\u04D9\u0448\u04BB\u04AF\u0440 \u0416\u04AF\u0441\u0456\u043F \u043C\u0435\u0448\u0456\u0442\u0456"
+      - "\u0414\u0430\u04A3\u049B \u043E\u0431\u0435\u043B\u0438\u0441\u043A\u0456\u0441\u0456"
+      LandmarksRu:
+      - "\u0411\u043B\u0430\u0433\u043E\u0432\u0435\u0449\u0435\u043D\u0441\u043A\u0438\u0439 \u0441\u043E\u0431\u043E\u0440"
+      - "\u041C\u0435\u0447\u0435\u0442\u044C \u0438\u043C\u0435\u043D\u0438 \u041C\u0430\u0448\u0445\u0443\u0440\u0430 \u0416\u0443\u0441\u0443\u043F\u0430"
+      - "\u041E\u0431\u0435\u043B\u0438\u0441\u043A \u0421\u043B\u0430\u0432\u044B"
+      LandmarksEn:
+      - Annunciation Cathedral
+      - Mashkhur Zhusup mosque
+      - Obelisk of Glory
+  - Environment: kz_turkistan_azret_sultan
+    SceneName: Flight_kz_turkistan_azret_sultan
+    DisplayName: Turkistan
+    Description: A real city centre built from open map data. The streets and outlines follow the map; ordinary buildings are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 0
+      NameKk: "\u0422\u04AF\u0440\u043A\u0456\u0441\u0442\u0430\u043D"
+      NameRu: "\u0422\u0443\u0440\u043A\u0435\u0441\u0442\u0430\u043D"
+      NameEn: Turkistan
+      Lat: 43.29725
+      Lon: 68.27132
+      HeightM: 215
+      CoreKm2: 1.1
+      SizeMb: 6.22
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\u0426\u0438\u0442\u0430\u0434\u0435\u043B\u044C \u049B\u0430\u0431\u044B\u0440\u0493\u0430\u043B\u0430\u0440\u044B"
+      - "\u0420\u0430\u0431\u0438\u044F \u0421\u04B1\u043B\u0442\u0430\u043D \u0411\u0435\u0433\u0456\u043C \u043A\u0435\u0441\u0435\u043D\u0435\u0441\u0456"
+      - "\u049A\u043E\u0436\u0430 \u0410\u0445\u043C\u0435\u0442 \u042F\u0441\u0430\u0443\u0438 \u043A\u0435\u0441\u0435\u043D\u0435\u0441\u0456"
+      LandmarksRu:
+      - "\u041A\u0440\u0435\u043F\u043E\u0441\u0442\u043D\u044B\u0435 \u0441\u0442\u0435\u043D\u044B \u0446\u0438\u0442\u0430\u0434\u0435\u043B\u0438"
+      - "\u041C\u0430\u0432\u0437\u043E\u043B\u0435\u0439 \u0420\u0430\u0431\u0438\u0438 \u0421\u0443\u043B\u0442\u0430\u043D \u0411\u0435\u0433\u0438\u043C"
+      - "\u041C\u0430\u0432\u0437\u043E\u043B\u0435\u0439 \u0425\u043E\u0434\u0436\u0438 \u0410\u0445\u043C\u0435\u0434\u0430 \u042F\u0441\u0430\u0432\u0438"
+      LandmarksEn:
+      - Citadel walls
+      - Rabia Sultan Begim mausoleum
+      - Mausoleum of Khoja Ahmed Yasawi
+  - Environment: kz_nature_ile_alatau
+    SceneName: Flight_kz_nature_ile_alatau
+    DisplayName: Ile-Alatau
+    Description: A real place built from open elevation and map data. The land follows the measured heights; single rocks and trees are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 1
+      NameKk: "\u0406\u043B\u0435 \u0410\u043B\u0430\u0442\u0430\u0443\u044B"
+      NameRu: "\u0418\u043B\u0435-\u0410\u043B\u0430\u0442\u0430\u0443"
+      NameEn: Ile-Alatau
+      Lat: 43.05645
+      Lon: 76.98561
+      HeightM: 2508
+      CoreKm2: 4
+      SizeMb: 11.93
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\u04AE\u043B\u043A\u0435\u043D \u0410\u043B\u043C\u0430\u0442\u044B \u043A\u04E9\u043B\u0456\u043D\u0456\u04A3 \u0431\u04E9\u0433\u0435\u0442\u0456"
+      - "\u04AE\u043B\u043A\u0435\u043D \u0410\u043B\u043C\u0430\u0442\u044B \u0448\u044B\u04A3\u044B"
+      LandmarksRu:
+      - "\u041E\u0437\u0435\u0440\u043E \u0438 \u043F\u043B\u043E\u0442\u0438\u043D\u0430"
+      - "\u041F\u0438\u043A \u043D\u0430\u0434 \u043E\u0437\u0435\u0440\u043E\u043C"
+      LandmarksEn:
+      - The lake and its dam
+      - The peak above the lake
+  - Environment: kz_nature_burabay
+    SceneName: Flight_kz_nature_burabay
+    DisplayName: Burabay
+    Description: A real place built from open elevation and map data. The land follows the measured heights; single rocks and trees are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 1
+      NameKk: "\u0411\u0443\u0440\u0430\u0431\u0430\u0439"
+      NameRu: "\u0411\u0443\u0440\u0430\u0431\u0430\u0439 (\u0411\u043E\u0440\u043E\u0432\u043E\u0435)"
+      NameEn: Burabay
+      Lat: 53.087635
+      Lon: 70.25164
+      HeightM: 320
+      CoreKm2: 4
+      SizeMb: 8.85
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\u041E\u049B\u0436\u0435\u0442\u043F\u0435\u0441"
+      - "\u0416\u04B1\u043C\u0431\u0430\u049B\u0442\u0430\u0441"
+      LandmarksRu:
+      - "\u0413\u043E\u0440\u0430 \u041E\u043A\u0436\u0435\u0442\u043F\u0435\u0441"
+      - "\u0421\u043A\u0430\u043B\u0430 \u0416\u0443\u043C\u0431\u0430\u043A\u0442\u0430\u0441"
+      LandmarksEn:
+      - Okzhetpes cliff
+      - Zhumbaktas rock island
+  - Environment: kz_nature_charyn
+    SceneName: Flight_kz_nature_charyn
+    DisplayName: Charyn Canyon
+    Description: A real place built from open elevation and map data. The land follows the measured heights; single rocks and trees are typical, not copies.
+    Card:
+      Has: 1
+      StandIns: 1
+      NameKk: "\u0428\u0430\u0440\u044B\u043D \u0448\u0430\u0442\u049B\u0430\u043B\u044B"
+      NameRu: "\u0427\u0430\u0440\u044B\u043D\u0441\u043A\u0438\u0439 \u043A\u0430\u043D\u044C\u043E\u043D"
+      NameEn: Charyn Canyon
+      Lat: 43.3527
+      Lon: 79.07075
+      HeightM: 1004
+      CoreKm2: 4
+      SizeMb: 11.19
+      DataDate: 2026-12-08
+      LandmarksKk:
+      - "\u049A\u0430\u043C\u0430\u043B \u049B\u0430\u049B\u043F\u0430\u0441\u044B"
+      - "\u049A\u0430\u043C\u0430\u043B\u0434\u0430\u0440 \u0430\u043B\u049B\u0430\u0431\u044B\u043D\u044B\u04A3 \u043C\u04B1\u043D\u0430\u0440\u0430\u043B\u0430\u0440\u044B"
+      LandmarksRu:
+      - "\u0421\u043A\u0430\u043B\u044C\u043D\u044B\u0435 \u0432\u043E\u0440\u043E\u0442\u0430"
+      - "\u0411\u0430\u0448\u043D\u0438 \u0414\u043E\u043B\u0438\u043D\u044B \u0437\u0430\u043C\u043A\u043E\u0432"
+      LandmarksEn:
+      - Rock gate of the Valley of Castles
+      - Towers of the Valley of Castles

@@ -131,12 +131,9 @@ InitTestScene*.unity*
 # Copies kept while the school build is made (Tools/Edu/school_manifest.py)
 /Packages/*.full
 
-# Locations (LOCATIONS_PLAN.md D5): downloads, the Python environment, generated meshes
+# Locations: downloads and the Python environment. Generated scenes and meshes are kept in the
+# repository since LOCATIONS_PLAN.md D-L81 (large ones through LFS, see .gitattributes)
 /geo/cache/
 /geo/.venv/
-/Assets/_Project/Locations/*/Generated/
-/Assets/_Project/Locations/*/Generated.meta
 __pycache__/
 
-# The tone-curve assets of generated location scenes: written anew with each scene
-/Assets/_Project/Art/Volumes/VP_City*
