@@ -179,3 +179,4 @@ geo/sources.lock.json text eol=lf
 Assets/_Project/Locations/*/Generated/**/*.asset lfs
 Assets/_Project/Locations/*/Generated/**/*.unity lfs
 Assets/_Project/Locations/*/Generated/**/*.prefab lfs
+Assets/_Project/Locations/*/Generated/**/*.fbx lfs

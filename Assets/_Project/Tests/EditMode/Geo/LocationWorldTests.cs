@@ -71,21 +71,60 @@ namespace Ushqyr.Tests.EditMode.Geo
                 }
             // the ground has its own picture of what lies where
             var ground = prefab.transform.Find("Terrain").GetComponentsInChildren<Renderer>(true).Select(r => r.sharedMaterial).Distinct().ToArray();
-            Assert.IsTrue(ground.Any(m => m.mainTexture != null && AssetDatabase.GetAssetPath(m) == LocationWorld.MeshPath(Id, "Terrain")));
+            Assert.IsTrue(ground.Any(m => m.mainTexture != null && AssetDatabase.GetAssetPath(m) == LocationWorld.LooksPath(Id, "Terrain")));
         }
 
         [Test]
-        public void TheMeshFilesAreBinaryAndLean()
+        public void TheMeshFilesAreFbxAndTheirMeshesLean()
         {
             string path = LocationWorld.MeshPath(Id, "Buildings");          // a layer that holds meshes only
-            var head = new byte[5];
-            using (var file = File.OpenRead(path)) file.Read(head, 0, 5);
-            Assert.AreNotEqual("%YAML", System.Text.Encoding.ASCII.GetString(head), "the mesh file is text: twice the size");
-            Assert.IsInstanceOf<GeoMeshStore>(AssetDatabase.LoadMainAssetAtPath(path));
-            foreach (var mesh in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>()) Assert.AreEqual(24, mesh.GetVertexBufferStride(0), mesh.name);
-            long vertices = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().Sum(m => (long)m.vertexCount);
-            long indices = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().Sum(m => (long)m.GetIndexCount(0) * (m.indexFormat == IndexFormat.UInt16 ? 2 : 4));
-            Assert.Less(new FileInfo(path).Length, (vertices * 24 + indices) * 1.2 + 100000, "more on disk than the meshes hold");
+            StringAssert.EndsWith(".fbx", path);
+            var head = new byte[18];
+            using (var file = File.OpenRead(path)) file.Read(head, 0, 18);
+            Assert.AreEqual("Kaydara FBX Binary", System.Text.Encoding.ASCII.GetString(head), "the mesh file is not a binary FBX file");
+            Assert.IsFalse(File.Exists(LocationWorld.LooksPath(Id, "Buildings")), "a layer without materials of its own has an asset file");
+            var meshes = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().ToArray();
+            Assert.Greater(meshes.Length, 0);
+            foreach (var mesh in meshes)
+            {
+                Assert.AreEqual(24, mesh.GetVertexBufferStride(0), mesh.name);          // as the builder packs them, not as Unity imports a model
+                Assert.IsTrue(GeoFbx.IsLean(mesh), mesh.name);
+            }
+            // the ground's file of materials and pictures holds no mesh
+            Assert.IsInstanceOf<GeoMeshStore>(AssetDatabase.LoadMainAssetAtPath(LocationWorld.LooksPath(Id, "Terrain")));
+            Assert.IsEmpty(AssetDatabase.LoadAllAssetsAtPath(LocationWorld.LooksPath(Id, "Terrain")).OfType<Mesh>().ToArray());
+        }
+
+        [Test]
+        public void TextureCoordinatesOfFourNumbersAndColoursComeBackFromAFile()
+        {
+            // what the name plates carry; FBX itself holds two numbers a set
+            var mesh = new Mesh { name = "Plate" };
+            mesh.SetVertices(new[] { new Vector3(900f, 2f, -700f), new Vector3(901f, 2f, -700f), new Vector3(901f, 3f, -700f), new Vector3(900f, 3f, -700f) });
+            mesh.SetNormals(new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back });
+            mesh.SetUVs(0, new[] { new Vector4(0f, 0f, 0.25f, 7f), new Vector4(1f, 0f, 0.5f, 7f), new Vector4(1f, 1f, 0.75f, 7f), new Vector4(0f, 1f, 1f, 7f) });
+            mesh.SetUVs(1, new[] { new Vector2(0.1f, 0.2f), new Vector2(0.3f, 0.4f), new Vector2(0.5f, 0.6f), new Vector2(0.7f, 0.8f) });
+            mesh.SetColors(new[] { new Color32(255, 0, 0, 255), new Color32(0, 255, 0, 255), new Color32(0, 0, 255, 255), new Color32(10, 20, 30, 128) });
+            mesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
+            mesh.RecalculateBounds();
+            string path = LocationWorld.FolderOf(Id) + "/_FourNumbers.fbx";
+            try
+            {
+                Mesh back = GeoFbx.Write(path, new[] { mesh })[mesh];          // throws when the surface differs
+                Assert.AreEqual(4, back.GetVertexAttributeDimension(VertexAttribute.TexCoord0));
+                Assert.AreEqual(2, back.GetVertexAttributeDimension(VertexAttribute.TexCoord1));
+                Assert.IsFalse(back.HasVertexAttribute(VertexAttribute.TexCoord2), "the set that carried the other two numbers is still there");
+                var uv = new System.Collections.Generic.List<Vector4>();
+                back.GetUVs(0, uv);
+                CollectionAssert.AreEquivalent(new[] { 0.25f, 0.5f, 0.75f, 1f }, uv.Select(v => v.z).ToArray());
+                Assert.IsTrue(uv.All(v => Mathf.Approximately(v.w, 7f)));
+                CollectionAssert.Contains(back.colors32.Select(c => (c.r, c.g, c.b, c.a)).ToArray(), ((byte)10, (byte)20, (byte)30, (byte)128));
+            }
+            finally
+            {
+                AssetDatabase.DeleteAsset(path);
+                Object.DestroyImmediate(mesh);
+            }
         }
 
         [Test]
@@ -100,7 +139,15 @@ namespace Ushqyr.Tests.EditMode.Geo
                 try
                 {
                     Assert.AreEqual(fresh.Root.GetComponentsInChildren<MeshFilter>(true).Length, world.GetComponentsInChildren<MeshFilter>(true).Length);
-                    Assert.AreEqual(fresh.Root.GetComponentsInChildren<MeshFilter>(true).Sum(f => (long)f.sharedMesh.vertexCount), world.GetComponentsInChildren<MeshFilter>(true).Sum(f => (long)f.sharedMesh.vertexCount));
+                    // the files keep the surface, not the count of vertices: vertices alike in every respect come back as one
+                    long builtVertices = fresh.Root.GetComponentsInChildren<MeshFilter>(true).Sum(f => (long)f.sharedMesh.vertexCount);
+                    long savedVertices = world.GetComponentsInChildren<MeshFilter>(true).Sum(f => (long)f.sharedMesh.vertexCount);
+                    Assert.LessOrEqual(savedVertices, builtVertices);
+                    Assert.Greater(savedVertices, builtVertices / 2);
+                    long builtTriangles = fresh.Root.GetComponentsInChildren<MeshFilter>(true).Sum(f => (long)f.sharedMesh.GetIndexCount(0) / 3);
+                    long savedTriangles = world.GetComponentsInChildren<MeshFilter>(true).Sum(f => (long)f.sharedMesh.GetIndexCount(0) / 3);
+                    // triangles without area, which the builder leaves here and there and nothing draws, do not come back
+                    Assert.That(savedTriangles, Is.InRange(builtTriangles - builtTriangles / 200 - 1, builtTriangles));
                     Assert.AreEqual(fresh.Root.GetComponentsInChildren<Collider>(true).Length, world.GetComponentsInChildren<Collider>(true).Length);
                     Assert.AreEqual(fresh.Root.GetComponentsInChildren<LODGroup>(true).Length, world.GetComponentsInChildren<LODGroup>(true).Length);
                 }

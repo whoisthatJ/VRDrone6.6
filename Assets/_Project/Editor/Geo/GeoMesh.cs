@@ -112,6 +112,22 @@ namespace Ushqyr.EditorTools.Geo
             mesh.RecalculateBounds();
         }
 
+        /// <summary>Puts a mesh of one part (positions, directions, one set of texture coordinates) into the 24-byte form, its triangles kept.</summary>
+        public static void PackLean(Mesh mesh)
+        {
+            int[] triangles = mesh.triangles;
+            Vector3[] vertices = mesh.vertices, normals = mesh.normals;
+            Vector2[] uvs = mesh.uv;
+            if (normals.Length != vertices.Length) normals = new Vector3[vertices.Length];
+            if (uvs.Length != vertices.Length) uvs = new Vector2[vertices.Length];
+            var format = mesh.indexFormat;
+            mesh.Clear();
+            mesh.indexFormat = format;
+            Pack(mesh, vertices, normals, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+        }
+
         private static sbyte Byte(float v) => (sbyte)Mathf.RoundToInt(Mathf.Clamp(v, -1f, 1f) * 127f);
 
         /// <summary>A number that changes when any vertex position (to the millimetre) or triangle changes.</summary>

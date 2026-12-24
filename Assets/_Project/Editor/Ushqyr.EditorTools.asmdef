@@ -29,7 +29,8 @@
         "Unity.Addressables.Editor",
         "Ushqyr.Bench",
         "Ushqyr.Edu.Core",
-        "Ushqyr.Edu"
+        "Ushqyr.Edu",
+        "Unity.Formats.Fbx.Editor"
     ],
     "includePlatforms": [
         "Editor"
